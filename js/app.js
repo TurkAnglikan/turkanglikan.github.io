@@ -44,7 +44,7 @@
   var state = {
     dn: todayDN(), office: autoOffice(), reg: load("reg", "traditional"), theme: load("theme", "light"), size: load("size", 21),
     rubrics: load("rubrics", "black"), twoEvening: load("twoEvening", true), roles: load("roles", { modern: "", traditional: "", deutero: "" }), editing: false,
-    view: load("homeStart", true) ? "home" : "office", chant: false
+    view: load("homeStart", true) ? "home" : "office", chant: false, pick: null
   };
   // Edition: "developer" keeps edit mode and permanent changes; "user" has no editing at all (set at build time in js/edition.js).
   var EDIT = typeof GD_EDITION === "undefined" || GD_EDITION !== "user";
@@ -594,8 +594,9 @@
     if (typeof GD_CRANMER !== "undefined") GD_CRANMER.clearQueue();
     state.view = v; state.chant = false;
     if (office) { state.office = office; state.dn = todayDN(); }
+    if (v === "home") state.pick = null;
     render(); window.scrollTo(0, 0);
-    if (v === "office") { startPrayTimer(); guide("office"); setTimeout(function () { guide("verses"); }, 400); }
+    if (v === "office") { startPrayTimer(); guide("office"); setTimeout(function () { guide("verses"); bibleHint(); }, 400); }
     else { stopPrayTimer(); homeGuide(); }
     presence();
   }
@@ -612,7 +613,10 @@
     log[k].push(state.office);
     var keys = Object.keys(log).sort(); while (keys.length > 800) delete log[keys.shift()];
     save("prayLog", log);
-    if (first) { var st = streak(); toast("Bugünkü duanız kaydedildi · üst üste " + st.n + " gün.", 5000); guide("streak"); }
+    if (first) {
+      var st = streak(); toast("Bugünkü duanız kaydedildi · üst üste " + st.n + " gün.", 5000);
+      if (!(st.n === 3 && cr("streak3")) && !(st.n === 7 && cr("streak7")) && !(st.n === 30 && cr("streak30"))) guide("streak");
+    }
   }
   function streak() {
     var log = prayLog(), today = dayKey(), k = log[today] ? today : dayBefore(today), n = 0;
@@ -652,9 +656,10 @@
       week += '<li class="' + (st.log[k] ? "is-done" : "") + (i === 0 ? " is-today" : "") + '" title="' + esc(GD_NAMES.weekdays[d.getDay()] + (st.log[k] ? ": dua edildi" : "")) + '"><span>' + GD_NAMES.weekdaysShort[d.getDay()] + "</span>" + GD_ORN.svg(st.log[k] ? "rosette" : "star8", "orn") + "</li>";
     }
     $("#streakWeek").innerHTML = week;
-    $("#prayNow").innerHTML = '<span class="home-now__k">Şimdi dua et</span><span class="home-now__t">' + OFFICE_NAME[now] + "</span>";
+    var pick = state.pick || now;
+    $("#prayNow").innerHTML = '<span class="home-now__k">Şimdi dua et</span><span class="home-now__t">' + OFFICE_NAME[pick] + "</span>";
     $("#homeGrid").innerHTML = ["morning", "midday", "evening", "compline"].map(function (o) {
-      return '<button type="button" class="home-office' + (o === now ? " is-now" : "") + (done.indexOf(o) >= 0 ? " is-done" : "") + '" data-office="' + o + '">' + GD_ORN.svg(GD_ORN.office[o], "orn") +
+      return '<button type="button" role="radio" aria-checked="' + (o === pick) + '" class="home-office' + (o === pick ? " is-picked" : "") + (o === now ? " is-now" : "") + (done.indexOf(o) >= 0 ? " is-done" : "") + '" data-office="' + o + '">' + GD_ORN.svg(GD_ORN.office[o], "orn") +
         '<span class="home-office__t">' + OFFICE_NAME[o] + '</span><span class="home-office__h">' + (done.indexOf(o) >= 0 ? "Bugün okundu ✓" : o === now ? "Şimdi" : OFFICE_HINT[o]) + "</span></button>";
     }).join("");
     ["#officesTitle", "#mapTitle", "#askTitle"].forEach(function (id) {
@@ -667,8 +672,15 @@
     drawMap();
   }
   function homeGuide() { guide("welcome"); guide("home"); if (!$("#mapAsk").hidden) guide("city"); }
-  $("#prayNow").addEventListener("click", function () { showView("office", autoOffice()); });
-  $("#homeGrid").addEventListener("click", function (e) { var b = e.target.closest("[data-office]"); if (b) showView("office", b.dataset.office); });
+  $("#prayNow").addEventListener("click", function () { var o = state.pick || autoOffice(); state.pick = null; showView("office", o); });
+  $("#homeGrid").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-office]"); if (!b) return;
+    state.pick = b.dataset.office; renderHome();
+    var k = { morning: "pickMorning", midday: "pickMidday", evening: "pickEvening", compline: "pickCompline" }[state.pick];
+    if (typeof GD_CRANMER !== "undefined") GD_CRANMER.react(k);
+    var go2 = $("#prayNow"); go2.classList.remove("is-nudge"); void go2.offsetWidth; go2.classList.add("is-nudge");
+  });
+  $("#homeGrid").addEventListener("dblclick", function (e) { var b = e.target.closest("[data-office]"); if (b) { state.pick = null; showView("office", b.dataset.office); } });
 
   /* ---------- prayer map ---------- */
   var mapZoom = 1;
@@ -718,7 +730,10 @@
   $("#mapShare").addEventListener("change", function () { save("share", this.checked); presence(); drawMap(); });
 
   /* ---------- sung office (coming soon) ---------- */
-  function setChant(on) { state.chant = on; render(); if (on) { guide("chant"); window.scrollTo(0, $("#officeView").offsetTop); } }
+  function setChant(on) {
+    state.chant = on; render();
+    if (on) { var o = $("#chantOrn"); if (o && !o.innerHTML) o.innerHTML = GD_ORN.svg("lyre", "orn"); guide("chant"); $("#chantView").scrollIntoView({ block: "start", behavior: "smooth" }); }
+  }
   $("#chantBtn").addEventListener("click", function () { setChant(!state.chant); });
   $("#chantBack").addEventListener("click", function () { setChant(false); });
 
@@ -730,6 +745,35 @@
   $("#optCranmer").addEventListener("change", function () { GD_CRANMER.setEnabled(this.checked); if (this.checked) GD_CRANMER.say("Yeniden buradayım! Bir şey sormak istersen bana dokun."); });
   $("#optTips").addEventListener("click", function () { GD_CRANMER.resetTips(); if (!GD_CRANMER.isEnabled()) { GD_CRANMER.setEnabled(true); } settingsUI(); hide("#displaySheet"); GD_CRANMER.tip(state.view === "home" ? "home" : "office"); });
   if (typeof GD_CRANMER !== "undefined") { GD_CRANMER.init(); GD_CRANMER.onDisable = function () { settingsUI(); toast("Rehber kapatıldı. İsterseniz Ayarlar’dan yeniden açabilirsiniz.", 5000); }; }
+
+  /* ---------- the guide explains what you tap, and reacts to what you do ---------- */
+  function cr(k, t) { if (typeof GD_CRANMER !== "undefined") return GD_CRANMER.react(k, t); return false; }
+  if (typeof GD_CRANMER !== "undefined") GD_CRANMER.canIdle = function () { return state.view === "home" || (state.view === "office" && window.scrollY < 150 && !state.chant); };
+  $("#officeView").addEventListener("click", function (e) {
+    var t = e.target; if (!t.closest || state.editing || t.closest("a, button, input, select, label")) return;
+    var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return;   // selecting text to copy
+    var h = t.closest(".sec-h"), key;
+    if (h) { var tt = $(".sec-h__t", h) || h; key = secKey[tt.textContent.trim()]; if (key && GD_CRANMER.PARTS[key]) { cr("part:" + key, GD_CRANMER.PARTS[key]); return; } }
+    if (t.closest(".sources")) { cr("importBible", GD_CRANMER.TIPS.importBible); return; }
+    if (t.closest(".dropcap")) { cr("dropcap"); return; }
+    if (t.closest(".rubric")) { cr("rubric"); return; }
+    if (t.closest(".row.people") || t.closest(".people")) { cr("people"); return; }
+    if (t.closest(".row")) { cr("leader"); return; }
+    if (t.closest(".antiphon")) { cr("antiphon"); return; }
+    if (t.closest(".verses")) { cr("verses"); return; }
+    if (t.closest(".office-title__feast, .office-title__meta, .office-title__comm")) { cr("feast"); return; }
+    if (t.closest(".office-tabs")) { cr("tabs"); return; }
+    if (t.closest(".day-line")) { cr("dayline"); return; }
+    if (t.closest(".book h3, .book h5")) { cr("title"); return; }
+    if (t.closest(".book p, .book .lines")) { cr("prayer"); return; }
+  });
+  $$("#themeSeg button").forEach(function (b) { b.addEventListener("click", function () { cr({ dark: "themeDark", sepia: "themeSepia", light: "themeLight" }[b.dataset.theme]); }); });
+  $("#sizeUp").addEventListener("click", function () { cr("sizeUp"); });
+  $$(".reg button").forEach(function (b) { b.addEventListener("click", function () { cr(b.dataset.reg === "traditional" ? "regTraditional" : "regModern"); }); });
+  $("#openFind").addEventListener("click", function () { cr("search"); });
+  $("#openUpload").addEventListener("click", function () { setTimeout(function () { cr("upload", GD_CRANMER.TIPS.upload); }, 200); });
+  if (typeof GD_MAP !== "undefined") GD_MAP.onChange(function () { if (state.view === "home" && GD_MAP.people().length) cr("others"); });
+  function bibleHint() { if (state.view === "office" && !sourcesFor(null).length) setTimeout(function () { guide("importBible"); }, 600); }
 
   /* ---------- Bible links on Android phones in the browser: the YouVersion app if installed, otherwise the web page ---------- */
   document.addEventListener("click", function (e) {

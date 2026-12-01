@@ -446,12 +446,12 @@ a.btn { text-decoration: none; }
 
 /* music note beside the office name, and the sung office (coming soon) */
 .office-title__name { position: relative; }
-.chant-btn { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; margin-left: .35em; vertical-align: -.2em; border-radius: 50%; cursor: pointer;
-  background: var(--glass-red); color: var(--glass-goldL); box-shadow: inset 0 0 0 1.5px var(--glass-gold), 0 0 0 1px var(--glass-lead), 0 1px 2px rgb(0 0 0 / .3); font-size: .8em; }
+.chant-btn { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-left: .5em; vertical-align: -.35em; border-radius: 50%; cursor: pointer; font-style: normal;
+  background: var(--glass-red); color: var(--glass-goldL); box-shadow: inset 0 0 0 1.5px var(--glass-gold), 0 0 0 1px var(--glass-lead), 0 1px 2px rgb(0 0 0 / .3); font-size: .78em; }
 .chant-btn svg { width: 62%; height: 62%; }
 .chant-btn:hover, .chant-btn[aria-pressed="true"] { background: var(--glass-blue); }
 .chant { text-align: center; padding: var(--space-6) 0 var(--space-7); }
-.chant-staff { width: min(100%, 26rem); height: auto; opacity: .85; }
+.chant-orn .orn { width: 5.5em; height: 5.5em; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .3)); }
 .chant-soon { margin: .3em 0 .1em; font-family: "Grenze Gotisch", var(--font-book); font-weight: 600; font-size: clamp(3rem, 14vw, 6rem); line-height: 1; color: var(--glass-red);
   text-shadow: 0 1px 0 var(--glass-goldL), 0 2px 0 rgb(0 0 0 / .15); }
 .chant-sub { max-width: 30rem; margin: .6em auto 1.4em; color: var(--ink-soft); }
@@ -489,7 +489,15 @@ a.btn { text-decoration: none; }
 /* Phones: let the cathedral windows show above and beside the page */
 @media (max-width: 520px) and (orientation: portrait) {
   body::before { background-position: center top; }
-  .page { max-width: calc(100% - 1.5rem); margin-top: clamp(4.5rem, 26vh, 13rem); margin-bottom: 30vh; }
-  .home.page { margin-top: clamp(4rem, 20vh, 10rem); }
+  .page { max-width: calc(100% - 1.5rem); margin-top: clamp(5rem, 30vh, 17rem); margin-bottom: 30vh; }
 }
 @media (max-width: 520px) { .home-title { font-size: 1.85em; } .home-title .flourish .orn { width: .7em; height: .7em; } .home h2.sec-h { font-size: .95em; } }
+
+/* choosing a prayer on the home page */
+.home-office[aria-checked="true"] { border-color: var(--glass-gold); background: color-mix(in srgb, var(--glass-gold) 14%, var(--paper));
+  box-shadow: inset 0 0 0 2px var(--glass-gold), 0 2px 8px rgb(0 0 0 / .12); transform: translateY(-2px); }
+.home-office[aria-checked="true"] .home-office__t { font-weight: 600; }
+.home-office.is-now:not([aria-checked="true"]) { box-shadow: none; border-color: var(--rule); }
+.home-now { margin: var(--space-4) auto 0; }
+@media (prefers-reduced-motion: no-preference) { .home-now.is-nudge { animation: nowNudge .45s ease; } }
+@keyframes nowNudge { 30% { transform: scale(1.04); } 60% { transform: scale(.98); } }

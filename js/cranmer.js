@@ -40,18 +40,88 @@ var GD_CRANMER = (function () {
   }
 
   var TIPS = {
-    welcome: "Selam! Ben Thomas Cranmer. 1549'da ilk Ortak Dua Kitabı'nı ben derledim. Bu uygulamada sana yol göstereyim. Beni istemezsen Ayarlar'dan kapatabilirsin.",
-    home: "Burası ana sayfa. Günün dualarına buradan geçersin; kaç gündür üst üste dua ettiğini de burada görürsün.",
+    welcome: "Selam! Ben Thomas Cranmer. 1549'da ilk Ortak Dua Kitabı'nı ben derledim. Bu uygulamada sana yol göstereyim. Bir şeye dokunduğunda ne olduğunu anlatırım; beni istemezsen Ayarlar'dan kapatabilirsin.",
+    home: "Burası ana sayfa. Aşağıdan bir dua seç, sonra kırmızı düğmeye bas. Kaç gündür üst üste dua ettiğini de burada tutuyorum; kâtiplerim kadar titizim.",
     city: "Nereden dua ettiğini yazarsan seni dua haritasına eklerim. Yalnızca şehrin görünür; adın ya da tam konumun paylaşılmaz.",
-    map: "Haritadaki kırmızı noktalar şu anda uygulaması açık olan ve dua eden kardeşlerin. Altın nokta sensin.",
-    office: "Kırmızı ya da italik satırlar yönergedir; okunmaz. “Okuyan” satırlarını biri okur, “Topluluk” (geleneksel biçimde “Cemaat”) satırlarını hep birlikte karşılık verirsiniz.",
-    verses: "Altı noktalı ayet adlarına dokunursan metin açılır. Telefonunda YouVersion Kutsal Kitap uygulaması varsa onda, yoksa tarayıcıda.",
-    chant: "Ezgili dua bölümü yakında geliyor: Gregoryen notalarla, dinleyebileceğin bir çalarla birlikte.",
-    calendar: "Takvimde renkler bayramları gösterir. Bir güne dokunursan o günün dualarına gidersin.",
-    settings: "Ayarlar'da yazı boyutunu, renkleri ve Kutsal Kitap çevirini seçebilirsin. Çeviri yüklersen okumalar duanın içinde görünür.",
+    map: "Haritadaki kırmızı noktalar şu anda uygulaması açık olan kardeşlerin, altın nokta sensin. Benim zamanımda bunu öğrenmek için haftalarca mektup beklerdik!",
+    office: "Duanın içinde neye dokunursan anlatırım: başlıklar, kırmızı yönergeler, “Okuyan” ve “Topluluk” satırları… Okurken susarım, merak etme.",
+    verses: "Altı noktalı ayet adlarına dokunursan metin açılır: telefonda YouVersion Kutsal Kitap uygulaması varsa onda, yoksa tarayıcıda.",
+    importBible: "Okumaların metni ekranda görünsün istersen: Ayarlar → “Çeviri yükle…”. Elindeki Kutsal Kitap dosyasını seç (PDF, USFM, JSON, düz metin…); uygulama okur ve bu cihazda saklar. Sonra hangi okumalarda kullanılacağını seçersin. Çeviriyi ben veremem, telif hakları var; ama yüklemene yardım ederim!",
+    upload: "Dosyanı buraya sürükle ya da dokunup seç. Düz metin dosyasında her satır “Yaratılış 1:1 Başlangıçta…” gibi olmalı. Ali Ufkî Bey PDF'i de olur; ondan iki çeviri birden çıkar. Sonra “Kullanım” bölümünden çağdaş ya da geleneksel okumaları seç ve Kaydet.",
+    chant: "Burası ezgili okuma bölümü olacak, şimdilik hazırlanıyor. Bir zamanlar Kral Henry'ye “her heceye bir nota” olsun diye yazmıştım; Türkçe dualara en çok hangi ezginin yakışacağını zamanla göreceğiz.",
+    calendar: "Takvimde renkler bayramları gösterir. Bir güne dokunursan o günün dualarına gidersin. 1549'da benim takvimim kâğıttı ve hep kaybolurdu; seninki kaybolmaz.",
+    settings: "Ayarlar'da yazı boyutunu, renkleri ve Kutsal Kitap çevirini seçebilirsin. Beni de buradan kapatabilirsin… ama umarım kapatmazsın.",
     streak: "Bugünkü duan kaydedildi. Ne güzel! Yarın da gel, seriyi sürdürelim."
   };
-  var GENERAL = ["home", "office", "verses", "calendar", "settings", "map"];
+  /* What each part of a prayer is (keys of the section headings) */
+  var PARTS = {
+    opening: "Açılış: dua, Kutsal Yazılar'dan kısa bir ayetle ya da kısa bir yakarışla başlar; günün ve dönemin havasını verir.",
+    sentences: "Mukaddes Yazılar'dan ayetler: duayı açan kısa ayetler. Dönemine uygun olanı seçip okursun; hepsini okumak zorunda değilsin.",
+    exhortation: "Davet: okuyan topluluğu itirafa çağırır. Uzun mu buldun? Haklısın; yazarken benim de nefesim kesilmişti.",
+    confession: "Günahların itirafı: topluluk hep birlikte, diz çökerek ya da alçakgönüllülükle günahlarını itiraf eder.",
+    absolution: "Af: rahip günahların bağışlandığını duyurur. Rahip yoksa bu bölüm genellikle atlanır ya da dua olarak okunur.",
+    invitatory: "Çağrı: dua edenleri Tanrı'yı övmeye çağıran giriş bölümü. Ardından davet mezmuru gelir.",
+    venite: "Davet mezmuru: çoğunlukla Mezmur 95. Tanrı'yı övmeye davet eder; sabah duasının kapısıdır.",
+    psalter: "Mezmurlar: günün mezmurları çizelgeye göre okunur. Her mezmurun sonunda “Baba'ya, Oğul'a…” diye övgü söylenir.",
+    psalms: "Günün mezmurları: 1662 düzeninde 150 mezmurun hepsi bir ayda okunur; sabah ve akşam payı ayın gününe göre değişir. Bu düzeni ilk ben kurdum, takvimi parmaklarımla sayarak!",
+    psalm: "Mezmur: dua kitabının kalbi. Yavaş okumak en güzelidir; acele eden mezmurdan bir şey anlamaz.",
+    hymn: "İlahi: burada uygun bir ilahi söylenebilir. Sesim pek iyi değildi, o yüzden ben genelde dinlerdim.",
+    lessons: "Okumalar: biri genellikle Eski Antlaşma'dan, öteki Yeni Antlaşma'dan. Metin görünmüyorsa Ayarlar'dan bir çeviri yükleyebilirsin.",
+    firstLesson: "Birinci okuma: genellikle Eski Antlaşma'dan. 1662 çizelgesiyle Kutsal Kitap'ın büyük kısmı bir yılda okunur.",
+    secondLesson: "İkinci okuma: Yeni Antlaşma'dan. Okumalardan sonra bir övgü ezgisi söylenir.",
+    reading: "Kısa okuma: Kutsal Kitap'tan kısa bir bölüm. Okuduktan sonra bir an sessiz kalmak güzeldir.",
+    canticle: "Ezgi: Kutsal Kitap'tan ya da eski Kilise'den gelen bir övgü ilahisi; Te Deum, Benedictus, Magnificat gibi. Geleneksel olarak ayakta söylenir.",
+    creed: "İman bildirgesi (Amentü): Elçilerin İman Bildirgesi, Kilise'nin ortak inancının kısa özeti. Hep birlikte okunur.",
+    prayers: "Dualar: Rab'bin Duası, karşılıklı yakarışlar ve kısa dualardan oluşan bölüm.",
+    suffrages: "Niyazlar: okuyan bir satır söyler, topluluk karşılık verir. Kısa ama derindir.",
+    preces: "Başlangıç yakarışları: “Ya Rab, dudaklarımı aç” gibi kısa, karşılıklı cümleler.",
+    responsory: "Karşılıklı yakarış: okuyan ve topluluk sırayla söyler; ritmini yakalayınca çok güzel akar.",
+    lordsPrayer: "Rab'bin Duası: İsa'nın öğrencilerine öğrettiği dua. Ortak Dua Kitabı'nda her duada en az bir kez yer alır.",
+    collectOfDay: "Günün duası: o haftanın ya da bayramın kısa duası. Bunların çoğunu Latince'den ben çevirdim, bazılarını da kendim yazdım.",
+    collects: "Kısa dualar: esenlik, lütuf ve koruma için her gün okunan sabit dualar.",
+    mission: "Müjdenin yayılması için dua: Kilise'nin dünyaya açılması için edilen yakarış.",
+    thanksgiving: "Genel şükran duası: 1662'de eklendi; benim değil, Piskopos Edward Reynolds'ın eseri. Kıskandım mı? Biraz.",
+    chrysostom: "Altınağızlı Yuhanna'nın duası: iki üç kişi bir araya geldiğinde verilen sözü hatırlatır. 1544'te Litani için ben çevirmiştim.",
+    closing: "Kapanış: dua bir övgü ve kutsamayla, çoğunlukla 2 Korintliler 13:14'teki lütuf sözleriyle biter.",
+    meditation: "Sessiz düşünme: birkaç dakika sessiz kal. Ben de susarım… söz veriyorum."
+  };
+  /* Things you tap or do */
+  var LINES = {
+    rubric: "Bu bir yönergedir (rubrik): ne yapılacağını söyler, yüksek sesle okunmaz. Eski kitaplarda kırmızı basıldığı için adı “kırmızı” demektir. Ayarlar'dan kırmızı yapabilirsin.",
+    leader: "“Okuyan” satırı: duayı yöneten kişi okur. Yalnız dua ediyorsan ikisini de sen okursun; hem okuyan hem topluluk!",
+    people: "“Topluluk” satırı: herkesin hep birlikte verdiği karşılık. Kalabalık değilsen de olur; Tanrı sayıları saymaz.",
+    dropcap: "Süslü baş harf, el yazması dua kitaplarındaki gibi. Keşişler bunları aylarca boyardı; sen tek dokunuşla görüyorsun. Ben buna mucize derim!",
+    antiphon: "Nakarat: mezmurdan ya da ezgiden önce ve sonra söylenen kısa cümle; günün havasını hatırlatır.",
+    verses: "Bu ayetler yüklediğin çeviriden geliyor. İstersen Ayarlar'dan başka bir çeviri de seçebilirsin.",
+    prayer: "Bu bir dua metni. Yüksek sesle ya da içinden okuyabilirsin; seçip kopyalayabilirsin de.",
+    title: "Bu, okunacak ezginin ya da duanın adı.",
+    feast: "Günün adı ve rengi: kilise yılındaki dönemi gösterir. Mor Advent ve Büyük Perhiz, beyaz bayramlar, kırmızı şehitler ve Pentekost, yeşil sıradan zaman.",
+    tabs: "Dört dua vakti: sabah, öğle, akşam ve gece. Hangisine dokunursan ona geçersin.",
+    dayline: "Oklarla önceki ya da sonraki güne gidersin; tarihe dokunursan takvim açılır.",
+    pickMorning: "Sabah duası: güne Tanrı'yla başlamanın en güzel yolu. Kahven hazırsa kırmızı düğmeye bas.",
+    pickMidday: "Öğle duası: kısa ve öz. Öğle yemeğine yetişirsin, söz.",
+    pickEvening: "Akşam duası: günün yorgunluğunu bırakma vakti. Magnificat'ı sever misin? Ben bayılırım.",
+    pickCompline: "Gece duası: uyumadan önce kısa ve huzurlu bir dua. Sonra doğruca yatağa, anlaştık mı?",
+    themeDark: "Karanlık tema: gece duası için çok yerinde. Benim zamanımda buna “mum tasarrufu” derdik.",
+    themeSepia: "Sepya mı? Eski el yazmaları gibi; kendimi Lambeth'teki çalışma odamda hissettim.",
+    themeLight: "Aydınlık tema: sabah güneşi gibi. Gözlerin için de en rahatı.",
+    sizeUp: "Yazıyı büyüttün, iyi ettin. Ben de gözlüğümü hep bir yerde unuturdum.",
+    regTraditional: "Geleneksel biçim: 1662 Ortak Dua Kitabı. Cümlelerimin çoğu hâlâ içinde; yüz yıl sonra kimse fazla değiştirmeye cesaret edemedi!",
+    regModern: "Çağdaş biçim: 1979 kitabı. Daha yeni, ama hâlâ benim izlerimi taşıyor. Bu beni gururlandırıyor.",
+    search: "Bir şey mi arıyorsun? Yaz, bulayım. Ben de kayıp el yazmalarımı böyle arayabilmek isterdim.",
+    others: "Bak, şu anda başka kardeşler de dua ediyor! Yalnız değilsin.",
+    streak3: "Üst üste üç gün! Güzel bir başlangıç.",
+    streak7: "Üst üste yedi gün! Benim kâtiplerim bile bu kadar düzenli değildi.",
+    streak30: "Otuz gün! Bütün mezmurları bir ayda okumuş gibisin. Seninle gurur duyuyorum."
+  };
+  var IDLE = [
+    "Hâlâ buradayım… Sessizlik de duanın bir parçasıdır, ama uyumadığını umarım.",
+    "Ben beklerim; zaten beş yüz yıldır sabırla bekliyorum.",
+    "Bir dua seçmek istersen aşağıdaki düğmelerden birine dokun. Ben de sakalımı tarayayım bu arada.",
+    "Biliyor muydun? “Ortak Dua” demek, herkesin aynı duayı kendi dilinde etmesi demek. Türkçe dua etmen beni çok sevindiriyor.",
+    "Canın sıkıldıysa takvime bir göz at; bu hafta hangi azizi anıyoruz, birlikte bakalım."
+  ];
+  var GENERAL = ["home", "office", "verses", "importBible", "calendar", "settings", "map"];
   var el = null, bubble = null, enabled = true, seen = {}, talkTimer = null, blinkTimer = null, typeTimer = null, queue = [], cycle = 0, hideTimer = null;
 
   function load() { try { seen = JSON.parse(localStorage.getItem("gd3.cranmerSeen")) || {}; } catch (e) { seen = {}; } }
@@ -110,11 +180,30 @@ var GD_CRANMER = (function () {
     if (bubble && !bubble.hidden) { if (queue.indexOf(key) < 0) queue.push(key); return; }
     seen[key] = 1; store(); say(TIPS[key]);
   }
+  var said = (function () { try { return JSON.parse(sessionStorage.getItem("gd3.crSaid")) || {}; } catch (e) { return {}; } })();
+  function once(key) { if (said[key]) return false; said[key] = 1; try { sessionStorage.setItem("gd3.crSaid", JSON.stringify(said)); } catch (e) { } return true; }
+  /* Something the person tapped or did: answer straight away, once per visit for each thing. */
+  function react(key, text) {
+    if (!enabled) return false;
+    var t = text || LINES[key] || PARTS[key]; if (!t || !once(key)) return false;
+    queue = []; say(t); return true;
+  }
+  /* A gentle word when nothing has happened for a while (never while reading further down a prayer). */
+  var idleT = null, idleCount = 0;
+  function poke() {
+    clearTimeout(idleT);
+    if (!enabled || idleCount >= 3) return;
+    idleT = setTimeout(function () {
+      if (!enabled || document.hidden || (bubble && !bubble.hidden) || !(GD_CRANMER.canIdle && GD_CRANMER.canIdle())) { poke(); return; }
+      idleCount++; say(IDLE[Math.floor(Math.random() * IDLE.length)]); poke();
+    }, 75000 + Math.random() * 30000);
+  }
+  ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (ev) { window.addEventListener(ev, poke, { passive: true }); });
   function setEnabled(on) {
     enabled = !!on;
     try { localStorage.setItem("gd3.cranmer", JSON.stringify(enabled)); } catch (e) { }
     if (!enabled) { queue = []; if (el) { el.remove(); el = null; bubble = null; } clearTimeout(blinkTimer); }
-    else if (!el) build();
+    else { if (!el) build(); idleCount = 0; poke(); }
   }
   /* On phones he steps aside while you scroll down through a prayer, and comes back when you scroll up. */
   var lastY = 0;
@@ -131,12 +220,12 @@ var GD_CRANMER = (function () {
       load();
       var on = true; try { var v = localStorage.getItem("gd3.cranmer"); if (v !== null) on = JSON.parse(v); } catch (e) { }
       enabled = on && !(opts && opts.enabled === false);
-      if (enabled) build();
+      if (enabled) { build(); poke(); }
       return enabled;
     },
-    tip: tip, say: say, close: close, setEnabled: setEnabled, clearQueue: function () { queue = []; if (bubble && !bubble.hidden) close(); },
+    tip: tip, say: say, close: close, setEnabled: setEnabled, react: react, poke: poke, PARTS: PARTS, LINES: LINES, canIdle: null, clearQueue: function () { queue = []; if (bubble && !bubble.hidden) close(); },
     isEnabled: function () { return enabled; },
-    resetTips: function () { seen = {}; store(); },
+    resetTips: function () { seen = {}; store(); said = {}; try { sessionStorage.removeItem("gd3.crSaid"); } catch (e) { } },
     onDisable: null, TIPS: TIPS
   };
 })();

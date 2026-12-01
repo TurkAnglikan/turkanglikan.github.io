@@ -24,7 +24,9 @@ else
 fi
 cp README.md "$W/README.md"; cp README.md "$L/README.md"
 cp tools/installer/installer.nsi /tmp/nsis/installer.nsi; cp icon.ico /tmp/nsis/icon.ico
-(cd /tmp/nsis && $MAKENSIS -V2 -DEDITION=$ED -DVERSION=$V -DSRC=$SRC installer.nsi)
+VI=$(echo "$V" | sed 's/-.*//').$(echo "$V" | sed -n 's/.*\.\([0-9]*\)$/\1/p' | grep . || echo 0)
+case "$V" in *-*) ;; *) VI=$V.0;; esac
+(cd /tmp/nsis && $MAKENSIS -V2 -DEDITION=$ED -DVERSION=$V -DVIVERSION=$VI -DSRC=$SRC installer.nsi)
 if [ "$ED" = user ]; then
   mv /tmp/nsis/GunlukDua-Kurulum-$V.exe out/GunlukDua-Windows-Kurulum.exe
   python3 tools/winzip.py "$W" out/GunlukDua-Windows-tasinabilir.zip "Gunluk Dua"
