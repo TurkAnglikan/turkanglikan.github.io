@@ -594,3 +594,17 @@ a.btn { text-decoration: none; }
 .publish-card { border: 1px solid var(--rule, rgba(0,0,0,.15)); border-radius: 10px; padding: .7rem .8rem; margin: .5rem 0; }
 .publish-card .btn { margin-bottom: .45rem; }
 .publish-card p { margin: 0; font-size: .92em; line-height: 1.45; }
+
+.streak-legend { font-family: var(--font-ui); font-size: .68em; color: var(--ink-faint); margin-top: .2em; }
+.about p { margin: 0 0 .7em; }
+.about__h { font-family: var(--font-ui); font-size: 1em; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 .6em; font-weight: 600; }
+.ros-myst { display: flex; flex-direction: column; gap: .2em; margin: 0 0 .8em; padding: .6em .8em; border-left: 3px solid var(--glass-red, #a3262a); background: color-mix(in srgb, var(--paper, #fff) 85%, var(--glass-red, #a3262a) 6%); border-radius: 0 8px 8px 0; text-align: left; }
+.ros-myst[hidden] { display: none !important; }
+.ros-myst__k { font-family: var(--font-ui); font-size: .72em; letter-spacing: .06em; text-transform: uppercase; color: var(--glass-red, #a3262a); }
+.ros-myst b { font-weight: 600; }
+.ros-myst__ref { font-size: .85em; color: var(--ink-soft); }
+.ros-myst i { font-size: .95em; }
+.ros-edit { margin-top: 1.5em; }
+.ros-edit h4 { margin: 1em 0 .3em; font-family: var(--font-ui); font-size: .85em; color: var(--ink-soft); }
+.ros-edit__t { font-weight: 600; margin: .4em 0 0; }
+.ros-edit__line { margin: .15em 0; }

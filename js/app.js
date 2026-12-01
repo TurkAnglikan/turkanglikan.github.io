@@ -7,9 +7,21 @@
   var BOOK = { modern: "Ortak Dua Kitabı · 1979", traditional: "Ortak Dua Kitabı · 1662" };
   var CALBOOK = { modern: "1979 Ortak Dua Kitabı takvimi", traditional: "1662 Ortak Dua Kitabı takvimi" };
   var SOURCE = {
-    modern: "Kaynak: Book of Common Prayer (1979, kamu malı) — sabah, öğle, akşam ve gece duası ile takvim ve okuma çizelgesi. Türkçe metin KKDEU'nun dilini izler.",
-    traditional: "Kaynak: sabah ve akşam duası, takvim ve okuma çizelgesi Book of Common Prayer (1662); öğle ve gece duası Book of Common Prayer (1979). Türkçe metin 1941 Kitabı Mukaddes'in dilini izler; deuterokanonik okumalar Ali Ufkî Bey tercümesinden."
+    modern: "Çağdaş biçimin kaynağı: Sabah, Öğle, Akşam ve Gece Duası, takvim ve iki yıllık günlük okuma çizelgesi, ABD Episkopal Kilisesi'nin 1979 Ortak Dua Kitabı'ndan (Book of Common Prayer, 1979) alınmıştır. Türkçe metin, Kutsal Kitap ve Deuterokanonik Kitaplar (KKDEU) çevirisinin söz dağarcığını izler.",
+    traditional: "Geleneksel biçimin kaynağı: Sabah ve Akşam Duası, takvim, okuma çizelgesi ve otuz günlük Mezmur düzeni 1662 Ortak Dua Kitabı'ndan (Book of Common Prayer, 1662); 1662 kitabında karşılığı olmayan Öğle ve Gece Duası 1979 Ortak Dua Kitabı'ndan alınmıştır. Türkçe metin 1941 Kitabı Mukaddes'in söz dağarcığını izler; bu çeviride bulunmayan deuterokanonik okumalar KKDEU çevirisine bağlanır."
   };
+  /* About, sources and copyright notice (home page footer and under each prayer). */
+  var ABOUT = {
+    who: "Günlük Dua, İstanbul'daki Anglikan Kilisesi'nin üyeleri tarafından, günlük ibadette pratik kullanım için hazırlanmıştır. Ticari bir amacı yoktur ve ücretsizdir.",
+    forms: "Uygulama Anglikan geleneğinin iki dua kitabını yan yana sunar. Geleneksel biçim, Anglikan Birliği'nin ortak mirası olan 1662 Ortak Dua Kitabı'na dayanır ve 1941 Kitabı Mukaddes'in ağırbaşlı dilini kullanır. Çağdaş biçim, ABD Episkopal Kilisesi'nin 1979 Ortak Dua Kitabı'na dayanır ve günümüz Türkçesiyle yazılmıştır. Her biçim kendi takvimini, bayramlarını ve okuma çizelgesini izler. Özel Dualar ve İbadetler bölümündeki metinler de aynı iki kitaptan alınmıştır; Anglikan tesbihi ve Çarmıh Yolu yalnız Kutsal Kitap'a dayanır.",
+    design: "Tasarım, okunan metni öne çıkaran klasik dua kitabı düzenini izler: yönergeler kırmızı, cemaatin söyleyeceği satırlar kalın yazılır, gün liturjik rengiyle gösterilir. Sayfa düzeni dailyoffice2019.com'un açık kaynaklı (MIT) dua uygulamasından esinlenmiştir. Süslemeler, vitray duvar resmi ve Cranmer rehberi bu proje için Orta Çağ el yazması ve vitray geleneğinden esinlenerek çizilmiştir. Yazı tipleri: Libre Caslon Text ve Grenze Gotisch (SIL Açık Yazı Tipi Lisansı).",
+    copyright: "Telif hakkı bildirimi: Bu uygulama telif hakkıyla korunan hiçbir metni dağıtmaz. 1979 Ortak Dua Kitabı kamu malıdır; 1662 Ortak Dua Kitabı Birleşik Krallık dışında kamu malıdır (Birleşik Krallık'ta Kraliyet ayrıcalığı altındadır). Türkçe çeviriler bu proje için yapılmıştır. Kutsal Kitap metni uygulamaya dahil değildir: ayet adları yalnızca bible.com'daki çevirilere bağlantı verir; isteyen kullanıcı kendi lisanslı çevirisini yalnız kendi cihazına yükleyebilir. Diğer bütün kaynaklar kamu malıdır ya da açık lisanslıdır: 1979 günlük okuma çizelgesi verisi (reubenlillie/daily-office, MIT), şehir verisi (GeoNames, CC BY 4.0), dünya haritası (Natural Earth, kamu malı). Dua haritası için yalnız şehir adı, ntfy.sh üzerinden ve kullanıcı izin verirse paylaşılır."
+  };
+  function aboutHTML(full) {
+    var p = function (t) { return "<p>" + esc(t) + "</p>"; };
+    return full ? '<h2 class="about__h">Hakkında</h2>' + p(ABOUT.who) + p(ABOUT.forms) + p(ABOUT.design) + p(ABOUT.copyright)
+      : p(ABOUT.copyright) + p(ABOUT.who);
+  }
 
   /* ---------- storage ---------- */
   function load(k, d) { try { var v = localStorage.getItem("gd3." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
@@ -45,7 +57,7 @@
     dn: todayDN(), office: autoOffice(), reg: load("reg", "traditional"), theme: load("theme", "light"), size: load("size", 21),
     rubrics: load("rubrics", "black"), twoEvening: load("twoEvening", true), roles: load("roles", { modern: "", traditional: "", deutero: "" }), editing: false,
     view: load("homeStart", true) ? "home" : "office", chant: false, pick: null,
-    devotion: null, devName: "", devPart: null, devDay: null, devPsalm: null, rosPos: 0, devOpen: false
+    devotion: null, devName: "", devPart: null, devDay: null, devPsalm: null, rosPos: 0, devOpen: false, mystSet: null
   };
   // Edition: "developer" keeps edit mode and permanent changes; "user" has no editing at all (set at build time in js/edition.js).
   var EDIT = typeof GD_EDITION === "undefined" || GD_EDITION !== "user";
@@ -115,7 +127,7 @@
   function splitPoetry(text) {
     return text.split(/(?<=[;:,.!?])\s+(?=[A-ZÇĞİÖŞÜÂÎÛ"“])/).filter(function (x) { return x.trim(); });
   }
-  /* A Bible reference as a quiet link to the text (bible.com, or the Ali Ufkî PDF); opens outside the app. */
+  /* A Bible reference as a quiet link to the text (bible.com); opens outside the app. */
   function refLink(ref, text) {
     var l = GD_SCRIPTURE.links(ref, state.reg)[0];
     if (!l || state.editing) return esc(text);
@@ -180,7 +192,7 @@
       var ls = S.links(r, reg).map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>"; }).join(", ");
       items.push("<li>" + esc(lbl) + (ls ? " — " + ls : "") + "</li>");
     });
-    var where = reg === "traditional" ? "Kitabı Mukaddes (1941) çevirisinden; deuterokanonik kitaplar Ali Ufkî Bey tercümesinden" : "Kutsal Kitap ve Deuterokanonik Kitaplar (KKDEU) çevirisinden";
+    var where = reg === "traditional" ? "Kitabı Mukaddes (1941) çevirisinden; bu çeviride bulunmayan deuterokanonik kitaplar KKDEU çevirisinden" : "Kutsal Kitap ve Deuterokanonik Kitaplar (KKDEU) çevirisinden";
     return '<div class="divider" aria-hidden="true">❦</div><section class="sources"><h2 class="sec-h">' + GD_ORN.svg("book", "orn orn--l") + '<span>Kutsal Kitap Bölümleri</span>' + GD_ORN.svg("book", "orn orn--r") + '</h2><p>Bu duadaki ayetler ' + where +
       ' okunur. Metinlerin uygulamanın içinde görünmesi için Ayarlar’dan bir çeviri yükleyebilirsiniz.</p><ol>' + items.join("") + "</ol></section>";
   }
@@ -218,6 +230,7 @@
     sources = []; originals = [];
     $("#office").innerHTML = built.blocks.map(function (b) { return block(b, T); }).join("") + sourceList(T);
     $("#footSource").textContent = SOURCE[state.reg];
+    if (!$("#footAbout").innerHTML) $("#footAbout").innerHTML = aboutHTML(false);
     var src = sourcesFor(null).map(function (r) { return r.name; });
     $("#footBible").textContent = "Kutsal Kitap metni: " + (src.length ? src.join(", ") : T.bibleLabel + " (bağlantı ile)") + ".";
     document.title = built.title + " · " + m.title;
@@ -384,7 +397,8 @@
   };
   function updInfo() {
     var box = $("#updInfo"); if (!box || typeof GD_UPDATES === "undefined") return;
-    var R = GD_UPDATES.release;
+    var R = GD_UPDATES.release, dl = $("#dlPage");
+    if (dl && !GD_UPDATES.user) { dl.href = "https://github.com/TurkAnglikan/gunluk-dua-gelistirici/releases/latest"; dl.textContent = "Son geliştirici sürümünü indir (GitHub)"; }
     box.textContent = "Program sürümü " + R.version + (GD_UPDATES.textsDate() ? " · metinler: " + GD_UPDATES.textsDate() : "") + ". " +
       (GD_UPDATES.user ? "Uygulama her açılışta turkanglikan.github.io'ya bakar (internet gerekir). Yeni metinler varsa kendiliğinden alınır ve hemen kullanılır; yeniden kurmanız gerekmez. Yeni bir program sürümü çıktığında ise ekranın altında “Yeni sürüm var” çubuğu görünür: İndir'e basıp kurulum dosyasını eskisinin üzerine kurmanız yeter, ayarlarınız ve dua günleriniz korunur. Web sitesini kullanıyorsanız program da kendiliğinden yenilenir."
         : "Bu geliştirici sürümü bütün güncellemelerini gizli geliştirici deposundan alır: “Geliştirici deposuna gönder” ile yüklediğiniz metinler her açılışta kendiliğinden gelir ve uygulamanın metin dosyalarına kaydedilir; yeni bir geliştirici programı yapıldığında da burada haber verilir. Herkese açık depodaki kullanıcı güncellemeleri bu sürüme gelmez." + (localStorage.getItem("gd3.ghToken") ? "" : " Bunun için önce aşağıdaki “Geliştirici sürümünün güncellemeleri” bölümüne GitHub anahtarını girin."));
@@ -624,7 +638,7 @@
 
   /* ---------- consecutive days of prayer ---------- */
   function dayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
-  function dayBefore(k, n) { var p = k.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2] - (n || 1)); return dayKey(d); }
+  function dayBefore(k, n) { var p = k.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2] - (n === undefined ? 1 : n)); return dayKey(d); }
   function prayLog() { return load("prayLog", {}); }   // { "2026-12-01": ["morning", …] }
   function markPrayed() {
     var log = prayLog(), k = dayKey(), first = !log[k];
@@ -635,7 +649,7 @@
     var keys = Object.keys(log).sort(); while (keys.length > 800) delete log[keys.shift()];
     save("prayLog", log);
     if (first) {
-      var st = streak(); toast("Bugünkü duanız kaydedildi · üst üste " + st.n + " gün.", 5000);
+      var st = streak(); toast("Bugünkü duanız kaydedildi · " + (st.n === 1 ? "seriniz başladı: 1 gün." : "kesintisiz " + st.n + " gün."), 5000);
       if (!(st.n === 3 && cr("streak3")) && !(st.n === 7 && cr("streak7")) && !(st.n === 30 && cr("streak30"))) guide("streak");
     }
   }
@@ -668,13 +682,16 @@
     $("#homeFeast").textContent = m.title + (m.commemoration ? " · " + m.commemoration : "");
     var fl = GD_ORN.svg("crossNimbus", "orn"); $("#hflL").innerHTML = fl; $("#hflR").innerHTML = fl;
     $("#streakN").textContent = st.n;
-    $("#streakTitle").textContent = st.n === 0 ? "Bugün yeni bir başlangıç" : st.n === 1 ? "1 gündür dua ediyorsunuz" : st.n + " gündür üst üste dua ediyorsunuz";
+    $("#streakTitle").textContent = st.n === 0 ? "Kesintisiz dua günleriniz"
+      : st.today ? (st.n === 1 ? "Bugün dua ettiniz: seriniz 1 gün" : st.n + " gündür her gün dua ettiniz")
+      : st.n + " günlük seriniz sürüyor";
     $("#streakSub").textContent = st.today ? "Bugünkü duanız kaydedildi." + (st.best > st.n ? " En uzun seriniz: " + st.best + " gün." : "")
-      : st.n ? "Seriyi sürdürmek için bugün de bir dua okuyun." : "Bir duayı okuduğunuzda gün sayılır.";
+      : st.n ? "Bugün bir dua okursanız seri " + (st.n + 1) + " güne çıkar; hiç okumadan gün biterse sıfırdan başlar."
+      : "Bir dua en az bir dakika açık kaldığında ya da sonuna kadar okunduğunda o gün sayılır. Her gün en az bir dua okudukça seri büyür.";
     var week = "";
     for (var i = 6; i >= 0; i--) {
       var k = dayBefore(dayKey(), i), p = k.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
-      week += '<li class="' + (st.log[k] ? "is-done" : "") + (i === 0 ? " is-today" : "") + '" title="' + esc(GD_NAMES.weekdays[d.getDay()] + (st.log[k] ? ": dua edildi" : "")) + '"><span>' + GD_NAMES.weekdaysShort[d.getDay()] + "</span>" + GD_ORN.svg(st.log[k] ? "rosette" : "star8", "orn") + "</li>";
+      week += '<li class="' + (st.log[k] ? "is-done" : "") + (i === 0 ? " is-today" : "") + '" title="' + esc((i === 0 ? "Bugün, " : "") + GD_NAMES.weekdays[d.getDay()] + " " + d.getDate() + " " + GD_NAMES.months[d.getMonth()] + (st.log[k] ? ": dua edildi" : ": dua kaydı yok")) + '"><span>' + (i === 0 ? "Bugün" : GD_NAMES.weekdaysShort[d.getDay()]) + "</span>" + GD_ORN.svg(st.log[k] ? "rosette" : "star8", "orn") + "</li>";
     }
     $("#streakWeek").innerHTML = week;
     var pick = state.pick || now;
@@ -688,6 +705,7 @@
         h.insertAdjacentHTML("afterbegin", GD_ORN.svg(ic, "orn orn--l")); h.insertAdjacentHTML("beforeend", GD_ORN.svg(ic, "orn orn--r")); }
     });
     if (typeof GD_DEVOTIONS !== "undefined") devList();
+    if (!$("#homeAbout").innerHTML) $("#homeAbout").innerHTML = aboutHTML(true);
     var city = load("city", null);
     $("#mapAsk").hidden = !!city || load("askLater", "") === dayKey();
     $("#mapBox").hidden = !city;
@@ -770,6 +788,13 @@
 
   /* ---------- the guide explains what you tap, and reacts to what you do ---------- */
   function cr(k, t) { if (typeof GD_CRANMER !== "undefined") return GD_CRANMER.react(k, t); return false; }
+  if (typeof GD_CRANMER !== "undefined") GD_CRANMER.where = function () {
+    var open = $$(".sheet").filter(function (x) { return !x.hidden; })[0];
+    if (open) return open.id === "calendarSheet" ? "calendar" : "settings";
+    if (state.view === "home") return "home";
+    if (state.chant) return "chant";
+    return state.devotion === "rosary" ? "rosary" : state.devotion ? "devotion" : "office";
+  };
   if (typeof GD_CRANMER !== "undefined") GD_CRANMER.canIdle = function () { return state.view === "home" || (state.view === "office" && window.scrollY < 150 && !state.chant); };
   $("#officeView").addEventListener("click", function (e) {
     var t = e.target; if (!t.closest || state.editing || t.closest("a, button, input, select, label")) return;
@@ -821,7 +846,8 @@
   /* ---------- Özel Dualar ve İbadetler (devotions) ---------- */
   function devOpts() {
     return { marian: GD_DEVOTIONS.opt("marian", true), rite1979: GD_DEVOTIONS.opt("rite1979", false), name: state.devName, raw: state.editing,
-      part: state.devPart || familyPart(), day: state.devDay, psalm: state.devPsalm, set: GD_DEVOTIONS.opt("set", "jesus") };
+      part: state.devPart || familyPart(), day: state.devDay, psalm: state.devPsalm, set: GD_DEVOTIONS.opt("set", "jesus"),
+      mysteries: GD_DEVOTIONS.opt("mysteries", false), mystSet: state.mystSet };
   }
   function devSet(k, v) { try { localStorage.setItem("gd3.dev." + k, JSON.stringify(v)); } catch (e) { } }
   function familyPart() { var h = new Date().getHours(); return h < 11 ? "morning" : h < 16 ? "noon" : h < 20 ? "evening" : "night"; }
@@ -862,7 +888,14 @@
       o += '</div><form class="dev-one" id="devOne"><label>' + esc(X.one) + ' <input type="number" id="devPsalm" min="1" max="150" inputmode="numeric" value="' + (state.devPsalm || "") + '"></label><button type="submit" class="btn small">' + esc(X.go) + "</button></form>"; }
     if (id === "rosary") { var Rz = D.rosary, set = GD_DEVOTIONS.opt("set", "jesus"), mar = GD_DEVOTIONS.opt("marian", true);
       o += '<div class="dev-seg dev-seg--sets" role="group">' + Object.keys(Rz.sets).filter(function (k) { return !Rz.sets[k].marian || mar; }).map(function (k) {
-        return '<button type="button" data-set="' + k + '" aria-pressed="' + (k === set || (Rz.sets[set] && Rz.sets[set].marian && !mar && k === "jesus")) + '">' + esc(Rz.sets[k].name) + "</button>"; }).join("") + "</div>"; }
+        return '<button type="button" data-set="' + k + '" aria-pressed="' + (k === set || (Rz.sets[set] && Rz.sets[set].marian && !mar && k === "jesus")) + '">' + esc(Rz.sets[k].name) + "</button>"; }).join("") + "</div>";
+      var rb = built.blocks[0] || {}, MY = Rz.mysteries;
+      if (MY && (rb.set === "hail" || rb.set === "seasonal")) {
+        o += chk("devMyst", GD_DEVOTIONS.opt("mysteries", false), MY.label) + '<p class="dev-note">' + esc(MY.hint) + "</p>";
+        if (rb.mysteries && rb.set === "hail") { var today = GD_DEVOTIONS.marianOfDay(state.dn);
+          o += '<div class="dev-seg dev-seg--sets" role="group" aria-label="' + esc(MY.pick) + '">' + Object.keys(MY.marian).map(function (k) {
+            return '<button type="button" data-mset="' + k + '" aria-pressed="' + (k === rb.mystSet) + '"' + (k === today ? ' title="' + esc(MY.today) + '"' : "") + ">" + esc(MY.marian[k].name) + (k === today ? " ·" : "") + "</button>"; }).join("") + "</div>"; }
+      } }
     if (note) o += '<p class="dev-note">' + esc(note) + "</p>";
     return o;
   }
@@ -874,12 +907,14 @@
   $("#devControls").addEventListener("change", function (e) {
     if (e.target.id === "devRite") { devSet("rite1979", e.target.checked); render(); }
     if (e.target.id === "devMarian") { devSet("marian", e.target.checked); state.rosPos = 0; render(); }
+    if (e.target.id === "devMyst") { devSet("mysteries", e.target.checked); state.rosPos = 0; render(); }
   });
   $("#devControls").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.part) { state.devPart = b.dataset.part; render(); }
     if (b.dataset.day) { state.devDay = +b.dataset.day; state.devPsalm = null; render(); }
     if (b.dataset.set) { devSet("set", b.dataset.set); state.rosPos = 0; render(); }
+    if (b.dataset.mset) { state.mystSet = b.dataset.mset; state.rosPos = 0; render(); }
   });
   $("#devControls").addEventListener("submit", function (e) {
     e.preventDefault(); var n = parseInt($("#devPsalm").value, 10);
@@ -896,12 +931,12 @@
   }
   function rosaryText(step, set, season) {
     var Rz = GD_TEXTS[state.reg].devotions.rosary;
-    if (step.k === "cross") return step.last ? Rz.end : set.cross;
-    if (step.k === "invitatory") return set.invitatory;
-    if (step.k === "cruciform") return set.cruciform;
-    if (set.weekList) return set.weekList[step.i - 1];
-    if (set.weeks) return set.weeks[season] || set.weeks.ordinary;
-    return set.week;
+    if (step.k === "cross") return ov(step.last ? Rz.end : set.cross);
+    if (step.k === "invitatory") return ov(set.invitatory);
+    if (step.k === "cruciform") return ov(set.cruciform);
+    if (set.weekList) return ov(set.weekList[step.i - 1]);
+    if (set.weeks) return ov(set.weeks[season] || set.weeks.ordinary);
+    return ov(set.week);
   }
   function beadPos(k) { var a = (90 + 11.25 * (k + 0.5)) * Math.PI / 180; return { x: 150 + 108 * Math.cos(a), y: 140 + 108 * Math.sin(a) }; }
   function rosarySVG() {
@@ -914,25 +949,62 @@
   }
   function beadId(step) { return step.k === "cross" ? "cross" : step.k === "invitatory" ? "inv" : step.k === "cruciform" ? "c" + step.g : "w" + step.g + "-" + step.i; }
   function mini(cls, r) { return '<svg viewBox="0 0 28 28" class="ros-mini"><circle cx="14" cy="14" r="' + r + '" class="ros-bead ' + cls + '"/></svg>'; }
+  var rosB = {};
+  function ov(t) { var o = overrides[state.reg] || {}; return t && Object.prototype.hasOwnProperty.call(o, t) ? o[t] : t; }
+  /* Edit mode: every prayer of every rosary set (and the mysteries) listed as editable lines. */
+  function rosaryEditList(Rz) {
+    var h = '<section class="ros-edit"><h3>Tesbih metinleri (düzenleme)</h3>';
+    Object.keys(Rz.sets).forEach(function (k) { var S = Rz.sets[k];
+      h += el("h4", "", S.name);
+      ["cross", "invitatory", "cruciform", "week"].forEach(function (f) { if (S[f]) h += el("p", "ros-edit__line", S[f]); });
+      (S.weekList || []).forEach(function (t) { h += el("p", "ros-edit__line", t); });
+      if (S.weeks) Object.keys(S.weeks).forEach(function (w) { h += el("p", "ros-edit__line", S.weeks[w]); });
+    });
+    h += el("h4", "", Rz.endTitle) + el("p", "ros-edit__line", Rz.end);
+    var MY = Rz.mysteries;
+    if (MY) {
+      h += el("h4", "", MY.label) + el("p", "ros-edit__line", MY.hint);
+      Object.keys(MY.marian).forEach(function (k) { var M = MY.marian[k]; h += el("h4", "", M.name);
+        M.list.forEach(function (x) { h += el("p", "ros-edit__t", x.title) + el("p", "ros-edit__line", x.line); }); });
+      var SN = { advent: "Advent", christmas: "Noel", epiphany: "Epifani", pre: "Perhizden önceki haftalar", lent: "Büyük Perhiz", holyweek: "Kutsal Hafta", easter: "Paskalya", pentecost: "Pentekost", ordinary: "Olağan dönem" };
+      Object.keys(MY.seasons).forEach(function (k) { h += "<h4>" + esc(SN[k] || k) + "</h4>";
+        MY.seasons[k].forEach(function (x) { h += el("p", "ros-edit__t", x.title) + el("p", "ros-edit__line", x.line); }); });
+    }
+    return h + "</section>";
+  }
   function rosaryHTML(b, T) {
-    var Rz = T.devotions.rosary;
+    var Rz = T.devotions.rosary; rosB = b;
     var parts = '<div class="ros-parts"><h3>' + esc(Rz.partsTitle) + "</h3><ul>" +
       '<li><svg viewBox="0 0 28 28" class="ros-mini"><g class="ros-bead ros-cross"><path d="M11 3h6v6h6v5h-6v11h-6V14H5V9h6z"/></g></svg>' + el("span", "", Rz.parts.cross) + "</li>" +
       "<li>" + mini("ros-inv", 8) + el("span", "", Rz.parts.invitatory) + "</li><li>" + mini("ros-cru", 9.5) + el("span", "", Rz.parts.cruciform) + "</li><li>" + mini("ros-week", 6.5) + el("span", "", Rz.parts.week) + "</li></ul>" +
       "<ol>" + Rz.how.map(function (h) { return el("li", "", h); }).join("") + "</ol></div>";
-    return el("p", "rubric", Rz.intro) + '<div class="rosary" id="rosary"><div class="ros-stage">' + rosarySVG() + '</div><div class="ros-panel"><p class="ros-where" id="rosWhere"></p><p class="ros-text" id="rosText"></p>' +
-      '<div class="ros-btns"><button type="button" class="btn ghost small" data-ros="back">' + esc(Rz.back) + '</button><button type="button" class="btn" data-ros="next">' + esc(Rz.next) + '</button><button type="button" class="btn ghost small" data-ros="reset">' + esc(Rz.reset) + "</button></div></div></div>" + parts;
+    return el("p", "rubric", Rz.intro) + '<div class="rosary" id="rosary"><div class="ros-stage">' + rosarySVG() + '</div><div class="ros-panel"><div class="ros-myst" id="rosMyst" hidden></div><p class="ros-where" id="rosWhere"></p><p class="ros-text" id="rosText"></p>' +
+      '<div class="ros-btns"><button type="button" class="btn ghost small" data-ros="back">' + esc(Rz.back) + '</button><button type="button" class="btn" data-ros="next">' + esc(Rz.next) + '</button><button type="button" class="btn ghost small" data-ros="reset">' + esc(Rz.reset) + "</button></div></div></div>" + parts + (state.editing ? rosaryEditList(Rz) : "");
   }
   function rosaryUpdate() {
     var box = $("#rosary"); if (!box) return;
     var Rz = GD_TEXTS[state.reg].devotions.rosary, q = rosarySeq(), pos = Math.max(0, Math.min(state.rosPos, q.length)), set = rosarySet(), se = GD_DEVOTIONS.season(state.reg, state.dn);
     $$(".ros-bead", box).forEach(function (n) { n.classList.remove("is-cur", "is-done"); });
+    var my = $("#rosMyst"); my.hidden = true; my.innerHTML = "";
     if (pos >= q.length) { $("#rosWhere").textContent = ""; $("#rosText").textContent = Rz.done; return; }
     var step = q[pos], cur = $('[data-b="' + beadId(step) + '"]', box); if (cur) cur.classList.add("is-cur");
     // beads already prayed in this round
     for (var j = 0; j < pos; j++) { var sj = q[j]; if (sj.r === step.r && sj.k !== "cross" && sj.k !== "invitatory") { var dn = $('[data-b="' + beadId(sj) + '"]', box); if (dn && dn !== cur) dn.classList.add("is-done"); } }
     $("#rosWhere").textContent = (step.r ? Rz.round + " " + step.r + Rz.of + "3 · " : "") + Rz.beadNames[step.k] + (step.k === "week" ? " " + step.i + Rz.of + "7" : "");
     $("#rosText").textContent = rosaryText(step, set, se);
+    // Mysteries: one scene on each cruciform bead (the Marian fifth on the closing one); the week's collect on the invitatory.
+    var MY = Rz.mysteries, list = null, x = null, n = -1;
+    if (rosB.mysteries && MY) {
+      if (rosB.set === "hail") list = MY.marian[rosB.mystSet] && MY.marian[rosB.mystSet].list;
+      else if (rosB.set === "seasonal") list = MY.seasons[rosB.season] || MY.seasons.ordinary;
+      if (step.k === "cruciform") { n = step.last ? (rosB.set === "hail" ? 4 : -1) : step.g; x = list && list[n]; }
+      if (x) { var lbl = GD_SCRIPTURE.label(x.ref, state.reg);
+        my.innerHTML = '<span class="ros-myst__k">' + esc(MY.ordinals[n]) + (rosB.set === "hail" ? " · " + esc(ov(MY.marian[rosB.mystSet].name)) : "") + "</span><b>" + esc(ov(x.title)) + "</b>" +
+          '<span class="ros-myst__ref">' + esc(MY.read) + ": " + refLink(x.ref, lbl) + "</span><i>" + esc(ov(x.line)) + "</i>";
+        my.hidden = false; }
+      else if (step.k === "invitatory" && !step.last && rosB.set === "seasonal" && rosB.collect) {
+        my.innerHTML = '<span class="ros-myst__k">' + esc(MY.collectTitle) + "</span><i>" + esc(ov(rosB.collect)) + "</i>"; my.hidden = false; }
+    }
   }
   $("#office").addEventListener("click", function (e) {
     if (state.devotion !== "rosary" || state.editing) return;

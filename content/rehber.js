@@ -37,8 +37,8 @@ var GD_REHBER = {
     peace: "Esenlik İçin Dua: Eski Latin dualarından çevirdim. “Sana hizmet etmek tam özgürlüktür” cümlesi Augustinus'tan gelir; en sevdiğim cümlelerden biridir.",
     grace: "Lütuf İçin Dua: Sabah duasının üçüncü kısa duası; eski Latin “Prime” saatinden çevirdim. Güne Tanrı'nın korumasını dileyerek başlamak için.",
     aid: "Bütün Tehlikelere Karşı Yardım İçin Dua: Akşamın üçüncü kısa duası: “Ya Rab, karanlığımızı aydınla.” Eski Latin akşam duasından; mum ışığında okununca daha da güzel.",
-    trisagion: "Trisagion, “Kutsal Tanrı, Kutsal ve Güçlü, Kutsal ve Ölümsüz”: 5. yüzyıldan beri Doğu Kilisesi'nin ayinlerinde söylenen çok eski bir yakarış.",
-    jesusPrayer: "İsa Duası: “Rab İsa Mesih, Tanrı'nın Oğlu, bana, bir günahkâra merhamet et.” Doğu Kilisesi'nin keşişleri bunu nefes alır gibi, durmadan tekrarlardı. Kısa ama derin.",
+    trisagion: "Trisagion, “Kutsal, Kutsal ve Güçlü, Kutsal ve Ölümsüz Tanrı”: 5. yüzyıldan beri Doğu Kilisesi'nin ayinlerinde söylenen çok eski bir yakarış.",
+    jesusPrayer: "İsa Duası: “Tanrı'nın Oğlu Rab İsa Mesih, ben günahkâra merhamet et.” Doğu Kilisesi'nin keşişleri bunu nefes alır gibi, durmadan tekrarlardı. Kısa ama derin.",
     suffrages: "Niyazlar: Mezmurlardan alınmış kısa, karşılıklı cümleler. Okuyan bir dilek söyler, topluluk karşılık verir; manastırlarda yüzyıllardır böyle söylenir."
   },
   devotions: {

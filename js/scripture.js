@@ -75,10 +75,8 @@ var GD_SCRIPTURE = (function () {
     return out;
   }
 
-  var ALI_UFKI_PDF = "http://www.hakikat.net/indir/Apokrafiler_Transliterasyon05%2002%202016.pdf";
-
   /* Reading links: KKDEU (bible.com 2308) for the modern form; Kitabı Mukaddes 1941 (bible.com 2028) for the
-     traditional form, whose deuterocanonical readings come from Ali Ufkî Bey's translation. */
+     traditional form. The 1941 Bible has no deuterocanonical books, so those readings link to KKDEU in both forms. */
   function links(ref, reg) {
     if (typeof ref === "string") {
       var all = [].concat.apply([], parseAll(ref).map(function (p) { return links(p, reg); })), seen = {};
@@ -87,8 +85,7 @@ var GD_SCRIPTURE = (function () {
     var p = ref;
     if (!p.book) return [];
     var b = p.book;
-    if (reg === "traditional" && b.deutero) return [{ label: "Ali Ufkî Bey tercümesi (PDF)", url: ALI_UFKI_PDF, aliUfki: true }];
-    var ver = reg === "traditional" ? { id: 2028, code: "KMEYA", name: b.t } : { id: 2308, code: "KKDEU", name: b.m };
+    var ver = reg === "traditional" && !b.deutero ? { id: 2028, code: "KMEYA", name: b.t } : { id: 2308, code: "KKDEU", name: reg === "traditional" ? b.t + " (KKDEU)" : b.m };
     // a reading within one chapter links straight to its verses, e.g. LUK.1.68-79
     var s0 = p.segments.length === 1 ? p.segments[0] : null;
     if (s0 && s0.v1 !== null && s0.c1 === s0.c2) {

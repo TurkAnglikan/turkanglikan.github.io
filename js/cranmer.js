@@ -47,7 +47,7 @@ var GD_CRANMER = (function () {
     office: "Duanın içinde neye dokunursan anlatırım: başlıklar, kırmızı yönergeler, “Okuyan” ve “Topluluk” satırları… Okurken susarım, merak etme.",
     verses: "Altı noktalı ayet adlarına dokunursan metin açılır: telefonda YouVersion Kutsal Kitap uygulaması varsa onda, yoksa tarayıcıda.",
     importBible: "Okumaların metni ekranda görünsün istersen: Ayarlar → “Çeviri yükle…”. Elindeki Kutsal Kitap dosyasını seç (PDF, USFM, JSON, düz metin…); uygulama okur ve bu cihazda saklar. Sonra hangi okumalarda kullanılacağını seçersin. Çeviriyi ben veremem, telif hakları var; ama yüklemene yardım ederim!",
-    upload: "Dosyanı buraya sürükle ya da dokunup seç. Düz metin dosyasında her satır “Yaratılış 1:1 Başlangıçta…” gibi olmalı. Ali Ufkî Bey PDF'i de olur; ondan iki çeviri birden çıkar. Sonra “Kullanım” bölümünden çağdaş ya da geleneksel okumaları seç ve Kaydet.",
+    upload: "Dosyanı buraya sürükle ya da dokunup seç. Düz metin dosyasında her satır “Yaratılış 1:1 Başlangıçta…” gibi olmalı. Sonra “Kullanım” bölümünden çağdaş ya da geleneksel okumaları seç ve Kaydet.",
     chant: "Burası ezgili okuma bölümü olacak, şimdilik hazırlanıyor. Bir zamanlar Kral Henry'ye “her heceye bir nota” olsun diye yazmıştım; Türkçe dualara en çok hangi ezginin yakışacağını zamanla göreceğiz.",
     calendar: "Takvimde renkler bayramları gösterir. Bir güne dokunursan o günün dualarına gidersin. 1549'da benim takvimim kâğıttı ve hep kaybolurdu; seninki kaybolmaz.",
     settings: "Ayarlar'da yazı boyutunu, renkleri ve Kutsal Kitap çevirini seçebilirsin. Beni de buradan kapatabilirsin… ama umarım kapatmazsın.",
@@ -117,11 +117,37 @@ var GD_CRANMER = (function () {
   var IDLE = [
     "Hâlâ buradayım… Sessizlik de duanın bir parçasıdır, ama uyumadığını umarım.",
     "Ben beklerim; zaten beş yüz yıldır sabırla bekliyorum.",
-    "Bir dua seçmek istersen aşağıdaki düğmelerden birine dokun. Ben de sakalımı tarayayım bu arada.",
     "Biliyor muydun? “Ortak Dua” demek, herkesin aynı duayı kendi dilinde etmesi demek. Türkçe dua etmen beni çok sevindiriyor.",
     "Canın sıkıldıysa takvime bir göz at; bu hafta hangi azizi anıyoruz, birlikte bakalım."
   ];
-  var GENERAL = ["home", "office", "verses", "importBible", "calendar", "settings", "map"];
+  /* When he is tapped: an offer of help that fits the screen the person is on (never "this is the main page" elsewhere). */
+  var HELP = {
+    home: ["Nasıl yardımcı olabilirim? Ana sayfada neye dokunursan ne işe yaradığını anlatırım.",
+      "Dua etmek istersen bir dua saati seç, sonra kırmızı “Şimdi dua et” düğmesine bas.",
+      "Özel dualar ve ibadetler için “Şimdi dua et”in altındaki başlığa dokun; liste aşağı doğru açılır.",
+      "Tarihin altındaki bayram adına dokunursan o günü sana anlatırım.",
+      "Bir dua bir dakika açık kalınca ya da sonuna kadar okununca o gün sayılır; kesintisiz günlerini yukarıdaki kutuda tutuyorum.",
+      "Bir dua seçmek istersen aşağıdaki düğmelerden birine dokun. Ben de sakalımı tarayayım bu arada."],
+    office: ["Nasıl yardımcı olabilirim? Bir bölüm başlığına, kırmızı bir yönergeye ya da adı olan bir duaya dokun, anlatayım.",
+      "Altı noktalı ayet adlarına dokunursan okuma bölümü açılır.",
+      "Başlığın altındaki bayram adına dokun; o günün bayramını ya da azizini anlatırım.",
+      "Başka bir dua saatine geçmek için üstteki sekmeleri, başka bir güne geçmek için oklarını kullan."],
+    devotion: ["Nasıl yardımcı olabilirim? Başlığa dokunursan bu ibadetin ne olduğunu anlatırım.",
+      "Bu ibadetin seçenekleri başlığın hemen altında; ana sayfayı kalabalık etmesin diye oraya koydum.",
+      "Adı olan bir duaya ya da kırmızı bir yönergeye dokunursan anlatırım."],
+    rosary: ["Nasıl yardımcı olabilirim? Bir dua takımı seç, sonra “İleri” ile boncuk boncuk ilerle; söylenecek dua resmin altında görünür.",
+      "Gizemler kutucuğunu işaretlersen her büyük boncukta Kutsal Kitap'tan bir sahne düşünürüz.",
+      "Başlığa dokunursan Anglikan tesbihinin ne olduğunu anlatırım."],
+    chant: ["Ezgili okuma bölümü hazırlanıyor. Metne dönmek için “Metne dön” düğmesine bas."],
+    calendar: ["Nasıl yardımcı olabilirim? Bir güne dokunursan o günün dualarına gidersin; renkler bayramları gösterir."],
+    settings: ["Nasıl yardımcı olabilirim? Bir bölümün başlığına bakman yeter; her ayarın altında ne işe yaradığı yazıyor.",
+      "Yazı boyutu, renkler ve Kutsal Kitap çevirileri burada. Beni de buradan kapatabilirsin… ama umarım kapatmazsın."]
+  };
+  /* Tips that belong to one screen; they are dropped if the person has moved elsewhere before they are shown. */
+  var TIP_WHERE = { home: "home", city: "home", map: "home", others: "home", office: "office", verses: "office" };
+  function where() { try { return (GD_CRANMER.where && GD_CRANMER.where()) || ""; } catch (e) { return ""; } }
+  function fits(key) { var w = TIP_WHERE[key]; return !w || !where() || where() === w || (w === "office" && (where() === "devotion" || where() === "rosary")); }
+  var helpN = {};
   var el = null, bubble = null, enabled = true, seen = {}, talkTimer = null, blinkTimer = null, typeTimer = null, queue = [], cycle = 0, hideTimer = null;
 
   function load() { try { seen = JSON.parse(localStorage.getItem("gd3.cranmerSeen")) || {}; } catch (e) { seen = {}; } }
@@ -137,7 +163,8 @@ var GD_CRANMER = (function () {
     bubble = el.querySelector(".cr-bubble");
     el.querySelector(".cr-body").addEventListener("click", function () {
       if (!bubble.hidden) { close(); return; }
-      var k = GENERAL[cycle++ % GENERAL.length]; say(TIPS[k]);
+      var w = where() || "home", list = HELP[w] || HELP.home, n = helpN[w] || 0;
+      helpN[w] = n + 1; say(list[n % list.length]);
     });
     el.querySelector(".cr-ok").addEventListener("click", close);
     el.querySelector(".cr-off").addEventListener("click", burn);
@@ -170,10 +197,11 @@ var GD_CRANMER = (function () {
     if (!bubble) return;
     bubble.hidden = true; clearInterval(typeTimer); clearInterval(talkTimer);
     el.classList.remove("is-talking", "mouth-open");
-    if (queue.length) setTimeout(function () { var k = queue.shift(); seen[k] = 1; store(); say(TIPS[k]); }, 350);
+    queue = queue.filter(fits);
+    if (queue.length) setTimeout(function () { var k = queue.shift(); if (!k || !fits(k)) return; seen[k] = 1; store(); say(TIPS[k]); }, 350);
   }
   function tip(key) {
-    if (!enabled || seen[key] || !TIPS[key]) return;
+    if (!enabled || seen[key] || !TIPS[key] || !fits(key)) return;
     if (bubble && !bubble.hidden) { if (queue.indexOf(key) < 0) queue.push(key); return; }
     seen[key] = 1; store(); say(TIPS[key]);
   }

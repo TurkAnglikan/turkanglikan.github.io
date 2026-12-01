@@ -46,7 +46,7 @@ GD_TEXTS.traditional = {
     silence: "Sükût",
     optional: "İhtiyarî",
     hymn: "Burada bir ilâhi terennüm edilebilir.",
-    deuteroMissing: "Bu kitap {bible} içinde bulunmaz; Ali Ufkî Bey tercümesinden okunur.",
+    deuteroMissing: "Bu kitap {bible} içinde bulunmaz; bağlantı KKDEU çevirisini açar.",
     noSpecial: "Bu gün için ayrıca tayin edilmiş okuma yoktur."
   },
   r: {
@@ -464,6 +464,113 @@ GD_TEXTS.traditional = {
       },
       endTitle: "Bitiş",
       end: "Rab'bi takdis edelim. Allah'a şükürler olsun.",
+      mysteries: {
+        label: "Sırlarla dua et",
+        hint: "Her büyük boncukta Kitabı Mukaddes'ten bir vaka tefekkür edilir; o boncuğun duasından evvel okunur.",
+        ordinals: ["Birinci sır", "İkinci sır", "Üçüncü sır", "Dördüncü sır", "Beşinci sır"],
+        pick: "Sırlar",
+        today: "bugünün sırları",
+        collectTitle: "Haftanın duası",
+        read: "Okuma",
+        marian: {
+          joyful: {
+            name: "Sevinçli Sırlar",
+            list: [
+              { ref: "Luke 1:26-38", title: "Beşaret", line: "Ya Rab, Senin davetine Meryem gibi açık yürekle icabet etmemize yardım eyle." },
+              { ref: "Luke 1:39-56", title: "Meryem'in Elisabet'i Ziyareti", line: "Ya Rab, sevinci ve iyiliği başkalarıyla paylaşmayı bize öğret." },
+              { ref: "Luke 2:1-20", title: "İsa'nın Doğuşu", line: "Ya Rab, fakirlik ve tevazu içinde doğan Oğluna yüreklerimizde yer açmamızı nasip eyle." },
+              { ref: "Luke 2:22-40", title: "İsa'nın Mabette Takdimi", line: "Ya Rab, Simeon ve Hanna gibi Senin kurtuluşunu sabırla bekleyip tanımamızı nasip eyle." },
+              { ref: "Luke 2:41-52", title: "İsa'nın Mabette Bulunması", line: "Ya Rab, Seni kaybettiğimizi sandığımızda bile Seni aramaktan vazgeçmememizi nasip eyle." }
+            ]
+          },
+          light: {
+            name: "Nur Sırları",
+            list: [
+              { ref: "Matt 3:13-17", title: "İsa'nın Vaftizi", line: "Ya Rab, vaftizimizde aldığımız yeni hayata sadık kalmamızı nasip eyle." },
+              { ref: "John 2:1-11", title: "Kana'daki Düğün", line: "Ya Rab, gündelik hayatımızı da sevincinle değiştir." },
+              { ref: "Mark 1:14-15", title: "Allah'ın Melekûtunun İlânı", line: "Ya Rab, tövbe edip müjdeye iman etmemiz için yüreklerimizi aç." },
+              { ref: "Mark 9:2-8", title: "İsa'nın Suretinin Değişmesi", line: "Ya Rab, sevgili Oğlunu dinlememizi ve O'nun izzetini görmemizi nasip eyle." },
+              { ref: "Luke 22:14-20", title: "Rab'bin Akşam Yemeğinin Tesisi", line: "Ya Rab, Oğlunun bedeni ve kanıyla beslenerek O'nun hayatına iştirak etmemizi nasip eyle." }
+            ]
+          },
+          sorrowful: {
+            name: "Kederli Sırlar",
+            list: [
+              { ref: "Luke 22:39-46", title: "İsa'nın Getsemani'de Duası", line: "Ya Rab, sıkıntı anında kendi irademizi Senin iradene teslim edebilmemizi nasip eyle." },
+              { ref: "Mark 15:1-15", title: "İsa'nın Kamçılanması", line: "Ya Rab, ıstırap çekenlerin yanında durmayı ve onlar için dua etmeyi bize öğret." },
+              { ref: "Matt 27:27-31", title: "Dikenden Taç", line: "Ya Rab, alay edilen ve hor görülenlerde Oğlunu tanımamızı nasip eyle." },
+              { ref: "Luke 23:26-32", title: "Haçın Taşınması", line: "Ya Rab, Kireneli Simun gibi başkalarının yükünü paylaşmamızı nasip eyle." },
+              { ref: "John 19:17-30", title: "İsa'nın Haça Gerilmesi", line: "Ya Rab, Oğlunun haç üzerinde gösterdiği muhabbete güvenerek yaşamamızı ve ölmemizi nasip eyle." }
+            ]
+          },
+          glorious: {
+            name: "Şanlı Sırlar",
+            list: [
+              { ref: "Luke 24:1-12", title: "İsa'nın Dirilmesi", line: "Ya Rab, ölümün son söz olmadığına iman ederek ümitle yaşamamızı nasip eyle." },
+              { ref: "Acts 1:6-11", title: "İsa'nın Semaya Yükselişi", line: "Ya Rab, yüreklerimizi Babanın sağında oturan Oğluna yönelt." },
+              { ref: "Acts 1:12-14", title: "Meryem'in Elçilerle Beraber Duası", line: "Ya Rab, Kiliseni Ruhulkudüs'ü bekleyerek birlik içinde dua eden bir cemaat kıl." },
+              { ref: "Acts 2:1-13", title: "Ruhulkudüs'ün Nüzulü", line: "Ya Rab, Ruhunla bizi doldur ve müjdeyi cesaretle ilân etmemizi nasip eyle." },
+              { ref: "Rev 21:1-5", title: "Yeni Sema ve Yeni Arz", line: "Ya Rab, bütün mukaddeslerinle beraber Senin izzetine kavuşacağımız günü ümitle beklememizi nasip eyle." }
+            ]
+          }
+        },
+        seasons: {
+          advent: [
+            { ref: "Luke 21:25-33", title: "Mesih'in İzzetle Gelişi", line: "Ya Rab, Oğlun izzetle geldiğinde bizi uyanık ve hazır bulsun." },
+            { ref: "Isa 11:1-10", title: "Peygamberin Vaadi", line: "Ya Rab, İşaya'nın haber verdiği selâmet saltanatını hasretle beklememizi nasip eyle." },
+            { ref: "Matt 3:1-12", title: "Vaftizci Yahya'nın Daveti", line: "Ya Rab, Rab'bin yolunu yüreklerimizde hazırlamamızı nasip eyle." },
+            { ref: "Luke 1:26-38", title: "Meryem'e Beşaret", line: "Ya Rab, Senin kelâmını Meryem gibi tevazu ile kabul etmemizi nasip eyle." }
+          ],
+          christmas: [
+            { ref: "Luke 2:1-7", title: "İsa'nın Doğuşu", line: "Ya Rab, aramızda sakin olmak için insan olan Oğlunu sevinçle karşılamamızı nasip eyle." },
+            { ref: "Luke 2:8-20", title: "Çobanlara Beşaret", line: "Ya Rab, çobanlar gibi gördüklerimizi başkalarına anlatmamızı nasip eyle." },
+            { ref: "John 1:1-14", title: "Kelâm Beden Oldu", line: "Ya Rab, beden alan Kelâmının nurunda yürümemizi nasip eyle." },
+            { ref: "Luke 2:22-40", title: "Mabette Takdim", line: "Ya Rab, Simeon gibi Senin kurtuluşunu tanıyıp selâmetle yaşamamızı nasip eyle." }
+          ],
+          epiphany: [
+            { ref: "Matt 2:1-12", title: "Şarktan Gelen Müneccimler", line: "Ya Rab, müneccimler gibi Seni arayıp bulmamızı ve hediyelerimizi takdim etmemizi nasip eyle." },
+            { ref: "Mark 1:9-11", title: "İsa'nın Vaftizi", line: "Ya Rab, Senin sevgili evlâtların olarak yaşamamızı nasip eyle." },
+            { ref: "John 2:1-11", title: "Kana'daki Düğün", line: "Ya Rab, Oğlunun izzetini gündelik hayatımızda da görmemizi nasip eyle." },
+            { ref: "Mark 9:2-9", title: "İsa'nın Suretinin Değişmesi", line: "Ya Rab, sevgili Oğlunu dinlememizi ve O'nun yolunda yürümemizi nasip eyle." }
+          ],
+          pre: [
+            { ref: "Matt 20:1-16", title: "Bağdaki Amele", line: "Ya Rab, lütfunun bizim liyakatimize değil Senin cömertliğine dayandığını bilmemizi nasip eyle." },
+            { ref: "2 Cor 12:7-10", title: "Lütuf Kâfidir", line: "Ya Rab, lütfunun bize yettiğini ve kuvvetinin zayıflıkta kemale erdiğini bilmemizi nasip eyle." },
+            { ref: "Luke 18:31-43", title: "Eriha Yanındaki Âmâ", line: "Ya Rab, gözlerimizi aç ve Seni takip etmemizi nasip eyle." },
+            { ref: "1 Cor 13", title: "Muhabbetin Yolu", line: "Ya Rab, her şeyden üstün olan muhabbeti yüreklerimize dök." }
+          ],
+          lent: [
+            { ref: "Matt 4:1-11", title: "Çölde Denenme", line: "Ya Rab, denendiğimiz zaman Senin kelâmına sarılmamızı nasip eyle." },
+            { ref: "Luke 15:11-32", title: "Mirasyedi Oğul", line: "Ya Rab, Sana dönen herkesi koşarak karşılayan Babanın muhabbetine güvenmemizi nasip eyle." },
+            { ref: "John 9:1-11", title: "Anadan Doğma Âmâ", line: "Ya Rab, gözlerimizi aç ki Oğlunu dünyanın nuru olarak tanıyalım." },
+            { ref: "John 11:17-44", title: "Lazarus'un Diriltilmesi", line: "Ya Rab, kıyamet ve hayat olan Oğluna iman etmemizi nasip eyle." }
+          ],
+          holyweek: [
+            { ref: "Matt 21:1-11", title: "Kudüs'e Giriş", line: "Ya Rab, halim Kralı yüreklerimize sevinçle kabul etmemizi nasip eyle." },
+            { ref: "John 13:1-15", title: "Ayakların Yıkanması", line: "Ya Rab, Oğlun gibi birbirimize tevazu ile hizmet etmemizi nasip eyle." },
+            { ref: "Mark 14:32-42", title: "Getsemani", line: "Ya Rab, sıkıntı anında Oğlunla beraber uyanık kalmamızı nasip eyle." },
+            { ref: "John 19:16-30", title: "Haç", line: "Ya Rab, haçın önünde durup muhabbetine şükretmemizi nasip eyle." }
+          ],
+          easter: [
+            { ref: "John 20:1-10", title: "Boş Kabir", line: "Ya Rab, dirilişin sevinciyle her günü yeniden başlatmamızı nasip eyle." },
+            { ref: "Luke 24:13-35", title: "Emmaus Yolu", line: "Ya Rab, ekmeğin bölünmesinde Oğlunu tanımamızı nasip eyle." },
+            { ref: "John 20:24-29", title: "Tomas'ın İmanı", line: "Ya Rab, görmeden de Oğluna iman etmemizi nasip eyle." },
+            { ref: "Acts 1:6-11", title: "Semaya Yükseliş", line: "Ya Rab, yüreklerimizi Babanın sağında oturan Oğluna yönelt." }
+          ],
+          pentecost: [
+            { ref: "Acts 2:1-13", title: "Ruhulkudüs'ün Nüzulü", line: "Ya Rab, Ruhunun ateşiyle yüreklerimizi yak." },
+            { ref: "Acts 2:37-47", title: "İlk Cemaat", line: "Ya Rab, Elçilerin talimine, birliğe, ekmeğin bölünmesine ve duaya devam etmemizi nasip eyle." },
+            { ref: "Gal 5:22-25", title: "Ruhun Semeresi", line: "Ya Rab, hayatımızda muhabbet, sevinç ve selâmet semeresi yetiştir." },
+            { ref: "Matt 28:16-20", title: "Büyük Vazife", line: "Ya Rab, müjdeni bütün milletlere götürmemiz için bize kuvvet ver." }
+          ],
+          ordinary: [
+            { ref: "Matt 5:1-12", title: "Dağdaki Vaaz", line: "Ya Rab, yüreği pak olanlardan ve sulhu sağlayanlardan olmamızı nasip eyle." },
+            { ref: "Mark 4:1-20", title: "Tohum Eken Adam", line: "Ya Rab, kelâmını iyi toprak gibi kabul edip semere vermemizi nasip eyle." },
+            { ref: "Luke 10:25-37", title: "Merhametli Samiriyeli", line: "Ya Rab, yolda yaralı bulduğumuz herkese komşu olmamızı nasip eyle." },
+            { ref: "Matt 25:31-40", title: "En Küçüklerde Mesih", line: "Ya Rab, aç, garip ve hasta olanlarda Oğluna hizmet etmemizi nasip eyle." }
+          ]
+        }
+      },
       beadNames: { cross: "Haç", invitatory: "Davet boncuğu", cruciform: "Haç boncuğu", week: "Hafta boncuğu" },
       next: "İleri", back: "Geri", reset: "Baştan", round: "Tur", of: "/", done: "Tesbih tamamlandı. Rab'bi takdis edelim. Allah'a şükürler olsun."
     },

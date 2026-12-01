@@ -137,7 +137,21 @@ var GD_DEVOTIONS = (function () {
   function rosary(T, D, opts, dn) {
     var X = D.rosary, set = opts.set || "jesus";
     if (X.sets[set] && X.sets[set].marian && opts.marian === false) set = "jesus";
-    return [{ type: "rosary", set: set, season: season(T.id, dn) }];
+    var b = { type: "rosary", set: set, season: season(T.id, dn), mysteries: !!opts.mysteries && (set === "hail" || set === "seasonal") };
+    if (b.mysteries && set === "hail") b.mystSet = opts.mystSet && X.mysteries.marian[opts.mystSet] ? opts.mystSet : marianOfDay(dn);
+    if (b.mysteries && set === "seasonal") b.collect = weekCollect(T, dn);
+    return [b];
+  }
+  /* The Marian mysteries by weekday, as is customary: Sunday and Wednesday glorious, Monday and Saturday joyful,
+     Tuesday and Friday sorrowful, Thursday the mysteries of light. */
+  function marianOfDay(dn) { return ["glorious", "joyful", "sorrowful", "glorious", "light", "sorrowful", "joyful"][dow(dn)]; }
+  /* The collect of the day from that form's own Morning Prayer (the Sunday collect serves the week). */
+  function weekCollect(T, dn) {
+    try {
+      var O = T.id === "traditional" ? GD_OFFICE_T : GD_OFFICE_M, r = O.build("morning", dn, {}), bl = (r && r.blocks) || r || [], pre = T.sec.collectOfDay;
+      for (var i = 0; i < bl.length; i++) if (bl[i].type === "prayer" && bl[i].title && bl[i].title.indexOf(pre) === 0) return bl[i].text;
+    } catch (e) { }
+    return null;
   }
 
   function build(id, reg, dn, opts) {
@@ -163,5 +177,5 @@ var GD_DEVOTIONS = (function () {
   }
   function fillName(s, name) { return (name ? s.split("{N}").join(name) : s.split(" {N}").join("").split("{N} ").join("").split("{N}").join("")).replace(/\s{2,}/g, " "); }
 
-  return { list: list, build: build, season: season, eastertide: eastertide, psalterDay: psalterDay, ICON: ICON, ORDER: ORDER, opt: opt };
+  return { marianOfDay: marianOfDay, list: list, build: build, season: season, eastertide: eastertide, psalterDay: psalterDay, ICON: ICON, ORDER: ORDER, opt: opt };
 })();

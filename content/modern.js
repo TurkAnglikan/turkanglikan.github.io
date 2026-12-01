@@ -462,7 +462,7 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
         ],
         closingTitle: "Kapanış Duası",
         closing: "Her Şeye Gücü Yeten Tanrı, çok sevgili Oğlun sevince ulaşmadan önce acı çekti, çarmıha gerilmeden önce yüceliğe girmedi: Merhametle bağışla ki, çarmıhın yolunda yürüyen bizler bu yolu yaşamın ve esenliğin yolundan başka bir yol olarak görmeyelim; Rabbimiz Oğlun İsa Mesih aracılığıyla. Amin.",
-        trisagion: ["Kutsal Tanrı,", "Kutsal ve Güçlü,", "Kutsal ve Ölümsüz,", "bize merhamet et."]
+        trisagion: ["Kutsal,", "Kutsal ve Güçlü,", "Kutsal ve Ölümsüz Tanrı,", "bize merhamet et."]
       },
 
       angelus: {
@@ -493,9 +493,9 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
         how: ["Haçı tutun ve haç duasını okuyun.", "Davet boncuğuna geçin.", "İlk haç boncuğunda o boncuğun duasını okuyun.", "Yedi hafta boncuğunda, her boncukta bir kez hafta duasını okuyun.", "Dört grup bitince davet boncuğuna dönün; üç tur sonra haçla bitirin."],
         sets: {
           jesus: { name: "İsa Duası", cross: "Baba, Oğul ve Kutsal Ruh'un adıyla. Amin.", invitatory: "Ey Tanrı, bizi kurtarmaya koş; ya Rab, yardımımıza yetiş. Baba'ya, Oğul'a ve Kutsal Ruh'a yücelik olsun; başlangıçta olduğu gibi, şimdi ve sonsuza dek. Amin.",
-            cruciform: "Kutsal Tanrı, Kutsal ve Güçlü, Kutsal ve Ölümsüz, bize merhamet et.", week: "Rab İsa Mesih, Tanrı'nın Oğlu, bana, bir günahkâra merhamet et." },
+            cruciform: "Kutsal, Kutsal ve Güçlü, Kutsal ve Ölümsüz Tanrı, bize merhamet et.", week: "Tanrı'nın Oğlu Rab İsa Mesih, ben günahkâra merhamet et." },
           trisagion: { name: "Trisagion", cross: "Baba, Oğul ve Kutsal Ruh'un adıyla. Amin.", invitatory: "Ya Rab, dudaklarımızı aç; ve ağzımız övgünü duyursun.",
-            cruciform: "Baba'ya, Oğul'a ve Kutsal Ruh'a yücelik olsun; başlangıçta olduğu gibi, şimdi ve sonsuza dek. Amin.", week: "Kutsal Tanrı, Kutsal ve Güçlü, Kutsal ve Ölümsüz, bize merhamet et." },
+            cruciform: "Baba'ya, Oğul'a ve Kutsal Ruh'a yücelik olsun; başlangıçta olduğu gibi, şimdi ve sonsuza dek. Amin.", week: "Kutsal, Kutsal ve Güçlü, Kutsal ve Ölümsüz Tanrı, bize merhamet et." },
           psalms: { name: "Mezmur Ayetleri", cross: "Baba, Oğul ve Kutsal Ruh'un adıyla. Amin.", invitatory: "Ya Rab, dudaklarımızı aç; ve ağzımız övgünü duyursun.",
             cruciform: "Ey Tanrı, içimizde temiz bir yürek yarat; Kutsal Ruhun'la bizi ayakta tut.",
             weekList: ["Ya Rab, merhametini bize göster; kurtarışını bize bağışla.", "Hizmet edenlerini doğrulukla giydir; halkın sevinçle ezgiler söylesin.", "Ya Rab, bütün dünyaya esenlik ver; çünkü ancak Sende güvenlik içinde yaşayabiliriz.",
@@ -513,6 +513,107 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
         },
         endTitle: "Bitiş",
         end: "Rab'be övgüler sunalım. Tanrı'ya şükürler olsun.",
+        mysteries: {
+          label: "Gizemlerle dua et",
+          hint: "Her büyük boncukta Kutsal Kitap'tan bir sahne üzerinde düşünülür; o boncuğun duasından önce okunur.",
+          ordinals: ["Birinci gizem", "İkinci gizem", "Üçüncü gizem", "Dördüncü gizem", "Beşinci gizem"],
+          pick: "Gizemler",
+          today: "bugünün gizemleri",
+          collectTitle: "Haftanın duası",
+          read: "Okuma",
+          marian: {
+            joyful: {
+              name: "Sevinçli Gizemler",
+              list: [
+                { ref: "Luke 1:26-38", title: "Müjde", line: "Ya Rab, Senin çağrına Meryem gibi açık yürekle karşılık vermemize yardım et." },
+                { ref: "Luke 1:39-56", title: "Meryem'in Elizabet'i Ziyareti", line: "Ya Rab, sevinci ve iyiliği başkalarıyla paylaşmayı bize öğret." },
+                { ref: "Luke 2:1-20", title: "İsa'nın Doğuşu", line: "Ya Rab, yoksulluk ve alçakgönüllülük içinde doğan Oğlun'a yüreklerimizde yer açmamızı sağla." },
+                { ref: "Luke 2:22-40", title: "İsa'nın Tapınakta Sunuluşu", line: "Ya Rab, Şimon ve Hanna gibi Senin kurtarışını sabırla bekleyip tanımamızı sağla." },
+                { ref: "Luke 2:41-52", title: "İsa'nın Tapınakta Bulunuşu", line: "Ya Rab, Seni yitirdiğimizi sandığımızda bile Seni aramaktan vazgeçmememizi sağla." }
+              ]
+            },
+            light: {
+              name: "Işık Gizemleri",
+              list: [
+                { ref: "Matt 3:13-17", title: "İsa'nın Vaftizi", line: "Ya Rab, vaftizimizde aldığımız yeni yaşama sadık kalmamızı sağla." },
+                { ref: "John 2:1-11", title: "Kana'daki Düğün", line: "Ya Rab, gündelik yaşamımızı da sevincinle dönüştür." },
+                { ref: "Mark 1:14-15", title: "Tanrı'nın Egemenliğinin Duyurulması", line: "Ya Rab, tövbe edip müjdeye inanmamız için yüreklerimizi aç." },
+                { ref: "Mark 9:2-8", title: "İsa'nın Görünümünün Değişmesi", line: "Ya Rab, sevgili Oğlun'u dinlememizi ve O'nun yüceliğini görmemizi sağla." },
+                { ref: "Luke 22:14-20", title: "Rab'bin Sofrasının Kuruluşu", line: "Ya Rab, Oğlun'un bedeni ve kanıyla beslenerek O'nun yaşamına katılmamızı sağla." }
+              ]
+            },
+            sorrowful: {
+              name: "Acılı Gizemler",
+              list: [
+                { ref: "Luke 22:39-46", title: "İsa'nın Getsemani'deki Duası", line: "Ya Rab, sıkıntı anında kendi isteğimizi Senin isteğine bırakabilmemizi sağla." },
+                { ref: "Mark 15:1-15", title: "İsa'nın Kamçılanması", line: "Ya Rab, acı çekenlerin yanında durmayı ve onlar için dua etmeyi bize öğret." },
+                { ref: "Matt 27:27-31", title: "Dikenlerden Taç", line: "Ya Rab, alay edilen ve hor görülenlerde Oğlun'u tanımamızı sağla." },
+                { ref: "Luke 23:26-32", title: "Çarmıhın Taşınması", line: "Ya Rab, Kireneli Simun gibi başkalarının yükünü paylaşmamızı sağla." },
+                { ref: "John 19:17-30", title: "İsa'nın Çarmıha Gerilmesi", line: "Ya Rab, Oğlun'un çarmıhta gösterdiği sevgiye güvenerek yaşamamızı ve ölmemizi sağla." }
+              ]
+            },
+            glorious: {
+              name: "Görkemli Gizemler",
+              list: [
+                { ref: "Luke 24:1-12", title: "İsa'nın Dirilişi", line: "Ya Rab, ölümün son söz olmadığına inanarak umutla yaşamamızı sağla." },
+                { ref: "Acts 1:6-11", title: "İsa'nın Göğe Yükselişi", line: "Ya Rab, yüreklerimizi Baba'nın sağında oturan Oğlun'a yönelt." },
+                { ref: "Acts 1:12-14", title: "Meryem'in Elçilerle Birlikte Duası", line: "Ya Rab, Kilise'ni Kutsal Ruh'u bekleyerek birlik içinde dua eden bir topluluk kıl." },
+                { ref: "Acts 2:1-13", title: "Kutsal Ruh'un Gelişi", line: "Ya Rab, Ruhun'la bizi doldur ve müjdeyi cesaretle duyurmamızı sağla." },
+                { ref: "Rev 21:1-5", title: "Yeni Gök ve Yeni Yer", line: "Ya Rab, bütün kutsallarınla birlikte Senin yüceliğine kavuşacağımız günü umutla beklememizi sağla." }
+              ]
+            }
+          },
+          seasons: {
+            advent: [
+              { ref: "Luke 21:25-33", title: "Mesih'in Yücelikle Gelişi", line: "Ya Rab, Oğlun yücelikle geldiğinde bizi uyanık ve hazır bulsun." },
+              { ref: "Isa 11:1-10", title: "Peygamberin Vaadi", line: "Ya Rab, İşaya'nın bildirdiği esenlik krallığını özlemle beklememizi sağla." },
+              { ref: "Matt 3:1-12", title: "Vaftizci Yahya'nın Çağrısı", line: "Ya Rab, Rab'bin yolunu yüreklerimizde hazırlamamızı sağla." },
+              { ref: "Luke 1:26-38", title: "Meryem'e Müjde", line: "Ya Rab, Senin sözünü Meryem gibi alçakgönüllülükle kabul etmemizi sağla." }
+            ],
+            christmas: [
+              { ref: "Luke 2:1-7", title: "İsa'nın Doğuşu", line: "Ya Rab, aramızda yaşamak için insan olan Oğlun'u sevinçle karşılamamızı sağla." },
+              { ref: "Luke 2:8-20", title: "Çobanlara Müjde", line: "Ya Rab, çobanlar gibi gördüklerimizi başkalarına anlatmamızı sağla." },
+              { ref: "John 1:1-14", title: "Söz Beden Oldu", line: "Ya Rab, beden alan Söz'ünün ışığında yürümemizi sağla." },
+              { ref: "Luke 2:22-40", title: "Tapınakta Sunuluş", line: "Ya Rab, Şimon gibi Senin kurtarışını tanıyıp esenlik içinde yaşamamızı sağla." }
+            ],
+            epiphany: [
+              { ref: "Matt 2:1-12", title: "Doğudan Gelen Yıldızbilimciler", line: "Ya Rab, yıldızbilimciler gibi Seni arayıp bulmamızı ve armağanlarımızı sunmamızı sağla." },
+              { ref: "Mark 1:9-11", title: "İsa'nın Vaftizi", line: "Ya Rab, Senin sevgili çocukların olarak yaşamamızı sağla." },
+              { ref: "John 2:1-11", title: "Kana'daki Düğün", line: "Ya Rab, Oğlun'un yüceliğini gündelik yaşamımızda da görmemizi sağla." },
+              { ref: "Mark 9:2-9", title: "İsa'nın Görünümünün Değişmesi", line: "Ya Rab, sevgili Oğlun'u dinlememizi ve O'nun yolunda yürümemizi sağla." }
+            ],
+            lent: [
+              { ref: "Matt 4:1-11", title: "Çölde Denenme", line: "Ya Rab, denendiğimiz zaman Senin sözüne tutunmamızı sağla." },
+              { ref: "Luke 15:11-32", title: "Kaybolan Oğul", line: "Ya Rab, Sana dönen herkesi koşarak karşılayan Baba'nın sevgisine güvenmemizi sağla." },
+              { ref: "John 9:1-11", title: "Doğuştan Kör Adam", line: "Ya Rab, gözlerimizi aç ki Oğlun'u dünyanın ışığı olarak tanıyalım." },
+              { ref: "John 11:17-44", title: "Lazar'ın Dirilişi", line: "Ya Rab, diriliş ve yaşam olan Oğlun'a iman etmemizi sağla." }
+            ],
+            holyweek: [
+              { ref: "Matt 21:1-11", title: "Kudüs'e Giriş", line: "Ya Rab, alçakgönüllü Kral'ı yüreklerimize sevinçle kabul etmemizi sağla." },
+              { ref: "John 13:1-15", title: "Ayakların Yıkanması", line: "Ya Rab, Oğlun gibi birbirimize alçakgönüllülükle hizmet etmemizi sağla." },
+              { ref: "Mark 14:32-42", title: "Getsemani", line: "Ya Rab, sıkıntı anında Oğlun'la birlikte uyanık kalmamızı sağla." },
+              { ref: "John 19:16-30", title: "Çarmıh", line: "Ya Rab, çarmıhın önünde durup sevgine şükretmemizi sağla." }
+            ],
+            easter: [
+              { ref: "John 20:1-10", title: "Boş Mezar", line: "Ya Rab, dirilişin sevinciyle her günü yeniden başlatmamızı sağla." },
+              { ref: "Luke 24:13-35", title: "Emmaus Yolu", line: "Ya Rab, ekmeğin bölünmesinde Oğlun'u tanımamızı sağla." },
+              { ref: "John 20:24-29", title: "Tomas'ın İmanı", line: "Ya Rab, görmeden de Oğlun'a iman etmemizi sağla." },
+              { ref: "Acts 1:6-11", title: "Göğe Yükseliş", line: "Ya Rab, yüreklerimizi Baba'nın sağında oturan Oğlun'a yönelt." }
+            ],
+            pentecost: [
+              { ref: "Acts 2:1-13", title: "Kutsal Ruh'un Gelişi", line: "Ya Rab, Ruhun'un ateşiyle yüreklerimizi tutuştur." },
+              { ref: "Acts 2:37-47", title: "İlk Kilise", line: "Ya Rab, elçilerin öğretisinde, paydaşlıkta, ekmeğin bölünmesinde ve duada kararlı kalmamızı sağla." },
+              { ref: "Gal 5:22-25", title: "Ruh'un Meyvesi", line: "Ya Rab, yaşamımızda sevgi, sevinç ve esenlik meyvesi yetiştir." },
+              { ref: "Matt 28:16-20", title: "Büyük Görev", line: "Ya Rab, müjdeni bütün uluslara götürmemiz için bize güç ver." }
+            ],
+            ordinary: [
+              { ref: "Matt 5:1-12", title: "Dağdaki Vaaz", line: "Ya Rab, yüreği temiz olanlardan ve barışı sağlayanlardan olmamızı sağla." },
+              { ref: "Mark 4:1-20", title: "Tohum Eken Adam", line: "Ya Rab, sözünü iyi toprak gibi kabul edip ürün vermemizi sağla." },
+              { ref: "Luke 10:25-37", title: "İyi Yürekli Samiriyeli", line: "Ya Rab, yolda yaralı bulduğumuz herkese komşu olmamızı sağla." },
+              { ref: "Matt 25:31-40", title: "En Küçüklerde Mesih", line: "Ya Rab, aç, yabancı ve hasta olanlarda Oğlun'a hizmet etmemizi sağla." }
+            ]
+          }
+        },
         beadNames: { cross: "Haç", invitatory: "Davet boncuğu", cruciform: "Haç boncuğu", week: "Hafta boncuğu" },
         next: "İleri", back: "Geri", reset: "Baştan", round: "Tur", of: "/", done: "Tesbih tamamlandı. Rab'be övgüler sunalım. Tanrı'ya şükürler olsun."
       },
