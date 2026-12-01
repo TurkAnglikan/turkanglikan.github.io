@@ -1,0 +1,6 @@
+{
+  "appId": "tr.gunlukdua.app",
+  "appName": "Günlük Dua",
+  "webDir": "build/www",
+  "android": { "allowMixedContent": false, "backgroundColor": "#fdfcf9" }
+}

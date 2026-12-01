@@ -1,0 +1,378 @@
+#1
+1|Circumc. of our Ld.|||||
+2||Gen. 1.|Matth 1.|Gen. 2.|Rom. 1.
+3||iii|ii|iv|ii
+4||v|iii|vi|iii
+5||vii|iv|viii|iv
+6|Epiphanie of our Ld.|||||
+7||ix|v|xii|v
+8|Lucian Pr. & Mart.|xiii|vi|xiv|vi
+9||xv|vii|xvi|vii
+10||xvii|viii|xviii|viii
+11||xix|ix|xx|ix
+12||xxi|x|xxii|x
+13|Hilarie B. &, Conf.|xxiii|xi|xxiv|xi
+14||xxv|xii|xxvi|xii
+15||xxvii|xiii|xxviii|xiii
+16||xxix|xiv|xxx|xiv
+17||xxxi|xv|xxxii|xv
+18|Prisca Rom. Virg. & Mart.|xxxiii|xvi|xxxiv|xvi
+19||xxxv|xvii|xxxvii|i. Cor. i.
+20|Fabian B. of Rome & Mart.|xxxviii|xviii|xxxix|ii.
+21|Agnes Rom. Virg. & Mart.|xl.|xix|xli.|iii.
+22|Vincent Span. Deac. & M.|xlii|xx|xliii|iv.
+23||xliv|xxi|xlv|v.
+24||xlvi|xxii|xlvii|vi.
+25|Convers: of S. Paul|||||
+26||xlviii|xxiii|xlix|vii.
+27||l.|xxiv|Exod. i.|viii.
+28||Exod. 2.|xxv|iii|ix.
+29||iiii|xxvi|v|x.
+30|K. Charles Mart.|vi *|xxvii|vii|xi.
+31||viii|xxviii|ix|xii.
+#2
+1|Fast|Exod. 10.|Mark 1.|Exod. 11.|i. Cor. 13.
+2|Purif. of Marie ye. B. Virg.||ii||xiv
+3|Blasius an Armen. B. & M.|xii|iii|xiii|xv
+4||xiv|iv|xv|xvi
+5|Agatha, a Sicilian V. & M.|xvi|v|xvii|2. Cor. 1.
+6||xviii|vi|xix|ii
+7||xx|vii|xxi|iii
+8||xxii|viii|xxiii|iv
+9||xxiv|ix|xxxii|v
+10||xxxiii|x|xxxiv|vi
+11||Levit. 18.|xi|Levit. 19.|vii
+12||xx|xii|xxvi|viii
+13||Num. 11.|xiii|Num. 12.|ix
+14|Valentine Bish. & M.|xiii|xiv|xiv|x
+15||xvi|xv|xvii|xi
+16||xx|xvi|xxi|xii
+17||xxii|Luke i. to 39.|xxiii|xiii
+18||xxiv|i. 39|xxv|Gal. 1.
+19||xxvii|ii|xxx|ii
+20||xxxi|iii|xxxii|iii
+21||xxxv|iv|xxxvi|iv
+22||Deut. 1.|v|Deut. 2.|v
+23|Fast|iii|vi|iv|vi
+24|Matthias Apost. & M.||vii||Eph. 1.
+25||v|viii|vi|ii
+26||vii|ix|viii|iii
+27||ix|x|x|iv
+28||xi|xi|xii|v
+29||xiii|Matt. 7.|xiv|Rom. 12.
+#3
+1|David Arch-B. of Menevia|Deut. 15|Luke 12|Deut. 16|Eph. 6
+2|Cedde, or Chad B. of Litchf.|xvii|xiii|xviii|Phil. 1.
+3||xix|xiv|xx|ii
+4||xxi|xv|xxii|iii
+5||xxiv|xvi|xxv|iv
+6||xxvi|xvii|xxvii|Col. 1.
+7|Perpetua Mauritan. M.|xxviii|xviii|xxix|ii
+8||xxx|xix|xxxi|iii
+9||xxxii|xx|xxxiii|iv
+10||xxxiv|xxi|Josh. 1.|1. Thes. 1.
+11||Josh. 2.|xxii|iii|ii
+12|Gregorio, M. B. of Rome, & C.|iv|xxiii|v|iii
+13||vi|xxiv|vii|iv
+14||viii|John 1.|ix|v
+15||x|ii|xiii|2. Thes. 1.
+16||xiv|iii|Judg. 1.|ii
+17||Judg. 2.|iv|iii|iii
+18|Edward K. of ye. West Saxons|iv|v|v|1. Tim. 1.
+19||vi|vi|vii|ii, iii
+20||viii|vii|ix|iv
+21|Benedict Abbot|x|viii|xi|v
+22||xii|ix|xiii|vi
+23||xiv|x|xv|2. Tim. 1.
+24|Fast|xvi|xi|xvii|ii
+25|Annunc. of Mary||xii||iii
+26||xviii|xiii|xix|iv
+27||xx|xiv|xxi|Titus 1.
+28||Ruth 1.|xv|Ruth 2.|ii, iii
+29||iii|xvi|iv|Philem.
+30||1. Sam. 1.|xvii|1. Sam. 2.|Hebr. 1.
+31||iii|xviii|iv|ii
+#4
+1||1 Sam. 5.|Joh.19.|1 Sam. 6.|Hebr. 3.
+2||vii|xx|viii|iv
+3|Richard B. of Chichester|ix|xxi|x|v
+4|Ambrose B. of Millan.|xi|Acts 1.|xii|vi
+5||xiii|ii|xiv|vii
+6||xv|iii|xvi|viii
+7||xvii|iv|xviii|ix
+8||xix|v|xx|x
+9||xxi|vi|xxii|xi
+10||xxiii|vii|xxiv|xii
+11||xxv|viii|xxvi|xiii
+12||xxvii|ix|xxviii|Jam. 1.
+13||xxix|x|xxx|ii
+14||xxxi|xi|2 Sam. 1.|iii
+15||2 Sam. 2.|xii|iii|iv
+16||iv|xiii|v|v
+17||vi|xiv|vii|1 Pet. 1.
+18||viii|xv|ix|ii
+19|Alphege Arch-B. of Cant.|x|xvi|xi|iii
+20||xii|xvii|xiii|iv
+21||xiv|xviii|xv|v
+22||xvi|xix|xvii|2 Pet. 1.
+23|S. George M.|xviii|xx|xix|ii
+24||xx|xxi|xxi|iii
+25|S. Mark Evang. & Mart.||xxii||1 Joh. 1.
+26||xxii|xxiii|xxiii|ii
+27||xxiv|xxiv|1 Kings 1.|iii
+28||1 Kings 2.|xxv|iii|iv
+29||iv|xxvi|v|v
+30||vi|xxvii|vii|2 John, 3 John
+#5
+1|S. Phil & S. Jac Ap. & M.||||Jude
+2||1. Kings 8.|Acts 28.|1. Kings 9.|Rom. 1.
+3|Invention of the Cross.|x|Mat. 1.|xi|ii
+4||xii|ii|xiii|iii
+5||xiv|iii|xv|iv
+6|S. John Evang. ante port. latin.|xvi|iv|xvii|v
+7||xviii|v|xix|vi
+8||xx|vi|xxi|vii
+9||xxii|vii|2. Kings 1.|viii
+10||2. Kings 2.|viii|iii|ix
+11||iv|ix|v|x
+12||vi|x|vii|xi
+13||viii|xi|ix|xii
+14||x|xii|xi|xiii
+15||xii|xiii|xiii|xiv
+16||xiv|xiv|xv|xv
+17||xvi|xv|xvii|xvi
+18||xviii|xvi|xix|1. Cor. 1.
+19|Dunstan Arch.B. of Cant.|xx|xvii|xxi|ii
+20||xxii|xviii|xxiii|iii
+21||xxiv|xix|xxv|iv
+22||Ezra. 1.|xx|Ezra. 3.|v
+23||iv|xxi|v|vi
+24||vi|xxii|vii|vii
+25||ix|xxiii|Neh. 1.|viii
+26|Aug: ye. first Arch B. of Cant.|Neh. 2.|xxiv|iv|ix
+27|Ven. Bede pr.|v|xxv|vi|x
+28||viii|xxvi|ix|xi
+29|CH. II. Nat. et Ret.|x|xxvii|xi|xii
+30||Ester. 1.|xxviii|Ester. 2.|xiii
+31||iii|Mark. 1.|iv|xiv
+#6
+1|Nicomede Rom. Pr. & M.|Ester. 5.|Mark. 2.|Ester. 6.|1. Cor. 15.
+2||vii|iii|viii|xvi
+3||ix|iv|Job 1.|2. Cor. 1.
+4||Job 2.|v|iii|ii
+5|Boniface B. of Mentz & M.|iv|vi|v|iii
+6||vi|vii|vii|iv
+7||viii|viii|ix|v
+8||x|ix|xi|vi
+9||xii|x|xiii|vii
+10||xiv|xi|xv|viii
+11|S. Barnab, Apost. & M.||||
+12||xvi|xii|xvii. xviii.|ix
+13||xix|xiii|xx|x
+14||xxi|xiv|xxii|xi
+15||xxiii|xv|xxiv. xxv.|xii
+16||xxvi xxvii|xvi|xxviii|xiii
+17|S. Alban M.|xxix|Luke 1.|xxx|Galat. 1.
+18||xxxi|ii|xxxii|ii
+19||xxxiii|iii|xxxiv|iii
+20|Transl: of Edwd. K. of ye. W. Sax.|xxxv|iv|xxxvi|iv
+21||xxxvii|v|xxxviii|v
+22||xxxix|vi|xl|vi
+23|Fast|xli|vii|xlii|Eph. 1.
+24|Nativ. of S. John Bapt:||||
+25||Prov. 1.|viii|Prov. 2.|ii
+26||iii|ix|iv|iii
+27||v|x|vi|iv
+28|Fast|vii|xi|viii|v
+29|S. Pet. Apost. & M.||||
+30||ix|xii|x|vi
+#7
+1||Prov: 11.|Luke: 13.|Prov: 12.|Phil. 1.
+2|Visit: of ye. Bl. Virg. Marie.|xiii|xiv|xiv|ii
+3||xv|xv|xvi|iii
+4|Transl: of S. Martin B. & C.|xvii|xvi|xviii|iv
+5||xix|xvii|xx|Col. 1.
+6||xxi|xviii|xxii|ii
+7||xxiii|xix|xxiv|iii
+8||xxv|xx|xxvi|iv
+9||xxvii|xxi|xxviii|1. Thes. 1.
+10||xxix|xxii|xxxi|ii
+11||Eccles. 1.|xxiii|Eccles. 2.|iii
+12||iii|xxiv|iv|iv
+13||v|Joh. 1.|vi|v
+14||vii|ii|viii|2. Thes. 1.
+15|Swithun B. of Winch. Transl.|ix|iii|x|ii
+16||xi|iv|xii|iii
+17||Jerem. 1.|v|Jerem. 2.|1. Tim. 1.
+18||iii|vi|iv|ii. iii.
+19||v|vii|vi|iv
+20|Margaret V. & M. at Antioch.|vii|viii|viii|v
+21|S. Marie Magdalen.|ix|ix|x|vi
+22||xi|x|xii|2. Tim. 1.
+23||xiii|xi|xiv|ii
+24|Fast|xv|xii|xvi|iii
+25|S. Iames Apost. & M.||xiii||iv
+26|S. Anne, mother to ye. Bl. V. M.|xvii|xiv|xviii|Titus 1.
+27||xix|xv|xx|ii. iii.
+28||xxi|xvi|xxii|Philem.
+29||xxiii|xvii|xxiv|Hebr. 1.
+30||xxv|xviii|xxvi|ii
+31||xxvii|xix|xxviii|iii
+#8
+1|Lammas day.|Jerem. 29.|Joh. 20.|Jerem. 30.|Hebr. 4.
+2||xxxi|xxi|xxxii|v
+3||xxxiii|Acts 1.|xxxiv|vi
+4||xxxv|ii|xxxvi|vii
+5||xxxvii|iii|xxxviii|viii
+6|Transfigur. of our Lord.|xxxix|iv|xl|ix
+7|Name of Jesus.|xli|v|xlii|x
+8||xliii|vi|xliv|xi
+9||xlv. xlvi|vii|xlvii|xii
+10|S. Laur. Arch D. of Rome & M.|xlviii|viii|xlix|xiii
+11||l|ix|li|Jam. 1.
+12||lii|x|Lam: 1.|ii
+13||Lam: 2|xi|iii|iii
+14||iv|xii|v|iv
+15||Ezek. 2.|xiii|Ezek. 3.|v
+16||vi|xiv|vii|1. Pet. 1.
+17||xiii|xv|xiv|ii
+18||xviii|xvi|xxxiii|iii
+19||xxxiv|xvii|Dan. 1.|iv
+20||Dan. 2.|xviii|iii|v
+21||iv|xix|v|2. Pet. 1.
+22||vi|xx|vii|ii
+23|Fast.|viii|xxi|ix|iii
+24|S. Barth. Apost. & M.||xxii||1. John 1.
+25||x|xxiii|xi|ii
+26||xii|xxiv|Hos. 1.|iii
+27||Hos. 2. 3.|xxv|iv|iv
+28|S. Aug. B. of Hippo. C. D.|v. vi.|xxvi|vii|v
+29|Behead: of S. John Bapt.|viii|xxvii|ix|2, 3. John.
+30||x|xxviii|xi|Jude.
+31||xii|Matt. 1.|xiii|Rom. 1.
+#9
+1|Giles Abbot & Conf.|Hos. 14.|Mat. 2.|Joel 1.|Rom. 2.
+2||Joel 2.|iii|iii|iii
+3||Amos. 1.|iv|Amos. 2.|iv
+4||iii|v|iv|v
+5||v|vi|vi|vi
+6||vii|vii|viii|vii
+7|Enurchus B. of Orleans|ix|viii|Obadiah|viii
+8|Nativ. of ye. Bl. Virg. Mary|Jonah. 1.|ix|Jonah. 2. 3.|ix
+9||iv|x|Mich. 1.|x
+10||Micha. 2.|xi|iii|xi
+11||iv|xii|v|xii
+12||vi|xiii|vii|xiii
+13||Nahum. 1.|xiv|Nahum. 2.|xiv
+14|Holy crosse day|iii|xv|Habbak. 1.|xv
+15||Habak. 2.|xvi|iii|xvi
+16||Zeph. 1.|xvii|Zeph. 2.|1. Cor. 1.
+17|Lambert B. & M.|iii|xviii|Hagg. 1.|ii
+18||Hagg. 2.|xix|Zech. 1.|iii
+19||Zech. 2. 3.|xx|iv. v.|iv
+20|Fast|vi|xxi|vii|v
+21|S. Mat. Ap. Evang. & M.||xxii||vi
+22||viii|xxiii|ix|vii
+23||x|xxiv|xi|viii
+24||xii|xxv|xiii|ix
+25||xiv|xxvi|Mal. i.|x
+26|S. Cypr: Ar. B. of Carth & M.|Mal. 2.|xxvii|iii|xi
+27||iv|xxviii|Tob. 1.|xii
+28||Tob. 2.|Mark 1.|iii|xiii
+29|S. Mich. & all Angels||ii||xiv
+30|S. Hierome Pr. Conf. & Doct.|iv|iii|vi|xv
+#10
+1|Remigius B. of Rhemes|Tob. 7.|Mark. 4.|Tob. 8.|1. Cor. 16.
+2||ix|v|x|2. Cor. 1.
+3||xi|vi|xii|ii
+4||xiii|vii|xiv|iii
+5||Judeth. 1.|viii|Judeth. 2.|iv
+6|Faith Virg. & M.|iii|ix|iv|v
+7||v|x|vi|vi
+8||vii|xi|viii|vii
+9|S. Denys Areop. B. & M.|ix|xii|x|viii
+10||xi|xiii|xii|ix
+11||xiii|xiv|xiv|x
+12||xv|xv|xvi|xi
+13||Wisd. 1.|xvi|Wisd. 2.|xii
+14||iii|Luke i to 39.|iv|xiii
+15||v|i. 39.|vi|Gal. 1.
+16||vii|ii|viii|ii
+17|Ethelrede Virg.|ix|iii|x|iii
+18|S. Luke Evang.||iv||iv
+19||xi|v|xii|v
+20||xiii|vi|xiv|vi
+21||xv|vii|xvi|Ephes. 1.
+22||xvii|viii|xviii|ii
+23||xix|ix|Ecclus. 1.|iii
+24||Ecclus. 2.|x|iii|iv
+25|Crispine Mart.|iv|xi|v|v
+26||vi|xii|vii|vi
+27|Fast|viii|xiii|ix|Phil. 1.
+28|S. Sim. & S. Jud. Ap. & M.||xiv||ii
+29||x|xv|xi|iii
+30||xii|xvi|xiii|iv
+31|Fast|xiv|xvii|xv|Col. 1.
+#11
+1|All Saints day.|||| 
+2||Ecclus. 16.|Luke. 18.|Eclus. 17.|Coloss. 2.
+3||xviii|xix|xix|iii
+4||xx|xx|xxi|iv
+5|Papists Conspiracy|xxii|xxi|xxiii|1. Thes. 1.
+6|Leonard Confess.|xxiv|xxii|xxv|ii.
+7||xxvii|xxiii|xxviii|iii.
+8||xxix|xxiv|xxx|iv.
+9||xxxi|John i.|xxxii|v.
+10||xxxiii|John ii.|xxxiv|2. Thes. i.
+11|S. Martin B. & Conf:|xxxv|John iii.|xxxvi|ii.
+12||xxxvii|John iv.|xxxviii|iii.
+13|Britius Bishop|xxxix|John v.|xl|1. Tim. i.
+14||xli|John vi.|xlii|ii. iii.
+15|Machutus B.|xliii|John vii.|xliv|iv.
+16||xlv|John viii.|xlvi|v.
+17|Hugh B. of Lincoln.|xlvii|John ix.|xlviii|vi.
+18||xlix|John x.|L|2. Tim. i.
+19||Li|John xi.|Baruch. 1.|ii.
+20|Edmund K. & M.|Baruch. 2.|John xii.|iii|iii.
+21||iv|John xiii.|v|iv.
+22|Cecilia Virg. & M.|vi|John xiv.|Hist. of Susan.|Titus i.
+23|S.Clemt. 1. B of R. & M.|Bel & ye. Drag|John xv.|Isai. 1.|ii. iii.
+24||Isai. 2.|xvi|iii|Philemion.
+25|Catherine Virg. & M.|iv|xvii|v|Hebr. 1.
+26||vi|xviii|vii|ii.
+27||viii|xix|ix|iii.
+28||x|xx|xi|iv.
+29|Fast|xii|xxi|xiii|v.
+30|S. Andr. Apost. & M.||Acts. 1.||vi.
+#12
+1||Isai. 14.|Acts 2.|Isai. 15.|Hebr. 7.
+2||xvi|iii|xvii|viii
+3||xviii|iv|xix|ix
+4||xx. xxi.|v|xxii|x
+5||xxiii|vi|xxiv|xi
+6|Nicholas B. of Myra in Lycia|xxv|7. to vr. 30.|xxvi|xii
+7||xxvii|7. 30.|xxviii|xiii
+8|Concep: of ye. Bl. V. Mary.|xxix|viii|xxx|Jam. 1.
+9||xxxi|ix|xxxii|ii
+10||xxxiii|x|xxxiv|iii
+11||xxxv|xi|xxxvi|iv
+12||xxxvii|xii|xxxviii|v
+13|Lucie Virg. & M.|xxxix|xiii|xl|1. Pet. 1.
+14||xli|xiv|xlii|ii
+15||xliii|xv|xliv|iii
+16|O Sapientia.|xlv|xvi|xlvi|iv
+17||xlvii|xvii|xlviii|v
+18||xlix|xviii|L|2. Pet. 1.
+19||Li|xix|Lii|ii
+20|Fast.|Liii|xx|Liv|iii
+21|S Thomas Apost. & M.||xxi||1. John 1.
+22||Lv|xxii|Lvi|ii
+23||Lvii|xxiii|Lviii|iii
+24|Fast|Lix|xxiv|Lx|iv
+25|Christmas day.||||
+26|S. Steph. ye. first Mart.||||
+27|S. John Apost. & Evang.||||
+28|Innocents day.||xxv||v
+29||Lxi|xxvi|Lxii|2. Iohn.
+30||Lxiii|xxvii|Lxiv|3. Iohn.
+31|Silvester B. of Rome.|Lxv|xxviii|Lxvi|Jude

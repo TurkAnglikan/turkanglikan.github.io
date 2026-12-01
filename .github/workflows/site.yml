@@ -1,0 +1,46 @@
+# Builds and publishes the website (download page, web app, text updates) whenever
+# something is pushed to main — for example new content/modern.js or content/traditional.js.
+# The texts are checked first (all four offices, every day 2025–2031); if anything fails,
+# nothing is published and everyone keeps the previous texts.
+name: Web sitesini yayımla
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Metinleri denetle
+        run: node test/smoke.js | tee smoke.txt && grep -q "^errors 0 " smoke.txt
+      - name: Siteyi oluştur
+        run: node tools/build-site.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,20 @@
+{
+  "name": "gunluk-dua",
+  "version": "3.3.7",
+  "private": true,
+  "description": "Anglikan günlük dualar — çağdaş ve geleneksel Türkçe (1662 ve 1979 Ortak Dua Kitabı)",
+  "scripts": {
+    "test": "node test/smoke.js && node test/import.js",
+    "serve": "npx --yes http-server -c-1 -p 8080 .",
+    "build:www": "node tools/build-www.js",
+    "build:win": "node tools/build-www.js electron && npx --yes @electron/packager build/electron \"Günlük Dua\" --platform=win32 --arch=x64 --electron-version=33.4.11 --no-asar --out=dist --overwrite",
+    "android:init": "node tools/build-www.js && npx cap add android",
+    "android:sync": "node tools/build-www.js && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/android": "^7.0.0"
+  }
+}

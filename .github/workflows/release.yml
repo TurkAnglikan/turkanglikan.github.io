@@ -1,0 +1,106 @@
+# Builds the user edition for Windows and Linux and publishes a GitHub release with stable file names,
+# so the download page (releases/latest/download/…) always gets the newest version.
+# Start it by pushing a tag such as v3.3.7, or from Actions → "Sürüm yayımla" → Run workflow.
+# The Android app is signed on the developer's machine (the signing key never comes to GitHub):
+# put the signed file at android-app/release/GunlukDua-Android.apk before tagging.
+name: Sürüm yayımla
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Uygulamayı paketle
+        shell: bash
+        run: |
+          node tools/build-www.js electron user
+          npx --yes @electron/packager@18 build/electron-user "Gunluk Dua" --platform=win32 --arch=x64 --electron-version=33.4.11 --asar --icon=icon.ico --out=dist --overwrite
+          mkdir -p tools/installer/app-user
+          cp -r "dist/Gunluk Dua-win32-x64/." tools/installer/app-user/
+          cp icon.ico "tools/installer/app-user/Gunluk Dua.exe.ico"
+          cp README.md tools/installer/app-user/
+          cp icon.ico tools/installer/icon.ico
+      - name: Kurulum programı (NSIS)
+        shell: pwsh
+        run: |
+          $v = node -p "require('./package.json').version"
+          $mk = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $mk)) { choco install nsis -y --no-progress | Out-Null }
+          Push-Location tools/installer
+          & $mk "-V2" "-DEDITION=user" "-DVERSION=$v" "-DSRC=app-user" installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Pop-Location
+          New-Item -ItemType Directory -Force release | Out-Null
+          Move-Item "tools/installer/GunlukDua-Kurulum-$v.exe" release/GunlukDua-Windows-Kurulum.exe
+          Rename-Item tools/installer/app-user "Gunluk Dua"
+          Compress-Archive -Path "tools/installer/Gunluk Dua" -DestinationPath release/GunlukDua-Windows-tasinabilir.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: release/
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Linux paketi ve tek dosya
+        run: |
+          node tools/build-www.js electron user
+          npx --yes @electron/packager@18 build/electron-user "Gunluk Dua" --platform=linux --arch=x64 --electron-version=33.4.11 --asar --executable-name=gunluk-dua --out=dist --overwrite
+          mv "dist/Gunluk Dua-linux-x64" dist/gunluk-dua && cp README.md dist/gunluk-dua/
+          mkdir -p release && tar czf release/GunlukDua-Linux.tar.gz -C dist gunluk-dua
+          node tools/build-single.js user
+          cp out/GunlukDua-*.html release/GunlukDua.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: release/
+
+  release:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: GitHub sürümünü oluştur
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version"); TAG=v$V
+          if [ -f android-app/release/GunlukDua-Android.apk ]; then cp android-app/release/GunlukDua-Android.apk release/; fi
+          ls -la release
+          cat > notes.md <<EOF
+          İndirme sayfası: https://turkanglikan.github.io/
+
+          | Dosya | Ne için |
+          |---|---|
+          | GunlukDua-Windows-Kurulum.exe | Windows kurulumu (eskisinin üzerine kurulur) |
+          | GunlukDua-Windows-tasinabilir.zip | Windows, kurulumsuz |
+          | GunlukDua-Android.apk | Android (eskisinin üzerine kurulur) |
+          | GunlukDua-Linux.tar.gz | Linux |
+          | GunlukDua.html | Tek dosya, herhangi bir tarayıcı |
+
+          Kurulu uygulamalar yeni dua metinlerini açılışta kendiliğinden alır; bu sürüm yalnız program değişiklikleri için gereklidir.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+          else
+            gh release create "$TAG" release/* --title "Günlük Dua $V" --notes-file notes.md --target "$GITHUB_SHA" --latest
+          fi

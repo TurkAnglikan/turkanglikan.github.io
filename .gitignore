@@ -1,0 +1,14 @@
+# Build output
+build/
+out/
+dist/
+node_modules/
+tools/installer/app/
+# Signing keys and secrets: never in the repository
+*.jks
+*.keystore
+*.p12
+*.pem
+.env*
+# Backups made by "Kalıcı yap"
+content/yedek/

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Günlük Dua</title>
+<meta name="description" content="Anglikan günlük dualar: sabah, öğle, akşam ve gece — çağdaş ve geleneksel Türkçe.">
+<meta name="theme-color" content="#fdfcf9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="bar">
+    <a class="wordmark" href="#" id="home" aria-label="Günlük Dua — bugüne git">
+      <img class="wordmark__logo" src="img/logo.png" alt="" width="44" height="44">
+      <span class="wordmark__text">
+        <span class="wordmark__title">Günlük Dua</span>
+        <span class="wordmark__subtitle" id="bookName"></span>
+      </span>
+    </a>
+    <div class="reg" role="group" aria-label="Dil biçimi">
+      <button type="button" data-reg="modern">Çağdaş</button>
+      <button type="button" data-reg="traditional">Geleneksel</button>
+    </div>
+    <button type="button" class="header-action" id="openFind" aria-label="Metinde ara (Ctrl+F)" title="Metinde ara (Ctrl+F)">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span class="header-action__label">Ara</span>
+    </button>
+    <button type="button" class="header-action" id="openCalendar" aria-label="Takvim">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="14.5" r="1.6" fill="currentColor"/></svg>
+      <span class="header-action__label">Takvim</span>
+    </button>
+    <button type="button" class="header-action" id="openDisplay" aria-label="Görünüm ve ayarlar">
+      <span class="glyph" aria-hidden="true">Aa</span>
+      <span class="header-action__label">Ayarlar</span>
+    </button>
+  </div>
+  <div class="findbar" id="findbar" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <input type="search" id="findInput" placeholder="Bu duada ara…" aria-label="Bu duada ara" autocomplete="off" spellcheck="false">
+    <span class="findbar__count" id="findCount" aria-live="polite"></span>
+    <button type="button" class="findbar__btn" id="findPrev" aria-label="Önceki eşleşme">↑</button>
+    <button type="button" class="findbar__btn" id="findNext" aria-label="Sonraki eşleşme">↓</button>
+    <button type="button" class="findbar__btn" id="findClose" aria-label="Aramayı kapat">×</button>
+  </div>
+<!--EDIT-->
+  <div class="editbar" id="editbar" hidden>
+    <span>Düzenleme açık: metne tıklayıp değiştirin. Değişiklikler önce bu cihazda saklanır.</span>
+    <span class="editbar__btns"><button type="button" class="btn small ghost" data-permanent>Kalıcı yap</button> <button type="button" class="btn small" id="editDone">Bitti</button></span>
+  </div>
+<!--/EDIT-->
+</header>
+
+<main class="page">
+  <nav class="day-line" aria-label="Gün seç">
+    <button type="button" class="day-line__step" id="prevDay" aria-label="Önceki gün"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="day-line__center">
+      <button type="button" class="day-line__date" id="dateBtn" aria-label="Takvimi aç"></button>
+      <button type="button" class="day-line__today" id="today" hidden>Bugüne dön</button>
+    </div>
+    <button type="button" class="day-line__step" id="nextDay" aria-label="Sonraki gün"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </nav>
+
+  <nav class="office-tabs" aria-label="Dua saatleri">
+    <button type="button" class="office-tab" data-office="morning"><svg class="office-tab__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 6v3M5.6 9.6l1.8 1.8M18.4 9.6l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="t"></span></button>
+    <button type="button" class="office-tab" data-office="midday"><svg class="office-tab__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="t"></span></button>
+    <button type="button" class="office-tab" data-office="evening"><svg class="office-tab__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 13V8m0 5l-2.5-2.5M12 13l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t"></span></button>
+    <button type="button" class="office-tab" data-office="compline"><svg class="office-tab__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="t"></span></button>
+  </nav>
+
+  <header class="office-title">
+    <div class="office-title__name"><span class="flourish" id="flL" aria-hidden="true"></span><span id="officeName"></span><span class="flourish" id="flR" aria-hidden="true"></span></div>
+    <p class="office-title__feast"><span class="swatch" id="swatch"></span><span id="dayTitle"></span></p>
+    <p class="office-title__comm" id="dayComm" hidden></p>
+    <p class="office-title__meta" id="dayMeta"></p>
+  </header>
+
+  <article class="book" id="office"></article>
+
+  <footer class="app-footer">
+    <p id="footSource"></p>
+    <p id="footBible"></p>
+  </footer>
+</main>
+
+<!-- Calendar -->
+<div class="sheet" id="calendarSheet" hidden>
+  <div class="sheet__panel cal" role="dialog" aria-modal="true" aria-labelledby="calTitle">
+    <div class="sheet__head">
+      <button type="button" class="day-line__step" id="calPrev" aria-label="Önceki ay"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2 id="calTitle"></h2>
+      <button type="button" class="day-line__step" id="calNext" aria-label="Sonraki ay"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <p class="cal__book" id="calBook"></p>
+    <div class="cal__grid" id="calGrid" role="grid"></div>
+    <div class="cal__legend" aria-hidden="true">
+      <span><i class="lg lg--none"></i>Bayram yok</span>
+      <span><i class="lg lg--minor"></i>Küçük bayram / anma</span>
+      <span><i class="lg lg--major"></i>Büyük bayram</span>
+    </div>
+    <p class="cal__hover" id="calHover" aria-live="polite"></p>
+    <div class="sheet__actions">
+      <button type="button" class="btn" id="calToday">Bugün</button>
+      <button type="button" class="btn ghost" data-close>Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="sheet" id="displaySheet" hidden>
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="dispTitle">
+    <div class="sheet__head"><h2 id="dispTitle">Ayarlar</h2><button type="button" class="day-line__step" data-close aria-label="Kapat">×</button></div>
+    <div class="set"><span class="set__label">Renk teması</span>
+      <div class="seg" id="themeSeg"><button type="button" data-theme="light">Açık</button><button type="button" data-theme="sepia">Sepya</button><button type="button" data-theme="dark">Koyu</button></div></div>
+    <div class="set"><span class="set__label">Yazı boyutu <b id="sizeVal"></b></span>
+      <div class="sizer"><button type="button" class="btn small ghost" id="sizeDown" aria-label="Küçült">A−</button><input type="range" id="sizeRange" min="15" max="34" step="1" aria-label="Yazı boyutu"><button type="button" class="btn small ghost" id="sizeUp" aria-label="Büyüt">A+</button></div></div>
+    <div class="set"><span class="set__label">Yönerge rengi</span>
+      <div class="seg" id="rubricSeg"><button type="button" data-rubrics="black">Siyah</button><button type="button" data-rubrics="red">Kırmızı</button></div></div>
+    <div class="set" id="twoEveningRow"><label class="set__label" for="twoEvening">Akşam duasında iki okuma (çağdaş)</label><input type="checkbox" id="twoEvening"></div>
+
+    <h3 class="sheet__section">Kutsal Kitap çevirileri</h3>
+    <p class="sheet__intro">Okumaların uygulamanın içinde görünmesi için bir çeviri yükleyin ve aşağıda hangi bölümde kullanılacağını seçin. Seçili çeviri yoksa okumalar sayfanın sonunda bağlantı olarak listelenir.</p>
+    <div class="roles">
+      <label>Çağdaş okumalar <select data-role="modern"></select></label>
+      <label>Geleneksel okumalar <select data-role="traditional"></select></label>
+      <label>Geleneksel — deuterokanonik kitaplar <select data-role="deutero"></select></label>
+    </div>
+    <ul class="library" id="library"></ul>
+    <button type="button" class="btn" id="openUpload">Çeviri yükle…</button>
+
+    <h3 class="sheet__section">Güncellemeler</h3>
+    <p class="sheet__intro" id="updInfo"></p>
+    <div class="row-btns">
+      <button type="button" class="btn" id="updCheck">Güncellemeleri denetle</button>
+      <a class="btn ghost" href="https://turkanglikan.github.io/" target="_blank" rel="noopener">İndirme sayfası</a>
+    </div>
+    <p class="sheet__intro" id="updMsg" role="status"></p>
+
+<!--EDIT-->
+    <h3 class="sheet__section">Metinleri düzenle</h3>
+    <p class="sheet__intro">Düzenleme modunda duanın herhangi bir metnine tıklayıp değiştirebilirsiniz. Değişiklikler önce bu cihazda, ayrı olarak saklanır (<b id="editCount">0</b> değişiklik). <b>Kalıcı yap</b> onları uygulamanın metin dosyalarına (<code>content/modern.js</code>, <code>content/traditional.js</code>) yazar; böylece uygulamanın kopyasını alan herkes yeni metni görür.</p>
+    <p class="sheet__intro" id="permanentHint"></p>
+    <div class="row-btns">
+      <button type="button" class="btn" id="editToggle">Düzenleme modunu aç</button>
+      <button type="button" class="btn" data-permanent id="editPermanent">Kalıcı yap</button>
+      <button type="button" class="btn ghost" id="openContent" hidden>Metin dosyalarını aç</button>
+      <button type="button" class="btn ghost" id="resetOriginal" hidden>Orijinal metinlere dön</button>
+      <button type="button" class="btn ghost" id="editExport">Dışa aktar</button>
+      <label class="btn ghost">İçe aktar<input type="file" id="editImport" accept=".json,application/json" hidden></label>
+      <button type="button" class="btn ghost" id="editReset">Tümünü sıfırla</button>
+    </div>
+    <p class="sheet__intro" id="editMsg" role="status"></p>
+    <p class="sheet__intro"><b>Herkese yayımlamak için:</b> Kalıcı yaptıktan sonra <i>Metin dosyalarını aç</i> ile <code>modern.js</code> ve <code>traditional.js</code> dosyalarını bulun, aşağıdaki düğmeyle GitHub'daki <code>content</code> klasörüne sürükleyip <i>Commit changes</i> deyin. Birkaç dakika içinde web sitesi yenilenir ve kullanıcıların uygulamaları yeni metinleri bir sonraki açılışta alır.</p>
+    <div class="row-btns"><a class="btn" href="https://github.com/TurkAnglikan/turkanglikan.github.io/upload/main/content" target="_blank" rel="noopener">GitHub'da yayımla</a><a class="btn ghost" href="https://github.com/TurkAnglikan/turkanglikan.github.io/actions" target="_blank" rel="noopener">Yayın durumu</a></div>
+<!--/EDIT-->
+  </div>
+</div>
+
+<!-- Upload a translation -->
+<div class="sheet" id="uploadSheet" hidden>
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+    <div class="sheet__head"><h2 id="upTitle">Çeviri yükle</h2><button type="button" class="day-line__step" data-close aria-label="Kapat">×</button></div>
+    <label class="drop" id="drop">
+      <input type="file" id="upFiles" multiple accept=".json,.usfm,.sfm,.usx,.xml,.osis,.csv,.tsv,.txt,.pdf,application/pdf" hidden>
+      <span class="drop__big">Dosyaları buraya sürükleyin ya da seçmek için tıklayın</span>
+      <span class="drop__small">PDF (Ali Ufkî Bey baskısı dahil) · JSON · USFM (her kitap ayrı dosya olabilir) · USX · OSIS · Zefania XML · CSV/TSV (kitap, bölüm, ayet, metin) · düz metin ("Yaratılış 1:1 …")</span>
+    </label>
+    <div id="upResult" class="up-result" hidden></div>
+    <label class="field">Çevirinin adı <input type="text" id="upName" placeholder="ör. KKDEU, Kitabı Mukaddes 1941, Ali Ufkî Bey"></label>
+    <fieldset class="field">
+      <legend>Kullanım</legend>
+      <label><input type="radio" name="upRole" value="modern"> Çağdaş okumalar</label>
+      <label><input type="radio" name="upRole" value="traditional"> Geleneksel okumalar</label>
+      <label><input type="radio" name="upRole" value="deutero"> Geleneksel — deuterokanonik (Ali Ufkî Bey)</label>
+      <label><input type="radio" name="upRole" value="" checked> Şimdilik yalnız kitaplıkta tut</label>
+    </fieldset>
+    <div class="sheet__actions"><button type="button" class="btn ghost" data-close>Vazgeç</button><button type="button" class="btn" id="upSave" disabled>Kaydet</button></div>
+  </div>
+</div>
+
+<script src="js/edition.js"></script>
+<script src="js/release.js"></script>
+<script src="content/names.js"></script>
+<script src="content/modern.js"></script>
+<script src="content/traditional.js"></script>
+<script src="content/calendar-modern.js"></script>
+<script src="content/calendar-traditional.js"></script>
+<script src="js/updates.js"></script>
+<script src="data/lectionary1979.js"></script>
+<script src="data/lectionary1662.js"></script>
+<script src="js/cal1979.js"></script>
+<script src="js/cal1662.js"></script>
+<script src="js/scripture.js"></script>
+<script src="js/bible-import.js"></script>
+<script src="js/import-pdf.js"></script>
+<!--EDIT--><script src="js/apply-overrides.js"></script><!--/EDIT-->
+<script src="js/office-modern.js"></script>
+<script src="js/office-traditional.js"></script>
+<script src="js/ornaments.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
