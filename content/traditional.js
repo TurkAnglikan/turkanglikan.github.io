@@ -53,12 +53,12 @@ GD_TEXTS.traditional = {
     amen: "Âmin.",
     gloria: "Baba'ya, Oğul'a ve Ruhulkudüs'e izzet olsun; ibtidada olduğu gibi, şimdi de ve daima, ebedlerden ebedlere. Âmin.",
     openLips: ["Ya Rab, dudaklarımızı aç.", "Ve ağzımız Senin hamdini bildirecektir."],
-    makeSpeed: ["Ya Allah, bizi kurtarmağa yetiş.", "Ya Rab, imdadımıza koş."],
+    makeSpeed: ["Ey Allah, bizi kurtarmağa yetiş.", "Ya Rab, imdadımıza koş."],
     praise: ["Rab'be hamdedin.", "Rab'bin ismine hamdolsun."],
     alleluia: "Hallelûya!",
-    lordBe: ["Rab sizinle olsun.", "Ve senin ruhunla."],
+    lordBe: ["Rab sizinle olsun.", "Ve sizin ruhunuzla."],
     letUsPray: "Dua edelim.",
-    kyrie: ["Ya Rab, bize merhamet eyle.", "Ya Mesih, bize merhamet eyle.", "Ya Rab, bize merhamet eyle."],
+    kyrie: ["Ya Rab, bize merhamet eyle.", "Ey Mesih, bize merhamet eyle.", "Ya Rab, bize merhamet eyle."],
     hear: ["Ya Rab, duamızı işit;", "Ve feryadımız Sana erişsin."],
     blessLord: ["Rab'bi takdis edelim.", "Allah'a şükürler olsun."],
     thanks: "Allah'a şükürler olsun.",
@@ -78,7 +78,7 @@ GD_TEXTS.traditional = {
     "ve yapmamamız lâzım gelen şeyleri yaptık;",
     "ve bizde hiçbir sağlamlık yoktur.",
     "Fakat Sen, ya Rab, biz biçare suçlulara merhamet eyle.",
-    "Ya Allah, kusurlarını itiraf edenleri esirge.",
+    "Ey Allah, kusurlarını itiraf edenleri esirge.",
     "Tövbe edenleri, Rabbimiz Mesih İsa'da insanlara bildirdiğin vaitlerine göre eski hallerine iade eyle.",
     "Ve ey pek merhametli Baba, O'nun hatırı için ihsan eyle ki,",
     "bundan sonra takva ile, doğruluk ile ve ağır başlılıkla yaşıyalım;",
@@ -93,8 +93,8 @@ GD_TEXTS.traditional = {
     ["Ya Rab, bizi idare edenleri koru.", "Ve Sana yalvardığımız zaman bizi merhametle işit."],
     ["Hizmetçilerini doğruluk ile giydir.", "Ve seçtiğin kavmi sevindir."],
     ["Ya Rab, kavmini kurtar.", "Ve mirasını takdis eyle."],
-    ["Ya Rab, günlerimizde selâmet ihsan eyle.", "Zira bizim için cenk eden Senden başkası yoktur, ya Allah."],
-    ["Ya Allah, içimizdeki yüreği temizle.", "Ve Ruhulkudüs'ünü bizden alma."]
+    ["Ya Rab, günlerimizde selâmet ihsan eyle.", "Zira bizim için cenk eden Senden başkası yoktur, Ey Allah."],
+    ["Ey Allah, içimizdeki yüreği temizle.", "Ve Ruhulkudüs'ünü bizden alma."]
   ],
 
   creed: [
@@ -106,7 +106,7 @@ GD_TEXTS.traditional = {
   teDeum: {
     title: "Te Deum laudamus",
     lines: [
-      "Ya Allah, Sana hamdederiz;", "Senin Rab olduğunu ikrar ederiz.",
+      "Ey Allah'ımız, Sana hamdederiz;", "Senin Rab olduğunu ikrar ederiz.",
       "Ey ezeli Baba, bütün dünya Sana secde eder.",
       "Bütün melekler, gökler ve oradaki bütün kudretler Sana yüksek sesle nida ederler;",
       "Kerubiler ve Seraflar durmadan Sana nida ederler:",
@@ -115,8 +115,8 @@ GD_TEXTS.traditional = {
       "Şehitlerin asil ordusu Sana hamdeder.",
       "Nihayetsiz azamet sahibi Baba,",
       "Muhterem, hakiki ve biricik Oğul,", "Ve Tesellici olan Ruhulkudüs olarak,", "Bütün dünyada mukaddes kilise Seni ikrar eder.",
-      "Ya Mesih, Sen izzet Kralısın.", "Sen Baba'nın ebedî Oğlusun.",
-      "İnsanı kurtarmak için insan tabiatını üzerine aldığında", "Bakire'nin rahminden çekinmedin.",
+      "Ey Mesih, Sen izzet Kralısın.", "Sen Baba'nın ebedî Oğlusun.",
+      "İnsanı kurtarmak için insan tabiatını üzerine aldığında", "Bakire'nin rahmini hakir görmedin.",
       "Ölümün iğnesini yendiğinde", "Göklerin melekûtunu bütün iman edenlere açtın.",
       "Sen Baba'nın izzeti içinde Allah'ın sağında oturursun.", "Hâkimimiz olarak geleceğine iman ederiz.",
       "Bundan dolayı Sana yalvarırız: değerli kanınla satın aldığın kullarına yardım eyle.",
@@ -144,7 +144,7 @@ GD_TEXTS.traditional = {
   },
 
   fixed: {
-    peace: { title: "Selâmet İçin", text: "Ya Allah, ki selâmetin kaynağı ve ahengi seven Sensin; Seni bilmekte ebedî hayatımız vardır ve Sana kulluk etmek tam hürriyettir: Biz alçak gönüllü kullarını düşmanlarımızın bütün hücumlarına karşı müdafaa eyle; ta ki, Senin himayene tamamen güvenerek hiçbir hasmın kudretinden korkmıyalım; Rabbimiz İsa Mesih'in kudreti vasıtasiyle. Âmin." },
+    peace: { title: "Selâmet İçin", text: "Ey Allah, ki selâmetin kaynağı ve ahengi seven Sensin; Seni bilmekte ebedî hayatımız vardır ve Sana kulluk etmek tam hürriyettir: Biz alçak gönüllü kullarını düşmanlarımızın bütün hücumlarına karşı müdafaa eyle; ta ki, Senin himayene tamamen güvenerek hiçbir hasmın kudretinden korkmıyalım; Rabbimiz İsa Mesih'in kudreti vasıtasiyle. Âmin." },
     grace: { title: "İnayet İçin", text: "Ya Rab, göklerdeki Babamız, her şeye kadir ve ebedî Allah, ki bizi selâmetle bu günün başlangıcına eriştirdin: Kudretli gücünle bizi bugün de muhafaza eyle; ve ihsan eyle ki, bugün hiçbir günaha düşmiyelim ve hiçbir tehlikeye uğramıyalım; ancak bütün işlerimiz Senin idarenle düzenlenerek daima Senin nazarında doğru olanı yapalım; Rabbimiz İsa Mesih vasıtasiyle. Âmin." },
     peaceEv: { title: "Selâmet İçin", text: "Ya Allah, ki bütün mukaddes arzular, bütün iyi öğütler ve bütün adil işler Senden çıkar: Kullarına dünyanın veremiyeceği o selâmeti ver; ta ki, hem yüreklerimiz Senin emirlerine itaat etmeğe yönelsin, hem de biz Senin sayende düşmanlarımızın korkusundan korunarak vaktimizi rahat ve sükûn içinde geçirelim; Kurtarıcımız İsa Mesih'in liyakati vasıtasiyle. Âmin." },
     aid: { title: "Bütün Tehlikelere Karşı Yardım İçin", text: "Ya Rab, Sana yalvarırız, karanlığımızı aydınlat; ve büyük rahmetinle bizi bu gecenin bütün tehlikelerinden ve belâlarından muhafaza eyle; biricik Oğlun Kurtarıcımız İsa Mesih'in sevgisi hatırı için. Âmin." },
@@ -301,8 +301,8 @@ GD_TEXTS.traditional = {
         ["Ey Baba'dan ve Oğul'dan sudur eden Ruhulkudüs Allah,", "Biz biçare günahkârlara merhamet eyle."],
         ["Ey mukaddes, mübarek ve izzetli Teslis, üç Şahıs ve bir Allah,", "Biz biçare günahkârlara merhamet eyle."]
       ],
-      spare: ["Ya Rab, suçlarımızı ve atalarımızın suçlarını hatırlama; günahlarımızın intikamını alma. Bizi esirge, ey iyi Rab; en kıymetli kanınla kurtardığın kavmini esirge ve bize ebediyen gazap etme.", "Bizi esirge, ey iyi Rab."],
-      deliver: "Ey iyi Rab, bizi kurtar.",
+      spare: ["Ya Rab, suçlarımızı ve atalarımızın suçlarını hatırlama; günahlarımızın intikamını alma. Bizi esirge, ey iyi Rab; en kıymetli kanınla kurtardığın kavmini esirge ve bize ebediyen gazap etme.", "Ey salih Rab, bizi esirge"],
+      deliver: "Ey salih Rab, bizi kurtar.",
       deprecations: [
         "Her kötülükten ve fenalıktan; günahtan; iblisin hilelerinden ve hücumlarından; Senin gazabından ve ebedî helâkten,",
         "Yüreğin her körlüğünden; kibirden, boş izzet arzusundan ve riyakârlıktan; hasetten, nefretten, kinden ve her türlü muhabbetsizlikten,",
@@ -315,7 +315,7 @@ GD_TEXTS.traditional = {
         "Çektiğin ıztırap ve kanlı terin hürmetine; haçın ve elemlerin hürmetine; kıymetli ölümün ve defnedilişin hürmetine; izzetli dirilişin ve semaya yükselişin hürmetine; ve Ruhulkudüs'ün gelişi hürmetine,",
         "Bütün sıkıntı vakitlerimizde; bütün bolluk vakitlerimizde; ölüm saatinde ve hüküm gününde,"
       ],
-      hear: "Sana yalvarırız, bizi işit, ey iyi Rab.",
+      hear: "Sana yalvarırız, bizi işit, ey salih Rab.",
       intercessions: [
         "Biz günahkârlar Sana yalvarırız, ey Rab Allah, bizi işit: Mukaddes umumî Kiliseni doğru yolda idare ve sevk eylemen için;",
         "Bizi idare edenleri Seni hakikatle ibadet etmekte, doğrulukta ve hayat temizliğinde muhafaza edip kuvvetlendirmen; yüreklerini Senin imanında, korkunda ve muhabbetinde idare eylemen için;",
@@ -338,17 +338,17 @@ GD_TEXTS.traditional = {
       ],
       sonOfGod: ["Ey Allah'ın Oğlu, Sana yalvarırız, bizi işit.", "Ey Allah'ın Oğlu, Sana yalvarırız, bizi işit."],
       lamb: [["Ey dünyanın günahlarını kaldıran Allah Kuzusu,", "Bize selâmetini ihsan eyle."], ["Ey dünyanın günahlarını kaldıran Allah Kuzusu,", "Bize merhamet eyle."]],
-      christHear: ["Ya Mesih, bizi işit.", "Ya Mesih, bizi işit."],
+      christHear: ["Ey Mesih, bizi işit.", "Ey Mesih, bizi işit."],
       deal: ["Ya Rab, bize günahlarımıza göre muamele etme,", "Ve fesatlarımıza göre karşılık verme."],
       supplication: "Ey merhametli Baba Allah, ki pişman bir yüreğin iniltisini ve kederli olanların arzusunu hor görmezsin: Bütün sıkıntılarımızda ve felâketlerimizde, bizi ne zaman ezseler, huzurunda ettiğimiz dualara merhametle yardım eyle; ve bizi inayetle işit; ta ki, iblisin veya insanın hilesi ve kurnazlığı ile bize karşı tertiplenen kötülükler boşa çıksın ve Senin iyiliğinin inayeti ile dağıtılsın; öyle ki, biz kulların hiçbir zulümden zarar görmeden mukaddes Kilisende daima Sana şükredelim; Rabbimiz İsa Mesih vasıtasiyle. Âmin.",
       arise1: ["Ya Rab, kalk, bize yardım et,", "Ve ismin uğruna bizi kurtar."],
-      heard: "Ey Allah, kulaklarımızla işittik ve atalarımız bize anlattılar; onların günlerinde ve onlardan önceki eski zamanlarda yaptığın büyük işleri.",
+      heard: "Ey Allah, kulaklarımızla işittik; atalarımız bize onların günlerinde ve onlardan önceki eski zamanlarda yaptığın büyük işleri anlattılar.",
       arise2: ["Ya Rab, kalk, bize yardım et,", "Ve izzetin uğruna bizi kurtar."],
       versicles: [
-        ["Ya Mesih, düşmanlarımızdan bizi müdafaa eyle.", "Sıkıntılarımıza inayetle bak."],
+        ["Ey Mesih, düşmanlarımızdan bizi müdafaa eyle.", "Sıkıntılarımıza inayetle bak."],
         ["Yüreklerimizin kederlerine şefkatle nazar eyle.", "Kavminin günahlarını merhametle affeyle."],
         ["Dualarımızı lütufla ve merhametle işit.", "Ey Davud'un Oğlu, bize merhamet eyle."],
-        ["Şimdi de, daima da bizi işitmeyi lütfeyle, ya Mesih.", "Ya Mesih, bizi lütufla işit; ya Rab Mesih, bizi lütufla işit."]
+        ["Şimdi de, daima da bizi işitmeyi lütfeyle, Ey Mesih.", "Ey Mesih, bizi lütufla işit; ya Rab Mesih, bizi lütufla işit."]
       ],
       mercy: ["Ya Rab, rahmetin üzerimizde görünsün,", "Zira Sana güveniyoruz."],
       infirmities: "Ey Baba, Sana alçak gönüllülükle yalvarırız, zaafımıza merhametle bak; isminin izzeti için, hakkıyla müstahak olduğumuz bütün kötülükleri bizden uzaklaştır; ve ihsan eyle ki, bütün sıkıntılarımızda bütün güvenimizi ve itimadımızı Senin rahmetine bağlıyalım ve Senin şeref ve izzetin için daima mukaddeslikte ve hayat temizliğinde Sana kulluk edelim; tek Aracımız ve Şefaatçimiz Rabbimiz İsa Mesih vasıtasiyle. Âmin."
@@ -371,7 +371,7 @@ GD_TEXTS.traditional = {
       rite1: {
         anthems: [
           "Diriliş ve hayat Ben'im, diyor Rab; Bana iman eden ölse de yaşıyacaktır; ve yaşıyan ve Bana iman eden herkes ebediyen ölmiyecektir.",
-          "Biliyorum ki, Fâdim hayattadır ve son günde yeryüzünde duracaktır; ve bu beden yok edilse bile Allah'ı göreceğim; O'nu kendim göreceğim ve gözlerim, yabancı olarak değil, O'nu görecektir.",
+          "Biliyorum ki, Halâskârım hayattadır ve son günde yeryüzünde duracaktır; ve bu beden yok edilse bile Allah'ı göreceğim; O'nu kendim göreceğim ve gözlerim, yabancı olarak değil, O'nu görecektir.",
           "Zira hiçbirimiz kendisi için yaşamaz ve hiçbir kimse kendisi için ölmez. Eğer yaşarsak Rab için yaşarız; ve eğer ölürsek Rab için ölürüz. Şu halde, yaşasak da ölsek de Rab'beniz.",
           "Rab'de ölen ölülere ne mutlu; evet, diyor Ruh, zira emeklerinden rahat bulacaklar."
         ],
@@ -383,7 +383,7 @@ GD_TEXTS.traditional = {
           "Ya Rab, kavmine gösterdiğin lütfa göre kulun {N} için ettiğimiz niyazı işit ve onu hatırla; ve ihsan eyle ki, Senin bilginde ve muhabbetinde artarak, semavî melekûtunda kâmil hizmet hayatında kuvvetten kuvvete ilerlesin; Rabbimiz İsa Mesih vasıtasiyle. Âmin.",
           "Ya Rab, sadık kavmine bütün günahlarının affını ve Senin selâmetini ihsan eyle; ta ki, bütün kusurlarından temizlenip sükûnet içinde Sana kulluk etsinler; Rabbimiz İsa Mesih vasıtasiyle. Âmin."
         ],
-        rest: "Ya Mesih, kulunu mukaddeslerinle beraber, elemin ve kederin, iç çekişin olmadığı, ancak ebedî hayatın olduğu yerde rahat ettir.",
+        rest: "Ey Mesih, kulunu mukaddeslerinle beraber, elemin ve kederin, iç çekişin olmadığı, ancak ebedî hayatın olduğu yerde rahat ettir.",
         eternal: ["Ya Rab, ona ebedî rahat ihsan eyle;", "Ve daimî nur onun üzerine parlasın."],
         final: "Onun ruhu ve vefat edenlerin hepsinin ruhları Allah'ın rahmeti ile selâmet içinde rahat bulsun. Âmin."
       }
@@ -421,7 +421,7 @@ GD_TEXTS.traditional = {
       v1: ["Rab'bin meleği Meryem'e beşaret getirdi,", "Ve Meryem Ruhulkudüs'ten gebe kaldı."],
       v2: ["İşte, Rab'bin hizmetkârı,", "Bana senin sözüne göre olsun."],
       v3: ["Ve Kelâm beden oldu,", "Ve aramızda sakin oldu."],
-      v4: ["Ey Allah'ın mukaddes Anası, bizim için dua eyle,", "Ta ki, Mesih'in vaitlerine lâyık olalım."],
+      v4: ["Ey Allah'ın mukaddes Validesi, bizim için şefaat eyle,", "Ta ki, Mesih'in vaitlerine lâyık olalım."],
       hail: "Selâm sana, ey lütufla dolu Meryem, Rab seninledir; kadınlar arasında mübareksin ve rahminin meyvesi İsa da mübarektir.",
       hailMarian: "Mukaddes Meryem, Validetullah, biz günahkârlar için şimdi ve ölüm vaktimizde şefaat eyle. Âmin.",
       v4alt: ["Ya Rab, duamızı işit;", "Ve feryadımız Sana erişsin."]

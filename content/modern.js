@@ -51,7 +51,7 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
       thanks: "Tanrı'ya şükürler olsun.",
       wordOfLord: "Rab'bin sözü.",
       readingIntro: "Kutsal Yazılar'dan okuma:",
-      lordBe: ["Rab sizinle olsun.", "Ve Seninle de olsun."],
+      lordBe: ["Rab sizinle olsun.", "Ve sizin ruhunuzla."],
       letUsPray: "Dua edelim.",
       blessLord: ["Rab'be övgüler sunalım.", "Tanrı'ya şükürler olsun."],
       hear: ["Ya Rab, duamızı işit;", "Yakarışımız Sana ulaşsın."],
@@ -363,8 +363,8 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
           ["Ey Baba'dan ve Oğul'dan çıkan Kutsal Ruh Tanrı,", "Bize merhamet et."],
           ["Ey kutsal, kutsanmış ve yüce Üçlü Birlik, üç Kişi ve tek Tanrı,", "Bize merhamet et."]
         ],
-        spare: ["Ya Rab, suçlarımızı da atalarımızın suçlarını da anma; günahlarımızın karşılığını bize verme. Değerli kanınla kurtardığın halkını esirge, ya iyi Rab; bize sonsuza dek öfkelenme.", "Ya iyi Rab, bizi esirge."],
-        deliver: "Ya iyi Rab, bizi kurtar.",
+        spare: ["Ya Rab, suçlarımızı da atalarımızın suçlarını da anma; günahlarımızın karşılığını bize verme. Değerli kanınla kurtardığın halkını esirge, ya iyi Rab; bize sonsuza dek öfkelenme.", "Ey iyi Rab, bizi esirge."],
+        deliver: "Ey iyi Rab, bizi kurtar.",
         deprecations: [
           "Her kötülükten ve fesattan; günahtan; şeytanın hilelerinden ve saldırılarından; sonsuz yargıdan,",
           "Yüreğin bütün körlüğünden; gururdan, boş övünmeden ve ikiyüzlülükten; kıskançlıktan, nefretten ve kötü niyetten; her türlü sevgisizlikten,",
@@ -378,7 +378,7 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
           "Çektiğin ıstırapla ve kan terinle; çarmıhınla ve acılarınla; değerli ölümünle ve gömülüşünle; görkemli dirilişinle ve göğe yükselişinle; Kutsal Ruh'un gelişiyle,",
           "Bütün sıkıntı günlerimizde; bütün bolluk günlerimizde; ölüm saatinde ve yargı gününde,"
         ],
-        hear: "Ya iyi Rab, Sana yalvarıyoruz, bizi işit.",
+        hear: "Ey iyi Rab, Sana yalvarıyoruz, bizi işit.",
         intercessions: [
           "Biz günahkârlar Sana yalvarıyoruz, ya Rab Tanrımız: Kutsal Kilisen'i bütün dünyada doğru yolda yönet ve yönlendir;",
           "Bütün episkoposları, rahipleri ve diyakonları sözünün gerçek bilgisiyle ve anlayışıyla aydınlat; öğrettiklerini yaşamlarıyla da göstersinler;",
@@ -413,7 +413,7 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
         rubric: "Bu dua, ölen bir kardeşimizin ardından ya da ölüm yıl dönümünde, evde veya kilisede okunabilir. Ad yazılmazsa “kardeşimiz” denir.",
         anthemsTitle: "Açılış Ayetleri",
         anthems: [
-          "Diriliş Ben'im, Yaşam Ben'im, diyor Rab. Bana iman eden ölse de yaşayacak. Yaşayan ve Bana iman eden herkes sonsuza dek ölmeyecek.",
+          "Diriliş Ben'im ve Yaşam Ben'im, diyor Rab. Bana iman eden ölse de yaşayacak. Yaşamakta olan ve Bana iman eden herkes sonsuza dek ölmeyecek.",
           "Ben biliyorum ki, Kurtarıcım yaşıyor ve sonunda yeryüzünde ayağa kalkacak. Uyandığımda beni diriltecek ve bedenimle Tanrı'yı göreceğim. O'nu kendi gözlerimle göreceğim; yabancı olarak değil, dost olarak.",
           "Çünkü hiçbirimiz kendisi için yaşamaz, hiçbirimiz kendisi için ölmez. Yaşıyorsak Rab için yaşarız, ölüyorsak Rab için ölürüz. Öyleyse yaşasak da ölsek de Rab'be aitiz.",
           "Bundan böyle Rab'de ölenlere ne mutlu! Evet, diyor Ruh, emeklerinden dinlenecekler."
