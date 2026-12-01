@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           node tools/build-www.js electron user
-          npx --yes @electron/packager@18 build/electron-user "Gunluk Dua" --platform=win32 --arch=x64 --electron-version=33.4.11 --asar --icon=icon.ico --out=dist --overwrite
+          for try in 1 2 3; do npx --yes @electron/packager@18 build/electron-user "Gunluk Dua" --platform=win32 --arch=x64 --electron-version=33.4.11 --asar --icon=icon.ico --out=dist --overwrite && break; echo "Electron indirilemedi, yeniden deneniyor ($try)"; sleep 20; [ $try = 3 ] && exit 1; done
           mkdir -p tools/installer/app-user
           cp -r "dist/Gunluk Dua-win32-x64/." tools/installer/app-user/
           cp icon.ico "tools/installer/app-user/Gunluk Dua.exe.ico"
@@ -67,7 +67,7 @@ jobs:
       - name: Linux paketi ve tek dosya
         run: |
           node tools/build-www.js electron user
-          npx --yes @electron/packager@18 build/electron-user "Gunluk Dua" --platform=linux --arch=x64 --electron-version=33.4.11 --asar --executable-name=gunluk-dua --out=dist --overwrite
+          for try in 1 2 3; do npx --yes @electron/packager@18 build/electron-user "Gunluk Dua" --platform=linux --arch=x64 --electron-version=33.4.11 --asar --executable-name=gunluk-dua --out=dist --overwrite && break; echo "Electron indirilemedi, yeniden deneniyor ($try)"; sleep 20; [ $try = 3 ] && exit 1; done
           mv "dist/Gunluk Dua-linux-x64" dist/gunluk-dua && cp README.md dist/gunluk-dua/
           node tools/build-single.js user
           mkdir -p release
