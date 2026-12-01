@@ -43,7 +43,8 @@
   function autoOffice() { var h = new Date().getHours(); return h >= 4 && h < 11 ? "morning" : h >= 11 && h < 15 ? "midday" : h >= 15 && h < 20 ? "evening" : "compline"; }
   var state = {
     dn: todayDN(), office: autoOffice(), reg: load("reg", "traditional"), theme: load("theme", "light"), size: load("size", 21),
-    rubrics: load("rubrics", "black"), twoEvening: load("twoEvening", true), roles: load("roles", { modern: "", traditional: "", deutero: "" }), editing: false
+    rubrics: load("rubrics", "black"), twoEvening: load("twoEvening", true), roles: load("roles", { modern: "", traditional: "", deutero: "" }), editing: false,
+    view: load("homeStart", true) ? "home" : "office", chant: false
   };
   // Edition: "developer" keeps edit mode and permanent changes; "user" has no editing at all (set at build time in js/edition.js).
   var EDIT = typeof GD_EDITION === "undefined" || GD_EDITION !== "user";
@@ -188,8 +189,11 @@
     var built = O.build(state.office, state.dn, { twoEvening: state.twoEvening }), m = O.meta(state.dn);
     root.dataset.theme = state.theme; root.dataset.rubrics = state.rubrics; root.dataset.season = m.color;
     root.classList.toggle("editing", state.editing);
+    root.dataset.view = state.view;
+    $("#homeView").hidden = state.view !== "home"; $("#officeView").hidden = state.view !== "office";
+    $("#chantView").hidden = !state.chant; $("#office").hidden = state.chant; $("#chantBtn").setAttribute("aria-pressed", String(state.chant));
     root.style.setProperty("--main-font-size", state.size + "px");
-    $("#bookName").textContent = BOOK[state.reg] + (EDIT ? " · Geliştirici" : "");
+    $("#bookName").textContent = BOOK[state.reg] + (EDIT ? " · Geliştirici" : "") + (typeof GD_RELEASE !== "undefined" && /-deneme/.test(GD_RELEASE.version) ? " · Deneme" : "");
     $("#dateBtn").textContent = fmtDate(state.dn);
     $("#today").hidden = state.dn === todayDN();
     $("#officeName").textContent = built.title;
@@ -213,6 +217,7 @@
     $("#footBible").textContent = "Kutsal Kitap metni: " + (src.length ? src.join(", ") : T.bibleLabel + " (bağlantı ile)") + ".";
     document.title = built.title + " · " + m.title;
     settingsUI();
+    if (state.view === "home") renderHome();
     if (!$("#calendarSheet").hidden) drawCalendar();
     if (!$("#findbar").hidden && $("#findInput").value) find($("#findInput").value, 0);
   }
@@ -355,6 +360,8 @@
     if (open.length) { open.forEach(function (x) { x.hidden = true; }); return true; }
     if (!$("#findbar").hidden) { closeFind(); return true; }
     if (state.editing) { setEditing(false); return true; }
+    if (state.chant) { setChant(false); return true; }
+    if (state.view === "office") { showView("home"); return true; }
     return false;
   };
   /* ---------- updates from the website (js/updates.js) ---------- */
@@ -432,7 +439,7 @@
 
   /* ---------- calendar ---------- */
   var calMonth = null;
-  function openCalendar() { var t = GD_CAL79.ymd(state.dn); calMonth = { y: t.y, m: t.m }; drawCalendar(); show("#calendarSheet"); }
+  function openCalendar() { var t = GD_CAL79.ymd(state.dn); calMonth = { y: t.y, m: t.m }; drawCalendar(); show("#calendarSheet"); guide("calendar"); }
   function drawCalendar() {
     var y = calMonth.y, mo = calMonth.m, first = GD_CAL79.dn(y, mo, 1), days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
     var lead = (GD_CAL79.ymd(first).dow + 6) % 7, today = todayDN(), O = OFFICE[state.reg], h = "";
@@ -450,11 +457,11 @@
     $("#calGrid").innerHTML = h;
     var cur = O.meta(state.dn); $("#calHover").textContent = cur.title + (cur.commemoration ? " — " + cur.commemoration : "");
   }
-  $("#calGrid").addEventListener("click", function (e) { var b = e.target.closest("[data-dn]"); if (b) { go(+b.dataset.dn); hide("#calendarSheet"); } });
+  $("#calGrid").addEventListener("click", function (e) { var b = e.target.closest("[data-dn]"); if (b) { state.view = "office"; go(+b.dataset.dn); hide("#calendarSheet"); } });
   ["mouseover", "focusin"].forEach(function (ev) { $("#calGrid").addEventListener(ev, function (e) { var b = e.target.closest("[data-dn]"); if (b) $("#calHover").textContent = b.title; }); });
   $("#calPrev").addEventListener("click", function () { if (--calMonth.m < 1) { calMonth.m = 12; calMonth.y--; } drawCalendar(); });
   $("#calNext").addEventListener("click", function () { if (++calMonth.m > 12) { calMonth.m = 1; calMonth.y++; } drawCalendar(); });
-  $("#calToday").addEventListener("click", function () { go(todayDN()); hide("#calendarSheet"); });
+  $("#calToday").addEventListener("click", function () { state.view = "office"; go(todayDN()); hide("#calendarSheet"); });
 
   /* ---------- sheets ---------- */
   function show(sel) { $(sel).hidden = false; var f = $(sel + " button"); if (f) f.focus(); }
@@ -467,6 +474,12 @@
     $$("#rubricSeg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.rubrics === state.rubrics)); });
     $("#sizeRange").value = state.size; $("#sizeVal").textContent = state.size + " px";
     $("#twoEvening").checked = !!state.twoEvening; $("#twoEveningRow").hidden = state.reg !== "modern";
+    $("#optHomeStart").checked = !!load("homeStart", true);
+    var city = load("city", null);
+    $("#optShare").checked = !!(city && load("share", true)); $("#optShare").disabled = !city;
+    $("#optCity").textContent = city ? "(" + city.name + ")" : "(şehir seçilmedi)";
+    $("#optCityClear").hidden = !city;
+    $("#optCranmer").checked = typeof GD_CRANMER !== "undefined" && GD_CRANMER.isEnabled();
     /*EDIT*/
     if (EDIT) {
     $("#editToggle").textContent = state.editing ? "Düzenleme modunu kapat" : "Düzenleme modunu aç";
@@ -491,7 +504,7 @@
         '<span><button type="button" class="btn small ghost" data-rename="' + esc(id) + '">Adını değiştir</button> <button type="button" class="btn small ghost" data-delete="' + esc(id) + '">Sil</button></span></li>';
     }).join("") : '<li class="empty">Henüz çeviri yüklenmedi.</li>';
   }
-  $("#openDisplay").addEventListener("click", function () { settingsUI(); show("#displaySheet"); });
+  $("#openDisplay").addEventListener("click", function () { settingsUI(); show("#displaySheet"); guide("settings"); });
   $$("#themeSeg button").forEach(function (b) { b.addEventListener("click", function () { state.theme = b.dataset.theme; save("theme", state.theme); render(); }); });
   $$("#rubricSeg button").forEach(function (b) { b.addEventListener("click", function () { state.rubrics = b.dataset.rubrics; save("rubrics", state.rubrics); render(); }); });
   function setSize(v) { state.size = Math.max(15, Math.min(34, v)); save("size", state.size); render(); }
@@ -573,15 +586,170 @@
     pending = null; hide("#uploadSheet"); render();
   });
 
+
+  /* ---------- views: home page and the prayers ---------- */
+  var OFFICE_NAME = { morning: "Sabah Duası", midday: "Öğle Duası", evening: "Akşam Duası", compline: "Gece Duası" };
+  var OFFICE_HINT = { morning: "Sabahleyin", midday: "Öğle vakti", evening: "Akşamüstü", compline: "Yatmadan önce" };
+  function showView(v, office) {
+    if (typeof GD_CRANMER !== "undefined") GD_CRANMER.clearQueue();
+    state.view = v; state.chant = false;
+    if (office) { state.office = office; state.dn = todayDN(); }
+    render(); window.scrollTo(0, 0);
+    if (v === "office") { startPrayTimer(); guide("office"); setTimeout(function () { guide("verses"); }, 400); }
+    else { stopPrayTimer(); homeGuide(); }
+    presence();
+  }
+  function guide(k) { if (typeof GD_CRANMER !== "undefined") GD_CRANMER.tip(k); }
+
+  /* ---------- consecutive days of prayer ---------- */
+  function dayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function dayBefore(k, n) { var p = k.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2] - (n || 1)); return dayKey(d); }
+  function prayLog() { return load("prayLog", {}); }   // { "2026-12-01": ["morning", …] }
+  function markPrayed() {
+    var log = prayLog(), k = dayKey(), first = !log[k];
+    log[k] = log[k] || [];
+    if (log[k].indexOf(state.office) >= 0) return;
+    log[k].push(state.office);
+    var keys = Object.keys(log).sort(); while (keys.length > 800) delete log[keys.shift()];
+    save("prayLog", log);
+    if (first) { var st = streak(); toast("Bugünkü duanız kaydedildi · üst üste " + st.n + " gün.", 5000); guide("streak"); }
+  }
+  function streak() {
+    var log = prayLog(), today = dayKey(), k = log[today] ? today : dayBefore(today), n = 0;
+    while (log[k]) { n++; k = dayBefore(k); }
+    var best = 0, run = 0, prev = null;
+    Object.keys(log).sort().forEach(function (d) { run = prev && dayBefore(d) === prev ? run + 1 : 1; best = Math.max(best, run); prev = d; });
+    return { n: n, today: !!log[today], best: best, log: log };
+  }
+  var prayTimer = null;
+  function startPrayTimer() {
+    stopPrayTimer();
+    if (state.view !== "office") return;
+    // A prayer counts once it has been open for a minute, or read to the end.
+    prayTimer = setTimeout(function () { if (state.view === "office" && !document.hidden) markPrayed(); }, 60000);
+  }
+  function stopPrayTimer() { clearTimeout(prayTimer); prayTimer = null; }
+  window.addEventListener("scroll", function () {
+    if (state.view !== "office" || state.chant) return;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 400 && window.scrollY > 800) markPrayed();
+  }, { passive: true });
+
+  /* ---------- home page ---------- */
+  function greeting() { var h = new Date().getHours(); return h >= 5 && h < 11 ? "Günaydın" : h >= 11 && h < 17 ? "İyi günler" : h >= 17 && h < 22 ? "İyi akşamlar" : "İyi geceler"; }
+  function renderHome() {
+    var O = OFFICE[state.reg], dn = todayDN(), m = O.meta(dn), st = streak(), now = autoOffice(), done = st.log[dayKey()] || [];
+    $("#homeGreet").textContent = greeting() + (load("city", null) ? " · " + load("city", null).name : "");
+    $("#homeDate").textContent = fmtDate(dn);
+    $("#homeFeast").textContent = m.title + (m.commemoration ? " · " + m.commemoration : "");
+    var fl = GD_ORN.svg("crossNimbus", "orn"); $("#hflL").innerHTML = fl; $("#hflR").innerHTML = fl;
+    $("#streakN").textContent = st.n;
+    $("#streakTitle").textContent = st.n === 0 ? "Bugün yeni bir başlangıç" : st.n === 1 ? "1 gündür dua ediyorsunuz" : st.n + " gündür üst üste dua ediyorsunuz";
+    $("#streakSub").textContent = st.today ? "Bugünkü duanız kaydedildi." + (st.best > st.n ? " En uzun seriniz: " + st.best + " gün." : "")
+      : st.n ? "Seriyi sürdürmek için bugün de bir dua okuyun." : "Bir duayı okuduğunuzda gün sayılır.";
+    var week = "";
+    for (var i = 6; i >= 0; i--) {
+      var k = dayBefore(dayKey(), i), p = k.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
+      week += '<li class="' + (st.log[k] ? "is-done" : "") + (i === 0 ? " is-today" : "") + '" title="' + esc(GD_NAMES.weekdays[d.getDay()] + (st.log[k] ? ": dua edildi" : "")) + '"><span>' + GD_NAMES.weekdaysShort[d.getDay()] + "</span>" + GD_ORN.svg(st.log[k] ? "rosette" : "star8", "orn") + "</li>";
+    }
+    $("#streakWeek").innerHTML = week;
+    $("#prayNow").innerHTML = '<span class="home-now__k">Şimdi dua et</span><span class="home-now__t">' + OFFICE_NAME[now] + "</span>";
+    $("#homeGrid").innerHTML = ["morning", "midday", "evening", "compline"].map(function (o) {
+      return '<button type="button" class="home-office' + (o === now ? " is-now" : "") + (done.indexOf(o) >= 0 ? " is-done" : "") + '" data-office="' + o + '">' + GD_ORN.svg(GD_ORN.office[o], "orn") +
+        '<span class="home-office__t">' + OFFICE_NAME[o] + '</span><span class="home-office__h">' + (done.indexOf(o) >= 0 ? "Bugün okundu ✓" : o === now ? "Şimdi" : OFFICE_HINT[o]) + "</span></button>";
+    }).join("");
+    ["#officesTitle", "#mapTitle", "#askTitle"].forEach(function (id) {
+      var h = $(id); if (h && !h.querySelector(".orn")) { var ic = id === "#mapTitle" ? "star8" : id === "#askTitle" ? "candle" : "book";
+        h.insertAdjacentHTML("afterbegin", GD_ORN.svg(ic, "orn orn--l")); h.insertAdjacentHTML("beforeend", GD_ORN.svg(ic, "orn orn--r")); }
+    });
+    var city = load("city", null);
+    $("#mapAsk").hidden = !!city || load("askLater", "") === dayKey();
+    $("#mapBox").hidden = !city;
+    drawMap();
+  }
+  function homeGuide() { guide("welcome"); guide("home"); if (!$("#mapAsk").hidden) guide("city"); }
+  $("#prayNow").addEventListener("click", function () { showView("office", autoOffice()); });
+  $("#homeGrid").addEventListener("click", function (e) { var b = e.target.closest("[data-office]"); if (b) showView("office", b.dataset.office); });
+
+  /* ---------- prayer map ---------- */
+  var mapZoom = 1;
+  function drawMap() {
+    if (typeof GD_MAP === "undefined" || $("#mapBox").hidden) return;
+    var city = load("city", null), people = GD_MAP.people(), sharing = GD_MAP.sharing();
+    $("#mapFrame").innerHTML = GD_MAP.svg(people, city, mapZoom);
+    var n = people.length + (sharing ? 1 : 0), on = GD_MAP.online();
+    $("#mapCount").textContent = on === false ? "Çevrimiçi bilgiye şu an ulaşılamıyor; haritada yalnız siz görünüyorsunuz."
+      : on === null ? "Dua edenler aranıyor…"
+      : n <= 1 ? (sharing ? "Şu anda dua eden olarak haritada siz varsınız. Başkaları uygulamayı açtığında burada görünecek." : "Şu anda haritada kimse görünmüyor.")
+      : "Şu anda " + n + " kişi dua ediyor" + (sharing ? " (siz de dahil)" : "") + ".";
+    var by = {}; people.forEach(function (p) { by[p.n] = (by[p.n] || 0) + 1; });
+    var top = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).slice(0, 8);
+    $("#mapCities").textContent = top.length ? "Dua edilen yerler: " + top.map(function (c) { return c + (by[c] > 1 ? " (" + by[c] + ")" : ""); }).join(", ") : "";
+    $("#mapShare").checked = sharing;
+    $("#mapZoom").textContent = mapZoom > 1 ? "Bütün dünya" : "Yakınlaştır";
+  }
+  function presence() {
+    if (typeof GD_MAP === "undefined") return;
+    var city = load("city", null);
+    GD_MAP.setMe(city, city && load("share", true));
+    // Announce while the app is open (any page); read the others only while the map is on screen.
+    if (city && load("share", true)) GD_MAP.start(); else if (state.view === "home" && city) GD_MAP.start(); else GD_MAP.stop();
+  }
+  if (typeof GD_MAP !== "undefined") GD_MAP.onChange(function () { if (state.view === "home") drawMap(); });
+  function chooseCity(c) {
+    save("city", { name: c.name, cc: c.cc, lat: c.lat, lon: c.lon }); save("share", true);
+    $("#cityInput").value = ""; $("#citySug").hidden = true;
+    render(); presence();
+    setTimeout(function () { var b = $("#mapBox"); if (b && b.scrollIntoView) b.scrollIntoView({ behavior: "smooth", block: "start" }); guide("map"); }, 200);
+  }
+  var sugList = [];
+  $("#cityInput").addEventListener("input", function () {
+    sugList = GD_MAP.search(this.value);
+    var ul = $("#citySug");
+    ul.innerHTML = sugList.map(function (c, i) { return '<li role="option"><button type="button" data-i="' + i + '"><b>' + esc(c.name) + "</b>" + (c.other ? " (" + esc(c.other) + ")" : "") + "<small>" + esc(c.country) + "</small></button></li>"; }).join("") ||
+      (this.value.trim().length >= 2 ? '<li class="empty">Bulunamadı. Yakındaki büyük bir şehri deneyin.</li>' : "");
+    ul.hidden = !ul.innerHTML;
+  });
+  $("#cityInput").addEventListener("keydown", function (e) { if (e.key === "Enter" && sugList.length) { e.preventDefault(); chooseCity(sugList[0]); } });
+  $("#citySug").addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (b) chooseCity(sugList[+b.dataset.i]); });
+  $("#askLater").addEventListener("click", function () { save("askLater", dayKey()); render(); });
+  $("#mapZoom").addEventListener("click", function () { mapZoom = mapZoom > 1 ? 1 : 3; drawMap(); });
+  function askCity() { save("askLater", ""); var c = load("city", null); showView("home"); $("#mapAsk").hidden = false; if (c) $("#cityInput").value = c.name; setTimeout(function () { $("#mapAsk").scrollIntoView({ block: "center" }); $("#cityInput").focus(); }, 50); }
+  $("#mapCity").addEventListener("click", askCity);
+  $("#mapShare").addEventListener("change", function () { save("share", this.checked); presence(); drawMap(); });
+
+  /* ---------- sung office (coming soon) ---------- */
+  function setChant(on) { state.chant = on; render(); if (on) { guide("chant"); window.scrollTo(0, $("#officeView").offsetTop); } }
+  $("#chantBtn").addEventListener("click", function () { setChant(!state.chant); });
+  $("#chantBack").addEventListener("click", function () { setChant(false); });
+
+  /* ---------- settings for home, map and guide ---------- */
+  $("#optHomeStart").addEventListener("change", function () { save("homeStart", this.checked); });
+  $("#optShare").addEventListener("change", function () { save("share", this.checked); presence(); render(); });
+  $("#optCityChange").addEventListener("click", function () { hide("#displaySheet"); askCity(); });
+  $("#optCityClear").addEventListener("click", function () { save("city", null); save("share", false); GD_MAP.stop(); GD_MAP.setMe(null, false); render(); });
+  $("#optCranmer").addEventListener("change", function () { GD_CRANMER.setEnabled(this.checked); if (this.checked) GD_CRANMER.say("Yeniden buradayım! Bir şey sormak istersen bana dokun."); });
+  $("#optTips").addEventListener("click", function () { GD_CRANMER.resetTips(); if (!GD_CRANMER.isEnabled()) { GD_CRANMER.setEnabled(true); } settingsUI(); hide("#displaySheet"); GD_CRANMER.tip(state.view === "home" ? "home" : "office"); });
+  if (typeof GD_CRANMER !== "undefined") { GD_CRANMER.init(); GD_CRANMER.onDisable = function () { settingsUI(); toast("Rehber kapatıldı. İsterseniz Ayarlar’dan yeniden açabilirsiniz.", 5000); }; }
+
+  /* ---------- Bible links on Android phones in the browser: the YouVersion app if installed, otherwise the web page ---------- */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href*='bible.com/']"); if (!a || window.gdAndroid || window.gdDesktop) return;
+    if (!/Android/i.test(navigator.userAgent)) return;   // iPhone/iPad open bible.com links in the app by themselves when it is installed
+    e.preventDefault();
+    var url = a.href, rest = url.replace(/^https?:\/\//, "");
+    location.href = "intent://" + rest + "#Intent;scheme=https;package=com.sirma.mobile.bible.android;S.browser_fallback_url=" + encodeURIComponent(url) + ";end";
+  });
+
   /* ---------- navigation and keys ---------- */
   function go(n) { state.dn = n; render(); window.scrollTo(0, 0); }
   $("#prevDay").addEventListener("click", function () { go(state.dn - 1); });
   $("#nextDay").addEventListener("click", function () { go(state.dn + 1); });
   $("#today").addEventListener("click", function () { go(todayDN()); });
-  $("#home").addEventListener("click", function (e) { e.preventDefault(); state.office = autoOffice(); go(todayDN()); });
+  $("#home").addEventListener("click", function (e) { e.preventDefault(); showView("home"); });
+  $("#goHome").addEventListener("click", function () { showView("home"); });
   $("#dateBtn").addEventListener("click", openCalendar);
   $("#openCalendar").addEventListener("click", openCalendar);
-  $$(".office-tab").forEach(function (b) { b.addEventListener("click", function () { state.office = b.dataset.office; render(); }); });
+  $$(".office-tab").forEach(function (b) { b.addEventListener("click", function () { state.office = b.dataset.office; state.chant = false; render(); startPrayTimer(); }); });
   $$(".reg button").forEach(function (b) { b.addEventListener("click", function () { state.reg = b.dataset.reg; save("reg", state.reg); render(); }); });
   document.addEventListener("keydown", function (e) {
     var mod = e.ctrlKey || e.metaKey;
@@ -589,6 +757,7 @@
     if (e.key === "Escape") { $$(".sheet").forEach(function (s) { s.hidden = true; }); if (!$("#findbar").hidden) closeFind(); return; }
     var typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
     if (typing || mod || $$(".sheet").some(function (s) { return !s.hidden; })) return;
+    if (state.view !== "office") return;
     if (e.key === "ArrowLeft") go(state.dn - 1);
     if (e.key === "ArrowRight") go(state.dn + 1);
   });
@@ -596,6 +765,8 @@
   // office tabs: the same stained-glass roundels as the office title
   $$(".office-tab").forEach(function (b) { var ic = $(".office-tab__icon", b); if (ic) ic.outerHTML = GD_ORN.svg(GD_ORN.office[b.dataset.office], "orn office-tab__icon"); });
   render();
+  if (state.view === "home") { stopPrayTimer(); setTimeout(homeGuide, 800); } else startPrayTimer();
+  presence();
   db.all().then(function (rows) { (rows || []).forEach(function (r) { library[r.id] = r; }); render(); }).catch(function () { });
   if ("serviceWorker" in navigator && !window.gdDesktop && !window.gdAndroid && (location.protocol === "https:" || location.hostname === "localhost")) { try { navigator.serviceWorker.register("sw.js").catch(function () { }); } catch (e) { } }
 })();

@@ -1,5 +1,5 @@
 /* Offline cache. Raise VERSION after changing any file so phones fetch the new copy. */
-var VERSION = "gunluk-dua-3.3.7";
+var VERSION = "gunluk-dua-3.4.0-deneme.1";
 var FILES = [
   "./",
   "app.css",
@@ -10,6 +10,10 @@ var FILES = [
   "content/traditional.js",
   "data/lectionary1662.js",
   "data/lectionary1979.js",
+  "data/cities.js",
+  "data/worldmap.js",
+  "js/prayermap.js",
+  "js/cranmer.js",
   "fonts/libre-caslon-text-latin-400-italic.woff2",
   "fonts/libre-caslon-text-latin-400-normal.woff2",
   "fonts/libre-caslon-text-latin-700-normal.woff2",

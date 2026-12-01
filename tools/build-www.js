@@ -40,6 +40,7 @@ if (target === "electron") {
   else fs.copyFileSync(path.join(root, "electron/preload.js"), path.join(out, "preload.js"));
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "electron/package.json"), "utf8"));
   pkg.version = version;
+  if (/-deneme/.test(version)) { pkg.name += "-deneme"; pkg.productName += " (Deneme)"; }   // trial: its own settings folder, beside the real app
   pkg.description = pkg.description + (edition === "user" ? "" : " (geliştirici sürümü)");
   fs.writeFileSync(path.join(out, "package.json"), JSON.stringify(pkg, null, 2));
   // the user edition needs no edit-related helper in the desktop shell either

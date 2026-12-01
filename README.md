@@ -155,6 +155,14 @@ The download buttons point at `releases/latest/download/<name>`, so they always 
 2. Sign the Android app on your own machine (the key never goes to GitHub): `KEYPASS=… sh tools/build-apk.sh user`, then copy `out/GunlukDua-<version>.apk` to `android-app/release/GunlukDua-Android.apk`.
 3. Push, then push a tag `v<version>` (or Actions → *Sürüm yayımla* → *Run workflow*). The workflow `.github/workflows/release.yml` builds the Windows installer and portable zip (on a Windows machine, with the program icon), the Linux package and the single file, and publishes the release with the APK. Installed apps then show the new-version notice.
 
+**Trial versions (deneme).** A bigger change can be tried without touching the published version:
+- The work lives on the `deneme` branch with a version like `3.4.0-deneme.1`.
+- The web version appears at https://turkanglikan.github.io/deneme/ (the real web app stays at `/uygulama/`).
+- *Actions → Sürüm yayımla → Run workflow → branch: deneme* makes a **pre-release** with `GunlukDua-Deneme-…` files. The download page never shows pre-releases.
+- The trial Android app installs beside the real one as "Günlük Dua (Deneme)"; the trial Windows zip runs without installing and keeps its own settings.
+- **Keep it:** merge `deneme` into `main`, set the final version (e.g. `3.4.0`) and publish a normal release.
+- **Throw it away:** delete the `deneme` branch (*Code → Branches → 🗑*) and the pre-release (*Releases → the deneme release → Delete*). The next site build removes `/deneme/`. Uninstall "Günlük Dua (Deneme)" from phones. Nothing else changes.
+
 **Files in this system:** `js/release.js` (version and texts the app was built with; written by `tools/release-info.js`), `js/updates.js` (the update check), `tools/build-site.js` (the website), `.github/workflows/site.yml` (the automatic build). To move the site elsewhere, change `SITE` and `REPO` in `tools/release-info.js` and the links in `index.html`.
 
 **Keep private:** `android-app/gunlukdua.jks` and its password are never put in the repository (see `.gitignore`). Android only installs an update over an existing copy if it is signed with the same key.

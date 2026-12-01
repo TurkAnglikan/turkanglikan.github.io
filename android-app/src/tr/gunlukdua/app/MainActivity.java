@@ -74,8 +74,8 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, String url) {   // works on every Android version
                 Uri u = Uri.parse(url);
                 if (HOST.equals(u.getHost())) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { /* no browser */ }
-                return true;   // Bible links open in the phone's browser
+                openExternal(u);
+                return true;
             }
         });
 
@@ -106,6 +106,18 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         web.saveState(out);
+    }
+
+    static final String YOUVERSION = "com.sirma.mobile.bible.android";
+
+    /* Bible links: the YouVersion Bible app if it is installed, otherwise the browser. */
+    void openExternal(Uri u) {
+        String host = u.getHost() == null ? "" : u.getHost();
+        if (host.endsWith("bible.com")) {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, u).setPackage(YOUVERSION)); return; }
+            catch (Exception e) { /* app not installed, or it does not take this link */ }
+        }
+        try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { /* no browser */ }
     }
 
     @Override

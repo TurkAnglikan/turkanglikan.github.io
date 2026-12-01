@@ -12,8 +12,11 @@ SDK=/usr/lib/android-sdk; JAR=$SDK/platforms/android-23/android.jar; BT=$SDK/bui
 W=build/apk-$ED; rm -rf $W; mkdir -p $W/obj $W/assets $W/res $W/src out
 if [ "$ED" = "user" ]; then node tools/build-www.js www user >/dev/null; WWW=build/www-user; EDITJ=false; RENAME=""; OUT=GunlukDua-$V.apk
 else node tools/build-www.js www developer >/dev/null; WWW=build/www; EDITJ=true; RENAME="--rename-manifest-package tr.gunlukdua.app.dev"; OUT=GunlukDua-Gelistirici-$V.apk; fi
+# a trial version (x.y.z-deneme.n) is its own app, "Günlük Dua (Deneme)", installed beside the real one
+case "$V" in *-deneme*) if [ "$ED" = "user" ]; then RENAME="--rename-manifest-package tr.gunlukdua.app.deneme"; OUT=GunlukDua-Deneme-$V.apk; TRIAL=1; fi;; esac
 cp -r $WWW $W/assets/www && rm -f $W/assets/www/sw.js
 cp -r android-app/res/* $W/res/
+[ -n "$TRIAL" ] && sed -i 's#<string name="app_name">Günlük Dua</string>#<string name="app_name">Günlük Dua (Deneme)</string>#' $W/res/values/strings.xml
 [ "$ED" = "user" ] || sed -i 's#<string name="app_name">Günlük Dua</string>#<string name="app_name">Günlük Dua (Geliştirici)</string>#' $W/res/values/strings.xml
 mkdir -p $W/src/tr/gunlukdua/app && sed "s/static final boolean EDIT = true;/static final boolean EDIT = $EDITJ;/" android-app/src/tr/gunlukdua/app/MainActivity.java > $W/src/tr/gunlukdua/app/MainActivity.java
 # the user edition carries no file-writing code at all

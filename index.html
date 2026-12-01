@@ -14,13 +14,17 @@
 <body>
 <header class="app-header">
   <div class="bar">
-    <a class="wordmark" href="#" id="home" aria-label="Günlük Dua — bugüne git">
+    <a class="wordmark" href="#" id="home" aria-label="Günlük Dua — ana sayfa">
       <img class="wordmark__logo" src="img/logo.png" alt="" width="44" height="44">
       <span class="wordmark__text">
         <span class="wordmark__title">Günlük Dua</span>
         <span class="wordmark__subtitle" id="bookName"></span>
       </span>
     </a>
+    <button type="button" class="header-action" id="goHome" aria-label="Ana sayfa" title="Ana sayfa">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11.5L12 4l8 7.5M6.5 9.5V20h4.2v-5.5h2.6V20h4.2V9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="header-action__label">Ana sayfa</span>
+    </button>
     <div class="reg" role="group" aria-label="Dil biçimi">
       <button type="button" data-reg="modern">Çağdaş</button>
       <button type="button" data-reg="traditional">Geleneksel</button>
@@ -54,7 +58,53 @@
 <!--/EDIT-->
 </header>
 
-<main class="page">
+<main class="page home" id="homeView" hidden>
+  <header class="home-head">
+    <p class="home-greet" id="homeGreet"></p>
+    <h1 class="home-title"><span class="flourish" aria-hidden="true" id="hflL"></span><span>Günlük Dua</span><span class="flourish" aria-hidden="true" id="hflR"></span></h1>
+    <p class="home-date" id="homeDate"></p>
+    <p class="office-title__feast"><span class="swatch"></span><span id="homeFeast"></span></p>
+  </header>
+
+  <section class="home-ask" id="mapAsk" hidden>
+    <h2 class="sec-h" id="askTitle"><span class="sec-h__t">Nereden dua ediyorsunuz?</span></h2>
+    <p class="home-note">Şehrinizi yazın; sizi, şu anda dua eden kardeşlerle birlikte dua haritasında gösterelim.</p>
+    <div class="city-field">
+      <input type="text" id="cityInput" placeholder="Şehir, ör. İstanbul, Ankara, Londra" autocomplete="off" spellcheck="false" aria-label="Şehriniz" aria-controls="citySug">
+      <ul class="city-sug" id="citySug" role="listbox" hidden></ul>
+    </div>
+    <p class="home-small">Haritada yalnızca seçtiğiniz şehir görünür; adınız ya da tam konumunuz paylaşılmaz. Uygulama açıkken şehriniz birkaç dakikada bir herkese açık ntfy.sh sunucusu üzerinden duyurulur. İstediğiniz an Ayarlar’dan kapatabilirsiniz.</p>
+    <div class="row-btns"><button type="button" class="btn ghost" id="askLater">Şimdi değil</button></div>
+  </section>
+
+  <section class="home-streak" id="homeStreak">
+    <div class="streak-num"><span id="streakN">0</span><small>gün</small></div>
+    <div class="streak-text"><b id="streakTitle"></b><span id="streakSub"></span>
+      <ol class="streak-week" id="streakWeek" aria-label="Son yedi gün"></ol></div>
+  </section>
+
+  <section class="home-offices">
+    <h2 class="sec-h" id="officesTitle"><span class="sec-h__t">Günün Duaları</span></h2>
+    <button type="button" class="btn home-now" id="prayNow"></button>
+    <div class="home-grid" id="homeGrid"></div>
+  </section>
+
+  <section class="home-map" id="mapBox" hidden>
+    <h2 class="sec-h" id="mapTitle"><span class="sec-h__t">Dua Haritası</span></h2>
+    <p class="home-count" id="mapCount" aria-live="polite"></p>
+    <div class="map-frame" id="mapFrame"></div>
+    <p class="home-small" id="mapCities"></p>
+    <div class="row-btns">
+      <button type="button" class="btn small ghost" id="mapZoom">Yakınlaştır</button>
+      <button type="button" class="btn small ghost" id="mapCity">Şehri değiştir</button>
+      <label class="btn small ghost map-share"><input type="checkbox" id="mapShare"> Haritada görüneyim</label>
+    </div>
+  </section>
+
+  <footer class="app-footer"><p>Günlük Dua · Anglikan günlük dualar · Ortak Dua Kitabı 1662 ve 1979</p></footer>
+</main>
+
+<main class="page" id="officeView">
   <nav class="day-line" aria-label="Gün seç">
     <button type="button" class="day-line__step" id="prevDay" aria-label="Önceki gün"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="day-line__center">
@@ -72,12 +122,21 @@
   </nav>
 
   <header class="office-title">
-    <div class="office-title__name"><span class="flourish" id="flL" aria-hidden="true"></span><span id="officeName"></span><span class="flourish" id="flR" aria-hidden="true"></span></div>
+    <div class="office-title__name"><span class="flourish" id="flL" aria-hidden="true"></span><span id="officeName"></span><span class="flourish" id="flR" aria-hidden="true"></span><button type="button" class="chant-btn" id="chantBtn" aria-pressed="false" aria-label="Ezgili dua (notalar ve çalar)" title="Ezgili dua"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.2l10-2v12.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="6.6" cy="17.6" rx="2.9" ry="2.2" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.9" ry="2.2" fill="currentColor"/><path d="M9 8.6l10-2" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
     <p class="office-title__feast"><span class="swatch" id="swatch"></span><span id="dayTitle"></span></p>
     <p class="office-title__comm" id="dayComm" hidden></p>
     <p class="office-title__meta" id="dayMeta"></p>
   </header>
 
+  <section class="chant" id="chantView" hidden>
+    <svg class="chant-staff" viewBox="0 0 320 70" aria-hidden="true">
+      <g stroke="#a8233b" stroke-width="1.4"><path d="M6 14H314M6 28H314M6 42H314M6 56H314"/></g>
+      <g fill="#1b1714"><path d="M14 9h8l-3 10h-8z" transform="translate(0,0)"/><rect x="40" y="38" width="9" height="8"/><rect x="58" y="31" width="9" height="8"/><rect x="76" y="24" width="9" height="8"/><rect x="85" y="17" width="9" height="8"/><rect x="104" y="24" width="9" height="8"/><path d="M118 24h9v22h-2V32h-7z"/><rect x="140" y="31" width="9" height="8"/><rect x="158" y="38" width="9" height="8"/><rect x="176" y="31" width="9" height="8"/><path d="M194 38l6-4 6 4-6 4z"/><rect x="214" y="24" width="9" height="8"/><rect x="232" y="31" width="9" height="8"/><rect x="250" y="38" width="9" height="8"/><rect x="268" y="45" width="9" height="8"/><path d="M296 10v52M302 10v52" stroke="#1b1714" stroke-width="2"/></g>
+    </svg>
+    <p class="chant-soon">Yakında…</p>
+    <p class="chant-sub">Ezgili dua: duaların Gregoryen notalarıyla gösterimi ve dinleyebileceğiniz bir çalar hazırlanıyor.</p>
+    <div class="row-btns"><button type="button" class="btn" id="chantBack">Metne dön</button></div>
+  </section>
   <article class="book" id="office"></article>
 
   <footer class="app-footer">
@@ -130,6 +189,12 @@
     </div>
     <ul class="library" id="library"></ul>
     <button type="button" class="btn" id="openUpload">Çeviri yükle…</button>
+
+    <h3 class="sheet__section">Ana sayfa, harita ve rehber</h3>
+    <div class="set"><label class="set__label" for="optHomeStart">Uygulama ana sayfayla açılsın</label><input type="checkbox" id="optHomeStart"></div>
+    <div class="set"><label class="set__label" for="optShare">Dua haritasında görüneyim <small id="optCity"></small></label><input type="checkbox" id="optShare"></div>
+    <div class="set"><label class="set__label" for="optCranmer">Rehber: Thomas Cranmer</label><input type="checkbox" id="optCranmer"></div>
+    <div class="row-btns"><button type="button" class="btn ghost" id="optCityChange">Şehri değiştir</button><button type="button" class="btn ghost" id="optCityClear">Şehri sil</button><button type="button" class="btn ghost" id="optTips">İpuçlarını baştan göster</button></div>
 
     <h3 class="sheet__section">Güncellemeler</h3>
     <p class="sheet__intro" id="updInfo"></p>
@@ -200,6 +265,10 @@
 <script src="js/office-modern.js"></script>
 <script src="js/office-traditional.js"></script>
 <script src="js/ornaments.js"></script>
+<script src="data/cities.js"></script>
+<script src="data/worldmap.js"></script>
+<script src="js/prayermap.js"></script>
+<script src="js/cranmer.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
