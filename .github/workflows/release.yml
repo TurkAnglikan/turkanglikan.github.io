@@ -35,6 +35,13 @@ jobs:
         shell: pwsh
         run: |
           $v = node -p "require('./package.json').version"
+          New-Item -ItemType Directory -Force release | Out-Null
+          if ($v -match '-') {
+            # trial: only a portable zip with its own name and settings folder (never touches the installed app)
+            Rename-Item tools/installer/app-user "Gunluk Dua Deneme"
+            Compress-Archive -Path "tools/installer/Gunluk Dua Deneme" -DestinationPath release/GunlukDua-Deneme-Windows.zip
+            exit 0
+          }
           $mk = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $mk)) { choco install nsis -y --no-progress | Out-Null }
           Push-Location tools/installer
@@ -62,9 +69,12 @@ jobs:
           node tools/build-www.js electron user
           npx --yes @electron/packager@18 build/electron-user "Gunluk Dua" --platform=linux --arch=x64 --electron-version=33.4.11 --asar --executable-name=gunluk-dua --out=dist --overwrite
           mv "dist/Gunluk Dua-linux-x64" dist/gunluk-dua && cp README.md dist/gunluk-dua/
-          mkdir -p release && tar czf release/GunlukDua-Linux.tar.gz -C dist gunluk-dua
           node tools/build-single.js user
-          cp out/GunlukDua-*.html release/GunlukDua.html
+          mkdir -p release
+          case "$(node -p "require('./package.json').version")" in
+            *-*) tar czf release/GunlukDua-Deneme-Linux.tar.gz -C dist gunluk-dua; cp out/GunlukDua-*.html release/GunlukDua-Deneme.html ;;
+            *)   tar czf release/GunlukDua-Linux.tar.gz -C dist gunluk-dua; cp out/GunlukDua-*.html release/GunlukDua.html ;;
+          esac
       - uses: actions/upload-artifact@v4
         with:
           name: linux
@@ -84,7 +94,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=$(node -p "require('./package.json').version"); TAG=v$V
-          if [ -f android-app/release/GunlukDua-Android.apk ]; then cp android-app/release/GunlukDua-Android.apk release/; fi
+          case "$V" in *-*) TRIAL=1;; esac
+          if [ -n "$TRIAL" ]; then
+            cp android-app/release/GunlukDua-Deneme-Android.apk release/ 2>/dev/null || true
+          elif [ -f android-app/release/GunlukDua-Android.apk ]; then cp android-app/release/GunlukDua-Android.apk release/; fi
           ls -la release
           cat > notes.md <<EOF
           İndirme sayfası: https://turkanglikan.github.io/
@@ -99,8 +112,24 @@ jobs:
 
           Kurulu uygulamalar yeni dua metinlerini açılışta kendiliğinden alır; bu sürüm yalnız program değişiklikleri için gereklidir.
           EOF
+          if [ -n "$TRIAL" ]; then
+            cat > notes.md <<EOF
+          **Deneme sürümü** — yalnız denemek için. İndirme sayfasındaki asıl sürüm değişmez.
+
+          | Dosya | Ne için |
+          |---|---|
+          | GunlukDua-Deneme-Android.apk | Android: "Günlük Dua (Deneme)" adıyla asıl uygulamanın yanına kurulur |
+          | GunlukDua-Deneme-Windows.zip | Windows: açıp klasördeki "Gunluk Dua.exe"yi çalıştırın (kurulumsuz, ayrı ayarlar) |
+          | GunlukDua-Deneme-Linux.tar.gz | Linux |
+          | GunlukDua-Deneme.html | Tek dosya |
+
+          Web'de: https://turkanglikan.github.io/deneme/
+          EOF
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release/* --clobber
+          elif [ -n "$TRIAL" ]; then
+            gh release create "$TAG" release/* --title "Günlük Dua $V (deneme)" --notes-file notes.md --target "$GITHUB_SHA" --prerelease --latest=false
           else
             gh release create "$TAG" release/* --title "Günlük Dua $V" --notes-file notes.md --target "$GITHUB_SHA" --latest
           fi

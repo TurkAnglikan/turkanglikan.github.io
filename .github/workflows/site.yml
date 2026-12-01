@@ -6,7 +6,7 @@ name: Web sitesini yayımla
 
 on:
   push:
-    branches: [main]
+    branches: [main, deneme]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -32,6 +33,17 @@ jobs:
         run: node test/smoke.js | tee smoke.txt && grep -q "^errors 0 " smoke.txt
       - name: Siteyi oluştur
         run: node tools/build-site.js
+      # A trial version on the "deneme" branch is published beside the real one at /deneme/.
+      # Delete the branch to take it down; the real site is not affected.
+      - name: Deneme sürümü (varsa)
+        run: |
+          if git ls-remote --exit-code --heads origin deneme >/dev/null; then
+            git fetch -q origin deneme
+            git worktree add -q /tmp/deneme origin/deneme
+            (cd /tmp/deneme && node test/smoke.js | tail -1 | grep -q "^errors 0 " && node tools/build-www.js www user)
+            cp -r /tmp/deneme/build/www-user build/site/deneme
+            echo "Deneme sürümü: /deneme/"
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/site
