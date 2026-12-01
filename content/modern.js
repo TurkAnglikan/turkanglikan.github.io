@@ -363,8 +363,8 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
           ["Ey Baba'dan ve Oğul'dan çıkan Kutsal Ruh Tanrı,", "Bize merhamet et."],
           ["Ey kutsal, kutsanmış ve yüce Üçlü Birlik, üç Kişi ve tek Tanrı,", "Bize merhamet et."]
         ],
-        spare: ["Ya Rab, suçlarımızı da atalarımızın suçlarını da anma; günahlarımızın karşılığını bize verme. Değerli kanınla kurtardığın halkını esirge, ya iyi Rab; bize sonsuza dek öfkelenme.", "Ya iyi Rab, bizi esirge."],
-        deliver: "Ya iyi Rab, bizi kurtar.",
+        spare: ["Ya Rab, suçlarımızı da atalarımızın suçlarını da anma; günahlarımızın karşılığını bize verme. Değerli kanınla kurtardığın halkını esirge, ya iyi Rab; bize sonsuza dek öfkelenme.", "Ey iyi Rab, bizi esirge."],
+        deliver: "Ey iyi Rab, bizi kurtar.",
         deprecations: [
           "Her kötülükten ve fesattan; günahtan; şeytanın hilelerinden ve saldırılarından; sonsuz yargıdan,",
           "Yüreğin bütün körlüğünden; gururdan, boş övünmeden ve ikiyüzlülükten; kıskançlıktan, nefretten ve kötü niyetten; her türlü sevgisizlikten,",
@@ -378,7 +378,7 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
           "Çektiğin ıstırapla ve kan terinle; çarmıhınla ve acılarınla; değerli ölümünle ve gömülüşünle; görkemli dirilişinle ve göğe yükselişinle; Kutsal Ruh'un gelişiyle,",
           "Bütün sıkıntı günlerimizde; bütün bolluk günlerimizde; ölüm saatinde ve yargı gününde,"
         ],
-        hear: "Ya iyi Rab, Sana yalvarıyoruz, bizi işit.",
+        hear: "Ey iyi Rab, Sana yalvarıyoruz, bizi işit.",
         intercessions: [
           "Biz günahkârlar Sana yalvarıyoruz, ya Rab Tanrımız: Kutsal Kilisen'i bütün dünyada doğru yolda yönet ve yönlendir;",
           "Bütün episkoposları, rahipleri ve diyakonları sözünün gerçek bilgisiyle ve anlayışıyla aydınlat; öğrettiklerini yaşamlarıyla da göstersinler;",

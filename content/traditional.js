@@ -301,7 +301,7 @@ GD_TEXTS.traditional = {
         ["Ey Baba'dan ve Oğul'dan sudur eden Ruhulkudüs Allah,", "Biz biçare günahkârlara merhamet eyle."],
         ["Ey mukaddes, mübarek ve izzetli Teslis, üç Şahıs ve bir Allah,", "Biz biçare günahkârlara merhamet eyle."]
       ],
-      spare: ["Ya Rab, suçlarımızı ve atalarımızın suçlarını hatırlama; günahlarımızın intikamını alma. Bizi esirge, ey iyi Rab; en kıymetli kanınla kurtardığın kavmini esirge ve bize ebediyen gazap etme.", "Bizi esirge, ey salih Rab."],
+      spare: ["Ya Rab, suçlarımızı ve atalarımızın suçlarını hatırlama; günahlarımızın intikamını alma. Bizi esirge, ey iyi Rab; en kıymetli kanınla kurtardığın kavmini esirge ve bize ebediyen gazap etme.", "Ey salih Rab, bizi esirge"],
       deliver: "Ey salih Rab, bizi kurtar.",
       deprecations: [
         "Her kötülükten ve fenalıktan; günahtan; iblisin hilelerinden ve hücumlarından; Senin gazabından ve ebedî helâkten,",
