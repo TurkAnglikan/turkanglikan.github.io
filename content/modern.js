@@ -337,6 +337,204 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
       antiphon: "Ya Rab, uyanıkken bize yol göster, uyurken bizi koru; öyle ki, uyanıkken Mesih'le birlikte nöbet tutalım, uyurken esenlik içinde dinlenelim.",
       blessing: "Her Şeye Gücü Yeten ve merhametli Rab, Baba, Oğul ve Kutsal Ruh, bizi kutsasın ve korusun. Amin."
     }
+    ,
+    /* ÖZEL DUALAR VE İBADETLER — contemporary forms. Sources: 1979 BCP (The Great Litany; Burial of the Dead, Rite II;
+     * Ministration at the Time of Death; Daily Devotions for Individuals and Families; the Psalter's 30-day course),
+     * medieval devotions (Angelus, Regina Caeli, "Ey Mesih, Sana tapınıyoruz"), ancient prayers (Trisagion, Jesus Prayer)
+     * and our own short prayers for the scriptural Stations of the Cross. Scripture itself is linked, never reproduced.
+     * {N} = the name typed for "Vefat edenler için dua". */
+    devotions: {
+      title: "Özel Dualar ve İbadetler",
+      sub: "Litani, mezmurlar, Çarmıh Yolu, Angelus, tesbih ve daha fazlası",
+      names: { litany: "Büyük Litani", psalter: "Mezmurlar Takvimi", departed: "Vefat Edenler İçin Dua", stations: "Çarmıh Yolu",
+        angelus: "Angelus (Rab'bin Meleği)", reginaCaeli: "Regina Caeli (Gök Kraliçesi)", rosary: "Anglikan Tesbihi", family: "Aile ve Bireysel Dualar" },
+      hints: { litany: "1979 Ortak Dua Kitabı", psalter: "Ayın gününe göre sabah ve akşam", departed: "Ölenleri anmak için", stations: "Kutsal Yazılar'a göre 14 durak",
+        angelus: "Sabah, öğle ve akşam", reginaCaeli: "Paskalya döneminde", rosary: "Dua boncuklarıyla", family: "Dört kısa dua" },
+      when: { litany: "Özellikle Büyük Perhiz'de ve Dua Günleri'nde (Rogation) okunur.", stations: "Özellikle Büyük Perhiz'in cumalarında okunur.",
+        departed: "Bugün ölmüş bütün imanlıları anıyoruz.", angelus: "Geleneksel olarak sabah 6'da, öğlen 12'de ve akşam 6'da okunur." },
+      marian: "Meryem'e yakarış bölümlerini göster",
+      nameLabel: "Kimin için dua ediyorsunuz?", namePlaceholder: "Ad (isteğe bağlı)",
+
+      litany: {
+        rubric: "Diz çökerek, ayakta ya da tören alayı içinde okunur ya da ezgiyle söylenir; Sabah ya da Akşam Duası'nın dualarından sonra, Rab'bin Sofrası'ndan önce ya da tek başına.",
+        invocations: [
+          ["Ey göğün ve yerin Yaratıcısı Baba Tanrı,", "Bize merhamet et."],
+          ["Ey dünyanın Kurtarıcısı Oğul Tanrı,", "Bize merhamet et."],
+          ["Ey Baba'dan ve Oğul'dan çıkan Kutsal Ruh Tanrı,", "Bize merhamet et."],
+          ["Ey kutsal, kutsanmış ve yüce Üçlü Birlik, üç Kişi ve tek Tanrı,", "Bize merhamet et."]
+        ],
+        spare: ["Ya Rab, suçlarımızı da atalarımızın suçlarını da anma; günahlarımızın karşılığını bize verme. Değerli kanınla kurtardığın halkını esirge, ya iyi Rab; bize sonsuza dek öfkelenme.", "Ya iyi Rab, bizi esirge."],
+        deliver: "Ya iyi Rab, bizi kurtar.",
+        deprecations: [
+          "Her kötülükten ve fesattan; günahtan; şeytanın hilelerinden ve saldırılarından; sonsuz yargıdan,",
+          "Yüreğin bütün körlüğünden; gururdan, boş övünmeden ve ikiyüzlülükten; kıskançlıktan, nefretten ve kötü niyetten; her türlü sevgisizlikten,",
+          "Her türlü taşkın ve günahlı istekten; dünyanın, bedenin ve şeytanın bütün aldatmacalarından,",
+          "Her türlü yanlış öğretiden, sapkınlıktan ve bölünmeden; yüreğin katılığından, Senin sözünü ve buyruğunu hor görmekten,",
+          "Şimşekten ve fırtınadan; depremden, yangından ve selden; salgından, vebadan ve kıtlıktan,",
+          "Her türlü baskıdan, kargaşadan ve kışkırtmadan; savaştan, öldürmeden ve hazırlıksız yakalayan ansızın ölümden,"
+        ],
+        obsecrations: [
+          "Kutsal beden alışının gizemiyle; kutsal doğuşunla ve sünnetinle; vaftizinle, orucunla ve ayartılmanla,",
+          "Çektiğin ıstırapla ve kan terinle; çarmıhınla ve acılarınla; değerli ölümünle ve gömülüşünle; görkemli dirilişinle ve göğe yükselişinle; Kutsal Ruh'un gelişiyle,",
+          "Bütün sıkıntı günlerimizde; bütün bolluk günlerimizde; ölüm saatinde ve yargı gününde,"
+        ],
+        hear: "Ya iyi Rab, Sana yalvarıyoruz, bizi işit.",
+        intercessions: [
+          "Biz günahkârlar Sana yalvarıyoruz, ya Rab Tanrımız: Kutsal Kilisen'i bütün dünyada doğru yolda yönet ve yönlendir;",
+          "Bütün episkoposları, rahipleri ve diyakonları sözünün gerçek bilgisiyle ve anlayışıyla aydınlat; öğrettiklerini yaşamlarıyla da göstersinler;",
+          "Hasadına işçiler gönder ve bütün insanları hükümranlığına çek;",
+          "Bütün halkına, sözünü yumuşak yürekle işitmek, onu sevgiyle kabul etmek ve Ruh'un meyvelerini vermek için artan bir lütuf ver;",
+          "Yoldan sapanları ve aldananları gerçeğin yoluna geri getir;",
+          "Bize Seni sevecek ve Senden korkacak, buyrukların uyarınca özenle yaşayacak bir yürek ver;",
+          "Ülkemizi yönetenlerin ve yetki sahibi herkesin yüreklerini öyle yönet ki, adaleti uygulasınlar, merhameti sevsinler ve gerçeğin yollarında yürüsünler;",
+          "Bütün yargıçları ve hâkimleri kutsa ve koru; onlara adaleti uygulamak ve gerçeği korumak için lütuf ver;",
+          "Bütün uluslara birlik, esenlik ve uyum ver; bütün insanlara özgürlük bağışla;",
+          "Bizi kötü kullanıp sömürenlerin yüreklerini değiştir; yoksulları ve ezilenleri savun;",
+          "Yeryüzünün ürünlerini bize ver ve koru; öyle ki, herkes zamanında onlardan yararlansın;",
+          "Emeği ya da yolculuğu yüzünden tehlikede olan herkesi koru;",
+          "Doğum yapan kadınları, küçük çocukları ve yetimleri, dulları, evi yıkılmış ya da kavgayla parçalanmış herkesi koru ve onlara yardım et;",
+          "Yalnızları ziyaret et; zihinde, bedende ve ruhta acı çeken herkesi güçlendir; zayıflayan ve güçsüz düşenleri varlığınla avut;",
+          "Tehlikede, sıkıntıda ve darlıkta olan herkese destek ol, yardım et ve onları avut;",
+          "Bütün insanlara merhamet et;",
+          "Bize gerçek tövbe ver; bütün günahlarımızı, ihmallerimizi ve bilgisizliklerimizi bağışla; kutsal sözün uyarınca yaşamımızı düzeltmemiz için bizi Kutsal Ruhun'un lütfuyla donat;",
+          "Düşmanlarımızı, bize zulmedenleri ve bizi kötüleyenleri bağışla, yüreklerini değiştir;",
+          "Ayakta duranları güçlendir; yüreği zayıf olanları avut ve onlara yardım et; düşenleri kaldır; ve sonunda Şeytan'ı ayaklarımızın altında ez;",
+          "Ölmüş bütün imanlılara sonsuz yaşam ve esenlik bağışla;",
+          "Bütün kutsallarınla paydaşlık içinde göksel hükümranlığına kavuşmamızı sağla;"
+        ],
+        sonOfGod: ["Ey Tanrı'nın Oğlu, Sana yalvarıyoruz, bizi işit.", "Ey Tanrı'nın Oğlu, Sana yalvarıyoruz, bizi işit."],
+        lamb: [["Ey dünyanın günahını kaldıran Tanrı Kuzusu,", "Bize merhamet et."], ["Ey dünyanın günahını kaldıran Tanrı Kuzusu,", "Bize merhamet et."], ["Ey dünyanın günahını kaldıran Tanrı Kuzusu,", "Bize esenliğini ver."]],
+        rubEnd: "Rab'bin Sofrası hemen ardından gelmeyecekse Litani şöyle sürer:",
+        mercy: ["Ya Rab, merhametin üzerimizde olsun,", "Çünkü Sana güveniyoruz."],
+        collect: "Her Şeye Gücü Yeten Tanrı, Oğlun'un adıyla dileyenlerin yakarışlarını işiteceğini vaat ettin: Şimdi Sana dualarımızı ve yakarışlarımızı sunan bizlere merhametle kulak ver; Senin isteğine göre imanla dilediklerimizi, ihtiyacımızı karşılamak ve Senin yüceliğini göstermek üzere bize bağışla" + E2
+      },
+
+      departed: {
+        rubric: "Bu dua, ölen bir kardeşimizin ardından ya da ölüm yıl dönümünde, evde veya kilisede okunabilir. Ad yazılmazsa “kardeşimiz” denir.",
+        anthemsTitle: "Açılış Ayetleri",
+        anthems: [
+          "Diriliş Ben'im, Yaşam Ben'im, diyor Rab. Bana iman eden ölse de yaşayacak. Yaşayan ve Bana iman eden herkes sonsuza dek ölmeyecek.",
+          "Ben biliyorum ki, Kurtarıcım yaşıyor ve sonunda yeryüzünde ayağa kalkacak. Uyandığımda beni diriltecek ve bedenimle Tanrı'yı göreceğim. O'nu kendi gözlerimle göreceğim; yabancı olarak değil, dost olarak.",
+          "Çünkü hiçbirimiz kendisi için yaşamaz, hiçbirimiz kendisi için ölmez. Yaşıyorsak Rab için yaşarız, ölüyorsak Rab için ölürüz. Öyleyse yaşasak da ölsek de Rab'be aitiz.",
+          "Bundan böyle Rab'de ölenlere ne mutlu! Evet, diyor Ruh, emeklerinden dinlenecekler."
+        ],
+        collect: "Ey Tanrı, Oğlun İsa Mesih'in görkemli dirilişiyle ölümü yok ettin, yaşamı ve ölümsüzlüğü aydınlığa çıkardın: Bağışla ki, kulun {N} O'nunla birlikte dirilerek varlığının gücünü tanısın ve O'nun sonsuz yüceliğinde sevinsin; O Seninle ve Kutsal Ruh'la birlikte tek Tanrı olarak sonsuzlara dek yaşar ve egemenlik sürer. Amin.",
+        psalms: ["23", "121", "130"],
+        readings: ["Rom 8:14-19, 34-35, 37-39", "John 14:1-6"],
+        creedIntro: "Vaftizde verilen sonsuz yaşam güvencesiyle imanımızı açıklayalım:",
+        prayersIntro: "“Diriliş Ben'im, Yaşam Ben'im” diyen Rabbimiz İsa Mesih'e, kardeşimiz {N} için dua edelim.",
+        prayersResponse: "Bizi işit, ya Rab.",
+        prayers: [
+          "Ya Rab, sıkıntı içindeki Marta'yı ve Meryem'i avuttun; kardeşimiz {N} için yas tutan bizlere yaklaş ve ağlayanların gözyaşlarını sil.",
+          "Dostun Lazar'ın mezarı başında ağladın; acımızda bizi avut.",
+          "Ölüleri yaşama döndürdün; kardeşimize sonsuz yaşam ver.",
+          "Tövbe eden haydutlara cenneti vaat ettin; kardeşimizi göğün sevincine eriştir.",
+          "Kardeşimiz vaftizde yıkandı ve Kutsal Ruh'la meshedildi; ona bütün kutsallarınla paydaşlık ver.",
+          "Senin Bedeninle ve Kanınla beslendi; ona göksel hükümranlığında, sofranda bir yer ver.",
+          "Kardeşimizin ölümünün acısı içinde bizi avut; imanımız tesellimiz, sonsuz yaşam umudumuz olsun."
+        ],
+        rest: "Ey Mesih, kulunu kutsallarınla birlikte, acının ve kederin, iç çekişin olmadığı, sonsuz yaşamın olduğu yerde dinlendir.",
+        eternal: ["Ya Rab, ona sonsuz huzur ver;", "Ve sönmeyen ışık onun üzerine parlasın."],
+        final: "Onun canı ve ölmüş bütün imanlıların canları Tanrı'nın merhametiyle esenlik içinde dinlensin. Amin."
+      },
+
+      stations: {
+        rubric: "Çarmıh Yolu, Rabbimiz İsa Mesih'in Getsemani'den mezara dek yolunu Kutsal Yazılar'la izler. Her durakta okuma yapılır, kısa bir sessizlikten sonra dua edilir. Kilisede durak resimlerinin önünde dolaşılarak, evde ise oturarak okunabilir.",
+        openingTitle: "Açılış Duası",
+        adore: ["Ey Mesih, Sana tapınıyor ve Seni kutsuyoruz,", "Çünkü kutsal çarmıhınla dünyayı kurtardın."],
+        mercy: ["Ya Rab İsa, bize merhamet et.", "Bize merhamet et."],
+        stationWord: "Durak",
+        list: [
+          { title: "İsa Getsemani Bahçesi'nde", ref: "Matt 26:36-41", prayer: "Ya Rab İsa, Babanın isteğine kendini teslim ettin. Sınandığımız saatte uyanık kalmamızı ve “Benim değil, Senin istediğin olsun” diyebilmemizi sağla." },
+          { title: "İsa ele verilir ve tutuklanır", ref: "Mark 14:43-46", prayer: "Ya Rab İsa, bir dostun öpücüğüyle ele verildin. Seni hiçbir zaman sözle ya da eylemle ele vermeyelim; ihanete uğrayanları avut." },
+          { title: "İsa Yüksek Kurul'da yargılanır", ref: "Luke 22:66-71", prayer: "Ya Rab İsa, gerçeği söylediğin için mahkûm edildin. Bize gerçeği cesaretle ve sevgiyle söyleme gücü ver; haksız yere yargılananların yanında ol." },
+          { title: "Petrus İsa'yı inkâr eder", ref: "Matt 26:69-75", prayer: "Ya Rab İsa, inkâr eden Petrus'a sevgiyle baktın. Korktuğumuz ve Seni inkâr ettiğimiz anlarda da bize bak ve bizi tövbeye çağır." },
+          { title: "İsa Pilatus tarafından yargılanır", ref: "Mark 15:1-5, 15", prayer: "Ya Rab İsa, sessizce yargıçlarının önünde durdun. Güç sahiplerine adaleti, bizlere de doğruluk uğruna acı çekenleri unutmamayı öğret." },
+          { title: "İsa kamçılanır ve dikenlerle taçlandırılır", ref: "John 19:1-3", prayer: "Ya Rab İsa, alay edildin ve dövüldün. İşkence görenlerin, aşağılananların ve hor görülenlerin yanında ol; bizi de onlara merhametle yaklaştır." },
+          { title: "İsa çarmıhını yüklenir", ref: "John 19:6, 15-17", prayer: "Ya Rab İsa, çarmıhını sırtına aldın. Kendi çarmıhımızı her gün yüklenip Senin ardından gelmemiz için bize güç ver." },
+          { title: "Kireneli Simun İsa'ya yardım eder", ref: "Mark 15:21", prayer: "Ya Rab İsa, yükünü bir yabancı paylaştı. Başkalarının yükünü taşımaya istekli olalım; yolda tanıştığımız her insanda Seni görelim." },
+          { title: "İsa Yeruşalim kadınlarıyla karşılaşır", ref: "Luke 23:27-31", prayer: "Ya Rab İsa, kendi acının ortasında başkaları için kaygılandın. Yas tutanları avut; gözyaşlarımızı gerçek tövbeye dönüştür." },
+          { title: "İsa çarmıha gerilir", ref: "Luke 23:33-34", prayer: "Ya Rab İsa, çarmıhta seni gerenler için dua ettin. Bize de bağışlamayı öğret; bize kötülük edenler için dua edebilelim." },
+          { title: "İsa tövbe eden haydutlara hükümranlığını vaat eder", ref: "Luke 23:39-43", prayer: "Ya Rab İsa, son anında Sana dönen haydutlara cenneti vaat ettin. Hükümranlığına geldiğinde bizi de an." },
+          { title: "İsa annesine ve sevdiği öğrenciye seslenir", ref: "John 19:25-27", prayer: "Ya Rab İsa, çarmıhın dibinde annesini öğrencine emanet ettin. Kiliseni bir aile kıl; yalnızlara, yaşlılara ve bakıma muhtaç olanlara sahip çıkalım." },
+          { title: "İsa çarmıhta ölür", ref: "Luke 23:44-46", prayer: "Ya Rab İsa, ruhunu Babanın ellerine teslim ettin. Ölüm saatimizde biz de kendimizi güvenle Senin ellerine bırakalım." },
+          { title: "İsa mezara konur", ref: "Matt 27:57-60", prayer: "Ya Rab İsa, bedenin mezarda yattı ve Şabat'ta dinlendi. Bizi de yaşamda ve ölümde Seninle birlikte gömülüp Seninle birlikte dirilmeye hazırla." }
+        ],
+        closingTitle: "Kapanış Duası",
+        closing: "Her Şeye Gücü Yeten Tanrı, çok sevgili Oğlun sevince ulaşmadan önce acı çekti, çarmıha gerilmeden önce yüceliğe girmedi: Merhametle bağışla ki, çarmıhın yolunda yürüyen bizler bu yolu yaşamın ve esenliğin yolundan başka bir yol olarak görmeyelim; Rabbimiz Oğlun İsa Mesih aracılığıyla. Amin.",
+        trisagion: ["Kutsal Tanrı,", "Kutsal ve Güçlü,", "Kutsal ve Ölümsüz,", "bize merhamet et."]
+      },
+
+      angelus: {
+        rubric: "Angelus, Rab'bin beden alışını anan eski bir duadır. Geleneksel olarak kilise çanı çalınırken sabah, öğle ve akşam okunur. Paskalya döneminde yerine Regina Caeli okunur.",
+        v1: ["Rab'bin meleği Meryem'e müjdeyi getirdi,", "Ve Meryem Kutsal Ruh'tan gebe kaldı."],
+        v2: ["İşte, ben Rab'bin kuluyum,", "Bana senin dediğin gibi olsun."],
+        v3: ["Ve Söz beden oldu,", "Ve aramızda yaşadı."],
+        v4: ["Ey Tanrı'nın kutsal annesi, bizim için dua et,", "Mesih'in vaatlerine layık olalım."],
+        hail: "Selam sana, ey lütufla dolu Meryem, Rab seninledir. Kadınlar arasında kutsanmışsın, rahminin meyvesi İsa da kutsanmıştır.",
+        hailMarian: "Kutsal Meryem, Tanrı'nın annesi, biz günahkârlar için şimdi ve ölüm saatimizde dua et. Amin.",
+        v4alt: ["Ya Rab, duamızı işit;", "Yakarışımız Sana ulaşsın."]
+      },
+      reginaCaeli: {
+        rubric: "Paskalya'dan Pentekost'a dek Angelus yerine okunur.",
+        lines: ["Gök Kraliçesi, sevin, halleluya!", "Çünkü taşımaya layık görüldüğün O, halleluya,", "söylediği gibi dirildi, halleluya!", "Bizim için Tanrı'ya dua et, halleluya!"],
+        v: ["Sevin ve coş, ey Bakire Meryem, halleluya!", "Çünkü Rab gerçekten dirildi, halleluya!"]
+      },
+
+      rosary: {
+        intro: "Anglikan tesbihi, 1980'lerde Episkopal Kilise'de ortaya çıkan, 33 boncuktan oluşan bir dua aracıdır. Boncuklar dua ederken dikkati toplar ve duaya bir ritim verir. Bir set seçin, ardından “İleri” düğmesiyle ya da tesbihe dokunarak boncuktan boncuğa geçin. Tesbih genellikle üç kez döndürülür.",
+        partsTitle: "Tesbihin Bölümleri",
+        parts: {
+          cross: "Haç: Başlangıç ve bitiş duası.",
+          invitatory: "Davet boncuğu: Haçın üstündeki boncuk; duaya çağrı.",
+          cruciform: "Haç boncukları: Halkayı dörde bölen dört büyük boncuk; dünyanın dört yanını ve haçı hatırlatır.",
+          week: "Hafta boncukları: Her biri yedi boncuktan oluşan dört grup; yaratılışın yedi gününü ve kutsal haftayı hatırlatır."
+        },
+        how: ["Haçı tutun ve haç duasını okuyun.", "Davet boncuğuna geçin.", "İlk haç boncuğunda o boncuğun duasını okuyun.", "Yedi hafta boncuğunda, her boncukta bir kez hafta duasını okuyun.", "Dört grup bitince davet boncuğuna dönün; üç tur sonra haçla bitirin."],
+        sets: {
+          jesus: { name: "İsa Duası", cross: "Baba, Oğul ve Kutsal Ruh'un adıyla. Amin.", invitatory: "Ey Tanrı, bizi kurtarmaya koş; ya Rab, yardımımıza yetiş. Baba'ya, Oğul'a ve Kutsal Ruh'a yücelik olsun; başlangıçta olduğu gibi, şimdi ve sonsuza dek. Amin.",
+            cruciform: "Kutsal Tanrı, Kutsal ve Güçlü, Kutsal ve Ölümsüz, bize merhamet et.", week: "Rab İsa Mesih, Tanrı'nın Oğlu, bana, bir günahkâra merhamet et." },
+          trisagion: { name: "Trisagion", cross: "Baba, Oğul ve Kutsal Ruh'un adıyla. Amin.", invitatory: "Ya Rab, dudaklarımızı aç; ve ağzımız övgünü duyursun.",
+            cruciform: "Baba'ya, Oğul'a ve Kutsal Ruh'a yücelik olsun; başlangıçta olduğu gibi, şimdi ve sonsuza dek. Amin.", week: "Kutsal Tanrı, Kutsal ve Güçlü, Kutsal ve Ölümsüz, bize merhamet et." },
+          psalms: { name: "Mezmur Ayetleri", cross: "Baba, Oğul ve Kutsal Ruh'un adıyla. Amin.", invitatory: "Ya Rab, dudaklarımızı aç; ve ağzımız övgünü duyursun.",
+            cruciform: "Ey Tanrı, içimizde temiz bir yürek yarat; Kutsal Ruhun'la bizi ayakta tut.",
+            weekList: ["Ya Rab, merhametini bize göster; kurtarışını bize bağışla.", "Hizmet edenlerini doğrulukla giydir; halkın sevinçle ezgiler söylesin.", "Ya Rab, bütün dünyaya esenlik ver; çünkü ancak Sende güvenlik içinde yaşayabiliriz.",
+              "Ya Rab, bu ülkeyi koruman altında tut; bizi adalet ve gerçek yolunda yönlendir.", "Yolun yeryüzünde bilinsin; kurtarıcı gücün bütün uluslar arasında tanınsın.",
+              "Ya Rab, yoksul unutulmasın; düşkünün umudu yok olmasın.", "Ey Tanrı, içimizde temiz bir yürek yarat; Kutsal Ruhun'la bizi ayakta tut."] },
+          seasonal: { name: "Dönemin Duası", cross: "Baba, Oğul ve Kutsal Ruh'un adıyla. Amin.", invitatory: "Ey Tanrı, bizi kurtarmaya koş; ya Rab, yardımımıza yetiş.",
+            cruciform: "Baba'ya, Oğul'a ve Kutsal Ruh'a yücelik olsun; başlangıçta olduğu gibi, şimdi ve sonsuza dek. Amin.",
+            weeks: { advent: "Gel, Rab İsa; gel ve bizi kurtar.", christmas: "Söz beden oldu ve aramızda yaşadı; O'nun yüceliğini gördük.", epiphany: "Ulusların ışığı Mesih, karanlığımızı aydınlat.",
+              lent: "Ya Rab, bize merhamet et; bizi bağışla ve yenile.", holyweek: "Ey Mesih, Sana tapınıyoruz; çünkü kutsal çarmıhınla dünyayı kurtardın.",
+              easter: "Mesih dirildi! O gerçekten dirildi. Halleluya!", pentecost: "Gel, Kutsal Ruh; imanlıların yüreklerini doldur ve sevginin ateşini onlarda tutuştur.",
+              ordinary: "Ya Rab, Senin adın yüceltilsin; Senin isteğin gerçekleşsin." } },
+          hail: { name: "Selam Sana Meryem", marian: true, cross: "Baba, Oğul ve Kutsal Ruh'un adıyla. Amin.", invitatory: "Rab'bin meleği Meryem'e müjdeyi getirdi; ve Meryem Kutsal Ruh'tan gebe kaldı.",
+            cruciform: "Baba'ya, Oğul'a ve Kutsal Ruh'a yücelik olsun; başlangıçta olduğu gibi, şimdi ve sonsuza dek. Amin.",
+            week: "Selam sana, ey lütufla dolu Meryem, Rab seninledir. Kadınlar arasında kutsanmışsın, rahminin meyvesi İsa da kutsanmıştır. Kutsal Meryem, Tanrı'nın annesi, biz günahkârlar için şimdi ve ölüm saatimizde dua et. Amin." }
+        },
+        endTitle: "Bitiş",
+        end: "Rab'be övgüler sunalım. Tanrı'ya şükürler olsun.",
+        beadNames: { cross: "Haç", invitatory: "Davet boncuğu", cruciform: "Haç boncuğu", week: "Hafta boncuğu" },
+        next: "İleri", back: "Geri", reset: "Baştan", round: "Tur", of: "/", done: "Tesbih tamamlandı. Rab'be övgüler sunalım. Tanrı'ya şükürler olsun."
+      },
+
+      family: {
+        rubric: "Bu kısa dualar, Sabah ve Akşam Duası'nı okuyamayanlar için, bireysel olarak ya da aile içinde kullanılmak üzere hazırlanmıştır. Kutsal Yazılar'dan okumalar bağlantı olarak verilmiştir.",
+        parts: { morning: "Sabahleyin", noon: "Öğleyin", evening: "Akşamüstü", night: "Gün Sonunda" },
+        morning: { psalm: "51:10-12", reading: "1 Pet 1:3", silence: "Bir süre sessiz kalınabilir. Bir ilahi ya da ezgi söylenebilir; Elçilerin İman Bildirgesi okunabilir. Kendimiz ve başkaları için dua edilebilir.",
+          collect: "Ya Rab Tanrı, Her Şeye Gücü Yeten sonsuz Baba, bizi esenlik içinde bu yeni güne eriştirdin: Güçlü kudretinle bizi koru; öyle ki, günaha düşmeyelim, sıkıntılara yenilmeyelim; yaptığımız her şeyde bizi Senin amacını gerçekleştirmeye yönelt; Rabbimiz İsa Mesih aracılığıyla. Amin." },
+        noon: { psalm: "113:1-4", reading: "Isa 26:3; 30:15", silence: "Bir süre sessiz kalınabilir. Kendimiz ve başkaları için dua edilebilir.",
+          collect: "Kutsanmış Kurtarıcı, bu saatte çarmıhta asılıydın ve sevgi dolu kollarını açtın: Bağışla ki, yeryüzünün bütün halkları Sana bakıp kurtulsun; sevecen merhametin uğruna. Amin." },
+        evening: { reading: "2 Cor 4:6", silence: "Bir süre sessiz kalınabilir. Kendimiz ve başkaları için dua edilebilir.",
+          collect: "Rab İsa, yanımızda kal, çünkü akşam oldu ve gün geçti; yolda yoldaşımız ol, yüreklerimizi tutuştur ve umudu uyandır; öyle ki, Kutsal Yazılar'da ve ekmeğin bölünmesinde kendini nasıl gösteriyorsan Seni öyle tanıyalım. Bunu sevgin uğruna bağışla. Amin." },
+        night: { psalm: "134", reading: "Jer 14:9, 22", silence: "Gün içinde yaptıklarımızı düşünüp günahlarımızı itiraf edebiliriz. Kendimiz ve başkaları için dua edilebilir.",
+          collect: "Ya Rab, bu yeri ziyaret et ve düşmanın bütün tuzaklarını ondan uzaklaştır; kutsal meleklerin bizimle kalsın ve bizi esenlik içinde korusun; kutsaman her zaman üzerimizde olsun; Rabbimiz İsa Mesih aracılığıyla. Amin." }
+      },
+
+      psalter: {
+        intro: "1979 Ortak Dua Kitabı'nın Mezmurlar Kitabı, 150 mezmuru otuz güne böler: her gün sabah ve akşam için bir pay. Ayın gününe göre okunur; 31. günde 30. günün mezmurları yeniden okunabilir. Mezmurların metni yüklediğiniz Kutsal Kitap çevirisinden gösterilir; yüklenmemişse bağlantıya dokunarak okuyabilirsiniz.",
+        day: "gün", morning: "Sabah", evening: "Akşam", pick: "Ayın günü", one: "Tek bir mezmur", go: "Göster", all: "Bütün mezmurlar (1–150)"
+      }
+    }
   };
 })();
 if (typeof module !== "undefined") module.exports = GD_TEXTS;

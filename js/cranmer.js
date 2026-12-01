@@ -140,10 +140,7 @@ var GD_CRANMER = (function () {
       var k = GENERAL[cycle++ % GENERAL.length]; say(TIPS[k]);
     });
     el.querySelector(".cr-ok").addEventListener("click", close);
-    el.querySelector(".cr-off").addEventListener("click", function () {
-      setEnabled(false);
-      if (GD_CRANMER.onDisable) GD_CRANMER.onDisable();
-    });
+    el.querySelector(".cr-off").addEventListener("click", burn);
     blink();
   }
   function blink() {
@@ -199,6 +196,31 @@ var GD_CRANMER = (function () {
     }, 75000 + Math.random() * 30000);
   }
   ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (ev) { window.addEventListener(ev, poke, { passive: true }); });
+  /* Turned off from his own bubble: he goes up in (cartoon) smoke and leaves a little pile of ash with his cap on top. */
+  var FIRE = '<svg class="cr-fire" viewBox="0 0 28 33" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<g class="cr-f cr-f1"><rect x="4" y="22" width="3" height="11" fill="#e2742c"/><rect x="5" y="18" width="2" height="5" fill="#f4c64e"/><rect x="11" y="20" width="3" height="13" fill="#d84a1f"/><rect x="12" y="15" width="2" height="6" fill="#f4c64e"/>' +
+    '<rect x="18" y="21" width="3" height="12" fill="#e2742c"/><rect x="19" y="16" width="2" height="6" fill="#f9e27a"/><rect x="23" y="24" width="2" height="9" fill="#d84a1f"/></g>' +
+    '<g class="cr-f cr-f2"><rect x="2" y="25" width="3" height="8" fill="#d84a1f"/><rect x="8" y="17" width="3" height="16" fill="#e2742c"/><rect x="9" y="12" width="2" height="6" fill="#f9e27a"/>' +
+    '<rect x="15" y="19" width="3" height="14" fill="#d84a1f"/><rect x="16" y="13" width="2" height="7" fill="#f4c64e"/><rect x="21" y="20" width="3" height="13" fill="#e2742c"/><rect x="22" y="16" width="2" height="5" fill="#f9e27a"/></g>' +
+    '<g class="cr-smoke"><rect x="9" y="6" width="3" height="3" fill="#8a8580"/><rect x="16" y="3" width="2" height="2" fill="#a5a09a"/><rect x="13" y="0" width="2" height="2" fill="#bdb8b2"/></g>' +
+    '<g class="cr-ash"><rect x="6" y="31" width="16" height="2" fill="#5c5852"/><rect x="8" y="29" width="12" height="2" fill="#77726b"/><rect x="10" y="28" width="8" height="1" fill="#8f8a83"/>' +
+    '<rect x="11" y="25" width="6" height="3" fill="#24201e"/><rect x="10" y="27" width="8" height="1" fill="#24201e"/><rect x="13" y="25" width="2" height="1" fill="#4e4440"/></g></svg>';
+  function burn() {
+    if (!el) return;
+    queue = []; clearInterval(typeTimer); clearInterval(talkTimer); clearTimeout(idleT);
+    el.classList.remove("is-talking", "mouth-open", "is-tucked");
+    el.querySelector(".cr-text").textContent = "Anlaşıldı, çekiliyorum… Ah, yine mi ateş!";
+    el.querySelector(".cr-btns").hidden = true;
+    var done = function () { var b = el; setEnabled(false); if (b && b.parentNode) b.remove(); if (GD_CRANMER.onDisable) GD_CRANMER.onDisable(); };
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { setTimeout(done, 1400); return; }
+    var me = el;
+    me.querySelector(".cr-body").insertAdjacentHTML("beforeend", FIRE);
+    me.classList.add("is-burning");
+    setTimeout(function () { me.classList.add("is-charred"); }, 700);
+    setTimeout(function () { var bb = me.querySelector(".cr-bubble"); if (bb) bb.hidden = true; me.classList.add("is-collapsed"); }, 1700);
+    setTimeout(function () { me.classList.add("is-gone"); }, 3200);
+    setTimeout(done, 4200);
+  }
   function setEnabled(on) {
     enabled = !!on;
     try { localStorage.setItem("gd3.cranmer", JSON.stringify(enabled)); } catch (e) { }

@@ -87,6 +87,14 @@
     <h2 class="sec-h" id="officesTitle"><span class="sec-h__t">Günün Duaları</span></h2>
     <div class="home-grid" id="homeGrid" role="radiogroup" aria-label="Dua seçin"></div>
     <button type="button" class="btn home-now" id="prayNow"></button>
+    <div class="dev-wrap">
+      <button type="button" class="dev-toggle" id="devToggle" aria-expanded="false" aria-controls="devList">
+        <span class="dev-toggle__icon" id="devIcon" aria-hidden="true"></span>
+        <span class="dev-toggle__txt"><span class="dev-toggle__t" id="devTitle"></span><span class="dev-toggle__s" id="devSub"></span></span>
+        <svg class="dev-toggle__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="dev-list" id="devList"><div class="dev-list__in" id="devListIn"></div></div>
+    </div>
   </section>
 
   <section class="home-map" id="mapBox" hidden>
@@ -134,6 +142,7 @@
     <p class="chant-sub">Bu bölümde dualar ezgili okunabilecek: notaları ve bir çalarıyla birlikte. Türkçe metne en uygun okuma biçimi üzerinde çalışılıyor.</p>
     <div class="row-btns"><button type="button" class="btn" id="chantBack">Metne dön</button></div>
   </section>
+  <div class="dev-controls" id="devControls" hidden></div>
   <article class="book" id="office"></article>
 
   <footer class="app-footer">
@@ -217,6 +226,10 @@
     <p class="sheet__intro" id="editMsg" role="status"></p>
     <p class="sheet__intro"><b>Herkese yayımlamak için:</b> Kalıcı yaptıktan sonra <i>Metin dosyalarını aç</i> ile <code>modern.js</code> ve <code>traditional.js</code> dosyalarını bulun, aşağıdaki düğmeyle GitHub'daki <code>content</code> klasörüne sürükleyip <i>Commit changes</i> deyin. Birkaç dakika içinde web sitesi yenilenir ve kullanıcıların uygulamaları yeni metinleri bir sonraki açılışta alır.</p>
     <div class="row-btns"><a class="btn" href="https://github.com/TurkAnglikan/turkanglikan.github.io/upload/main/content" target="_blank" rel="noopener">GitHub'da yayımla</a><a class="btn ghost" href="https://github.com/TurkAnglikan/turkanglikan.github.io/actions" target="_blank" rel="noopener">Yayın durumu</a></div>
+    <h4 class="sheet__sub">Geliştirici sürümünün güncellemeleri</h4>
+    <p class="sheet__intro">Bu sürüm, yeni geliştirici sürümlerini yalnız sizin görebildiğiniz gizli <b>gunluk-dua-gelistirici</b> deposundan öğrenir. Bunun için bir kez, yalnız okuma izni olan bir GitHub anahtarı girin: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a> → <i>Repository access: Only select repositories → gunluk-dua-gelistirici</i> → <i>Permissions: Contents → Read-only</i>. Anahtar yalnız bu cihazda saklanır.</p>
+    <div class="row-btns"><input type="password" id="ghToken" class="dev-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="ghTokenSave">Kaydet</button><button type="button" class="btn ghost" id="ghTokenClear">Sil</button></div>
+    <p class="sheet__intro" id="ghTokenMsg" role="status"></p>
 <!--/EDIT-->
   </div>
 </div>
@@ -250,6 +263,7 @@
 <script src="content/traditional.js"></script>
 <script src="content/calendar-modern.js"></script>
 <script src="content/calendar-traditional.js"></script>
+<script src="content/rehber.js"></script>
 <script src="js/updates.js"></script>
 <script src="data/lectionary1979.js"></script>
 <script src="data/lectionary1662.js"></script>
@@ -262,6 +276,7 @@
 <script src="js/office-modern.js"></script>
 <script src="js/office-traditional.js"></script>
 <script src="js/ornaments.js"></script>
+<script src="js/devotions.js"></script>
 <script src="data/cities.js"></script>
 <script src="data/worldmap.js"></script>
 <script src="js/prayermap.js"></script>

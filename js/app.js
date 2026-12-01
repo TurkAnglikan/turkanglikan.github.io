@@ -44,7 +44,8 @@
   var state = {
     dn: todayDN(), office: autoOffice(), reg: load("reg", "traditional"), theme: load("theme", "light"), size: load("size", 21),
     rubrics: load("rubrics", "black"), twoEvening: load("twoEvening", true), roles: load("roles", { modern: "", traditional: "", deutero: "" }), editing: false,
-    view: load("homeStart", true) ? "home" : "office", chant: false, pick: null
+    view: load("homeStart", true) ? "home" : "office", chant: false, pick: null,
+    devotion: null, devName: "", devPart: null, devDay: null, devPsalm: null, rosPos: 0, devOpen: false
   };
   // Edition: "developer" keeps edit mode and permanent changes; "user" has no editing at all (set at build time in js/edition.js).
   var EDIT = typeof GD_EDITION === "undefined" || GD_EDITION !== "user";
@@ -167,6 +168,7 @@
       case "prayer": return (b.title ? el("h3", "", b.title) : "") + (b.note ? el("p", "note", b.note) : "") + (b.text.length >= 90 ? elDrop("p", "", b.text) : el("p", "", b.text));
       case "antiphon": return '<p class="antiphon"><span class="tag">' + esc(T.rub.antiphon || "Nakarat") + "</span>" + el("span", "", b.text) + "</p>";
       case "scripture": return scripture(b, T);
+      case "rosary": return rosaryHTML(b, T);
     }
     return "";
   }
@@ -186,7 +188,8 @@
 
   function render() {
     var T = GD_TEXTS[state.reg], O = OFFICE[state.reg];
-    var built = O.build(state.office, state.dn, { twoEvening: state.twoEvening }), m = O.meta(state.dn);
+    var isDev = !!state.devotion && typeof GD_DEVOTIONS !== "undefined";
+    var built = isDev ? GD_DEVOTIONS.build(state.devotion, state.reg, state.dn, devOpts()) : O.build(state.office, state.dn, { twoEvening: state.twoEvening }), m = O.meta(state.dn);
     root.dataset.theme = state.theme; root.dataset.rubrics = state.rubrics; root.dataset.season = m.color;
     root.classList.toggle("editing", state.editing);
     root.dataset.view = state.view;
@@ -197,7 +200,9 @@
     $("#dateBtn").textContent = fmtDate(state.dn);
     $("#today").hidden = state.dn === todayDN();
     $("#officeName").textContent = built.title;
-    var oi = GD_ORN.svg(GD_ORN.office[state.office], "orn"); $("#flL").innerHTML = oi; $("#flR").innerHTML = oi;
+    var oi = GD_ORN.svg(isDev ? GD_DEVOTIONS.ICON[built.real] || "rosette" : GD_ORN.office[state.office], "orn"); $("#flL").innerHTML = oi; $("#flR").innerHTML = oi;
+    $(".office-tabs").hidden = isDev; $("#chantBtn").hidden = isDev; root.classList.toggle("is-devotion", isDev);
+    $("#devControls").hidden = !isDev; if (isDev) $("#devControls").innerHTML = devControls(built);
 
     $("#dayTitle").textContent = m.title;
     var comm = [];
@@ -216,6 +221,7 @@
     var src = sourcesFor(null).map(function (r) { return r.name; });
     $("#footBible").textContent = "Kutsal Kitap metni: " + (src.length ? src.join(", ") : T.bibleLabel + " (bağlantı ile)") + ".";
     document.title = built.title + " · " + m.title;
+    if (isDev && state.devotion === "rosary") rosaryUpdate();
     settingsUI();
     if (state.view === "home") renderHome();
     if (!$("#calendarSheet").hidden) drawCalendar();
@@ -380,7 +386,7 @@
     var R = GD_UPDATES.release;
     box.textContent = "Program sürümü " + R.version + (GD_UPDATES.textsDate() ? " · metinler: " + GD_UPDATES.textsDate() : "") + ". " +
       (GD_UPDATES.user ? "Uygulama her açılışta yeni metin olup olmadığına bakar ve varsa kendiliğinden alır (internet gerekir)."
-        : "Geliştirici sürümü metin güncellemesi almaz; metinleri siz yayımlarsınız. Yeni program sürümü çıkınca haber verir.");
+        : "Geliştirici sürümü metin güncellemesi almaz; metinleri siz yayımlarsınız. Yeni geliştirici sürümlerini gizli geliştirici deposundan öğrenir" + (localStorage.getItem("gd3.ghToken") ? "." : " (bunun için aşağıdaki “Metinleri düzenle” bölümünden GitHub anahtarı girin)."));
   }
   if (typeof GD_UPDATES !== "undefined") {
     updInfo();
@@ -389,12 +395,18 @@
       var msg = $("#updMsg"); msg.textContent = "Denetleniyor…"; updBtn.disabled = true;
       GD_UPDATES.check(updHooks, true).then(function (r) {
         var t = r.texts === "new" ? "Yeni metinler alındı ve kullanılıyor." : r.texts === "reverted" ? "Uygulamayla gelen metinler en yenisi; onlara dönüldü." : GD_UPDATES.user ? "Metinler güncel." : "";
-        var a = r.app === "newer" ? " Yeni program sürümü var: " + r.latest.app + " — indirme sayfasından kurabilirsiniz." : " Program güncel.";
+        var a = !GD_UPDATES.user ? "" : r.app === "newer" ? " Yeni program sürümü var: " + r.latest.app + " — indirme sayfasından kurabilirsiniz." : " Program güncel.";
         msg.textContent = (t + a).trim();
+        if (!GD_UPDATES.user) return GD_UPDATES.checkDev(updHooks, true).then(function (d) {
+          msg.textContent = (msg.textContent + " " + (d.dev === "newer" ? "Yeni geliştirici sürümü var: " + d.latest + "." : d.dev === "same" ? "Geliştirici sürümü güncel." : d.dev === "notoken" ? "Geliştirici güncellemeleri için GitHub anahtarı girilmemiş." : d.dev === "badtoken" ? "GitHub anahtarı geçersiz ya da izni yok." : "Geliştirici deposuna ulaşılamadı.")).trim();
+        });
       }).catch(function () { msg.textContent = "Web sitesine ulaşılamadı. İnternet bağlantınızı denetleyip yeniden deneyin."; })
         .then(function () { updBtn.disabled = false; });
     });
-    setTimeout(function () { GD_UPDATES.check(updHooks, false).catch(function () { /* offline: try again next time */ }); }, 1500);
+    setTimeout(function () {
+      GD_UPDATES.check(updHooks, false).catch(function () { /* offline: try again next time */ });
+      if (!GD_UPDATES.user) GD_UPDATES.checkDev(updHooks, false);
+    }, 1500);
   }
 
   try { var flash = sessionStorage.getItem("gd3.flash"); if (flash) { sessionStorage.removeItem("gd3.flash"); setTimeout(function () { toast(flash, 12000); }, 300); } } catch (e) { }
@@ -591,6 +603,7 @@
   var OFFICE_NAME = { morning: "Sabah Duası", midday: "Öğle Duası", evening: "Akşam Duası", compline: "Gece Duası" };
   var OFFICE_HINT = { morning: "Sabahleyin", midday: "Öğle vakti", evening: "Akşamüstü", compline: "Yatmadan önce" };
   function showView(v, office) {
+    state.devotion = null;
     if (typeof GD_CRANMER !== "undefined") GD_CRANMER.clearQueue();
     state.view = v; state.chant = false;
     if (office) { state.office = office; state.dn = todayDN(); }
@@ -609,8 +622,9 @@
   function markPrayed() {
     var log = prayLog(), k = dayKey(), first = !log[k];
     log[k] = log[k] || [];
-    if (log[k].indexOf(state.office) >= 0) return;
-    log[k].push(state.office);
+    var what = state.devotion ? "dev:" + state.devotion : state.office;
+    if (log[k].indexOf(what) >= 0) return;
+    log[k].push(what);
     var keys = Object.keys(log).sort(); while (keys.length > 800) delete log[keys.shift()];
     save("prayLog", log);
     if (first) {
@@ -666,6 +680,7 @@
       var h = $(id); if (h && !h.querySelector(".orn")) { var ic = id === "#mapTitle" ? "star8" : id === "#askTitle" ? "candle" : "book";
         h.insertAdjacentHTML("afterbegin", GD_ORN.svg(ic, "orn orn--l")); h.insertAdjacentHTML("beforeend", GD_ORN.svg(ic, "orn orn--r")); }
     });
+    if (typeof GD_DEVOTIONS !== "undefined") devList();
     var city = load("city", null);
     $("#mapAsk").hidden = !!city || load("askLater", "") === dayKey();
     $("#mapBox").hidden = !city;
@@ -753,7 +768,9 @@
     var t = e.target; if (!t.closest || state.editing || t.closest("a, button, input, select, label")) return;
     var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed) return;   // selecting text to copy
     var h = t.closest(".sec-h"), key;
-    if (h) { var tt = $(".sec-h__t", h) || h; key = secKey[tt.textContent.trim()]; if (key && GD_CRANMER.PARTS[key]) { cr("part:" + key, GD_CRANMER.PARTS[key]); return; } }
+    if (h) { var tt = $(".sec-h__t", h) || h; key = secKey[tt.textContent.trim()]; var rp = typeof GD_REHBER !== "undefined" && GD_REHBER.prayers[key];
+      if (key && (rp || GD_CRANMER.PARTS[key])) { cr("part:" + key, rp || GD_CRANMER.PARTS[key]); return; } }
+    var h3 = t.closest(".book h3"); if (h3) { var pk = namedPrayer(h3.textContent.trim()); if (pk && GD_REHBER.prayers[pk]) { cr("prayer:" + pk, GD_REHBER.prayers[pk]); return; } }
     if (t.closest(".sources")) { cr("importBible", GD_CRANMER.TIPS.importBible); return; }
     if (t.closest(".dropcap")) { cr("dropcap"); return; }
     if (t.closest(".rubric")) { cr("rubric"); return; }
@@ -761,7 +778,8 @@
     if (t.closest(".row")) { cr("leader"); return; }
     if (t.closest(".antiphon")) { cr("antiphon"); return; }
     if (t.closest(".verses")) { cr("verses"); return; }
-    if (t.closest(".office-title__feast, .office-title__meta, .office-title__comm")) { cr("feast"); return; }
+    if (t.closest(".office-title__feast, .office-title__meta, .office-title__comm")) { dayTalk(state.dn); return; }
+    if (t.closest(".office-title__name") && state.devotion) { var bd = GD_DEVOTIONS.build(state.devotion, state.reg, state.dn, devOpts()); cr("dev:" + bd.real, GD_REHBER.devotions[bd.real]); return; }
     if (t.closest(".office-tabs")) { cr("tabs"); return; }
     if (t.closest(".day-line")) { cr("dayline"); return; }
     if (t.closest(".book h3, .book h5")) { cr("title"); return; }
@@ -774,6 +792,175 @@
   $("#openUpload").addEventListener("click", function () { setTimeout(function () { cr("upload", GD_CRANMER.TIPS.upload); }, 200); });
   if (typeof GD_MAP !== "undefined") GD_MAP.onChange(function () { if (state.view === "home" && GD_MAP.people().length) cr("others"); });
   function bibleHint() { if (state.view === "office" && !sourcesFor(null).length) setTimeout(function () { guide("importBible"); }, 600); }
+
+
+  /*EDIT*/
+  if (EDIT && $("#ghTokenSave")) {
+    $("#ghTokenSave").addEventListener("click", function () {
+      var v = $("#ghToken").value.trim(); if (!v) return;
+      try { localStorage.setItem("gd3.ghToken", v); } catch (e) { }
+      $("#ghToken").value = ""; $("#ghTokenMsg").textContent = "Denetleniyor…";
+      GD_UPDATES.checkDev(updHooks, true).then(function (d) {
+        $("#ghTokenMsg").textContent = d.dev === "badtoken" ? "Anahtar çalışmadı: izinleri denetleyin (gunluk-dua-gelistirici · Contents: Read-only)." : d.dev === "offline" ? "Anahtar kaydedildi; şu an depoya ulaşılamadı." :
+          "Anahtar kaydedildi. Son geliştirici sürümü: " + d.latest + (d.dev === "newer" ? " — yeni!" : " (güncelsiniz).");
+        updInfo();
+      });
+    });
+    $("#ghTokenClear").addEventListener("click", function () { try { localStorage.removeItem("gd3.ghToken"); } catch (e) { } $("#ghTokenMsg").textContent = "Anahtar silindi."; updInfo(); });
+  }
+  /*/EDIT*/
+
+  /* ---------- Özel Dualar ve İbadetler (devotions) ---------- */
+  function devOpts() {
+    return { marian: GD_DEVOTIONS.opt("marian", true), rite1979: GD_DEVOTIONS.opt("rite1979", false), name: state.devName, raw: state.editing,
+      part: state.devPart || familyPart(), day: state.devDay, psalm: state.devPsalm, set: GD_DEVOTIONS.opt("set", "jesus") };
+  }
+  function devSet(k, v) { try { localStorage.setItem("gd3.dev." + k, JSON.stringify(v)); } catch (e) { } }
+  function familyPart() { var h = new Date().getHours(); return h < 11 ? "morning" : h < 16 ? "noon" : h < 20 ? "evening" : "night"; }
+  function openDevotion(id) {
+    state.devotion = id; state.view = "office"; state.chant = false; state.dn = todayDN(); state.rosPos = 0;
+    state.devPart = null; state.devDay = null; state.devPsalm = null;
+    if (typeof GD_CRANMER !== "undefined") GD_CRANMER.clearQueue();
+    render(); window.scrollTo(0, 0); startPrayTimer(); presence();
+    var bd = GD_DEVOTIONS.build(id, state.reg, state.dn, devOpts());
+    if (typeof GD_REHBER !== "undefined") cr("dev:" + bd.real, GD_REHBER.devotions[bd.real]);
+  }
+  function devList() {
+    var D = GD_TEXTS[state.reg].devotions;
+    $("#devTitle").textContent = D.title; $("#devSub").textContent = D.sub;
+    if (!$("#devIcon").innerHTML) $("#devIcon").innerHTML = GD_ORN.svg("book", "orn");
+    $("#devListIn").innerHTML = GD_DEVOTIONS.list(state.reg, todayDN()).map(function (d) {
+      return '<button type="button" class="dev-item" data-dev="' + d.id + '">' + GD_ORN.svg(d.icon, "orn") + '<span class="dev-item__txt"><span class="dev-item__t">' + esc(d.name) +
+        '</span><span class="dev-item__h">' + esc(d.hint) + (d.note ? ' · <b>' + esc(d.note) + "</b>" : "") + "</span></span></button>";
+    }).join("");
+    $(".dev-wrap").classList.toggle("is-open", state.devOpen); $("#devToggle").setAttribute("aria-expanded", String(state.devOpen));
+  }
+  $("#devToggle").addEventListener("click", function () { state.devOpen = !state.devOpen; devList(); });
+  $("#devListIn").addEventListener("click", function (e) { var b = e.target.closest("[data-dev]"); if (b) openDevotion(b.dataset.dev); });
+
+  function chk(id, on, label) { return '<label class="dev-check"><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + "> " + esc(label) + "</label>"; }
+  function devControls(built) {
+    var D = GD_TEXTS[state.reg].devotions, id = state.devotion, o = "", note = D.when && D.when[id];
+    if (id === "departed") {
+      o += '<label class="dev-field"><span>' + esc(D.nameLabel) + '</span><input type="text" id="devName" maxlength="40" placeholder="' + esc(D.namePlaceholder) + '" value="' + esc(state.devName) + '"></label>';
+      if (state.reg === "traditional") o += chk("devRite", GD_DEVOTIONS.opt("rite1979", false), D.form1979);
+    }
+    if (id === "angelus" || id === "rosary") o += chk("devMarian", GD_DEVOTIONS.opt("marian", true), D.marian);
+    if (id === "family") { var F = D.family, cur = state.devPart || familyPart();
+      o += '<div class="dev-seg" role="group">' + ["morning", "noon", "evening", "night"].map(function (p) { return '<button type="button" data-part="' + p + '" aria-pressed="' + (p === cur) + '">' + esc(F.parts[p]) + "</button>"; }).join("") + "</div>"; }
+    if (id === "psalter") { var X = D.psalter, day = state.devDay || GD_DEVOTIONS.psalterDay(null, state.dn);
+      o += '<div class="dev-days" role="group" aria-label="' + esc(X.pick) + '"><span class="dev-days__l">' + esc(X.pick) + "</span>";
+      for (var i = 1; i <= 30; i++) o += '<button type="button" data-day="' + i + '" aria-pressed="' + (!state.devPsalm && i === day) + '">' + i + "</button>";
+      o += '</div><form class="dev-one" id="devOne"><label>' + esc(X.one) + ' <input type="number" id="devPsalm" min="1" max="150" inputmode="numeric" value="' + (state.devPsalm || "") + '"></label><button type="submit" class="btn small">' + esc(X.go) + "</button></form>"; }
+    if (id === "rosary") { var Rz = D.rosary, set = GD_DEVOTIONS.opt("set", "jesus"), mar = GD_DEVOTIONS.opt("marian", true);
+      o += '<div class="dev-seg dev-seg--sets" role="group">' + Object.keys(Rz.sets).filter(function (k) { return !Rz.sets[k].marian || mar; }).map(function (k) {
+        return '<button type="button" data-set="' + k + '" aria-pressed="' + (k === set || (Rz.sets[set] && Rz.sets[set].marian && !mar && k === "jesus")) + '">' + esc(Rz.sets[k].name) + "</button>"; }).join("") + "</div>"; }
+    if (note) o += '<p class="dev-note">' + esc(note) + "</p>";
+    return o;
+  }
+  var nameT = null;
+  $("#devControls").addEventListener("input", function (e) {
+    if (e.target.id === "devName") { state.devName = e.target.value; clearTimeout(nameT); nameT = setTimeout(function () { renderKeepFocus("#devName"); }, 350); }
+  });
+  function renderKeepFocus(sel) { var el = $(sel), pos = el ? el.selectionStart : 0; render(); var n = $(sel); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } }
+  $("#devControls").addEventListener("change", function (e) {
+    if (e.target.id === "devRite") { devSet("rite1979", e.target.checked); render(); }
+    if (e.target.id === "devMarian") { devSet("marian", e.target.checked); state.rosPos = 0; render(); }
+  });
+  $("#devControls").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.part) { state.devPart = b.dataset.part; render(); }
+    if (b.dataset.day) { state.devDay = +b.dataset.day; state.devPsalm = null; render(); }
+    if (b.dataset.set) { devSet("set", b.dataset.set); state.rosPos = 0; render(); }
+  });
+  $("#devControls").addEventListener("submit", function (e) {
+    e.preventDefault(); var n = parseInt($("#devPsalm").value, 10);
+    if (n >= 1 && n <= 150) { state.devPsalm = n; render(); }
+  });
+
+  /* ---------- Anglican rosary: bead diagram and stepping ---------- */
+  function rosarySet() { var Rz = GD_TEXTS[state.reg].devotions.rosary, k = GD_DEVOTIONS.opt("set", "jesus"); if (!Rz.sets[k] || (Rz.sets[k].marian && !GD_DEVOTIONS.opt("marian", true))) k = "jesus"; return Rz.sets[k]; }
+  function rosarySeq() {
+    var q = [{ k: "cross" }, { k: "invitatory" }];
+    for (var r = 1; r <= 3; r++) for (var g = 0; g < 4; g++) { q.push({ k: "cruciform", g: g, r: r }); for (var i = 1; i <= 7; i++) q.push({ k: "week", g: g, i: i, r: r }); }
+    q.push({ k: "cruciform", g: 0, r: 3, last: true }, { k: "invitatory", last: true }, { k: "cross", last: true });
+    return q;
+  }
+  function rosaryText(step, set, season) {
+    var Rz = GD_TEXTS[state.reg].devotions.rosary;
+    if (step.k === "cross") return step.last ? Rz.end : set.cross;
+    if (step.k === "invitatory") return set.invitatory;
+    if (step.k === "cruciform") return set.cruciform;
+    if (set.weekList) return set.weekList[step.i - 1];
+    if (set.weeks) return set.weeks[season] || set.weeks.ordinary;
+    return set.week;
+  }
+  function beadPos(k) { var a = (90 + 11.25 * (k + 0.5)) * Math.PI / 180; return { x: 150 + 108 * Math.cos(a), y: 140 + 108 * Math.sin(a) }; }
+  function rosarySVG() {
+    var s = '<svg class="ros-svg" viewBox="0 0 300 350" role="img" aria-label="Tesbih"><circle cx="150" cy="140" r="108" class="ros-cord"/><path d="M150 248V318" class="ros-cord"/>';
+    for (var k = 0; k < 32; k++) { var p = beadPos(k), cru = k % 8 === 0;
+      s += '<circle data-b="' + (cru ? "c" + (k / 8) : "w" + Math.floor(k / 8) + "-" + (k % 8)) + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (cru ? 10.5 : 7.2) + '" class="ros-bead ' + (cru ? "ros-cru" : "ros-week") + '"/>'; }
+    s += '<circle data-b="inv" cx="150" cy="272" r="9.5" class="ros-bead ros-inv"/>';
+    s += '<g data-b="cross" class="ros-bead ros-cross"><path d="M144 290h12v14h12v12h-12v26h-12v-26h-12v-12h12z"/></g></svg>';
+    return s;
+  }
+  function beadId(step) { return step.k === "cross" ? "cross" : step.k === "invitatory" ? "inv" : step.k === "cruciform" ? "c" + step.g : "w" + step.g + "-" + step.i; }
+  function mini(cls, r) { return '<svg viewBox="0 0 28 28" class="ros-mini"><circle cx="14" cy="14" r="' + r + '" class="ros-bead ' + cls + '"/></svg>'; }
+  function rosaryHTML(b, T) {
+    var Rz = T.devotions.rosary;
+    var parts = '<div class="ros-parts"><h3>' + esc(Rz.partsTitle) + "</h3><ul>" +
+      '<li><svg viewBox="0 0 28 28" class="ros-mini"><g class="ros-bead ros-cross"><path d="M11 3h6v6h6v5h-6v11h-6V14H5V9h6z"/></g></svg>' + el("span", "", Rz.parts.cross) + "</li>" +
+      "<li>" + mini("ros-inv", 8) + el("span", "", Rz.parts.invitatory) + "</li><li>" + mini("ros-cru", 9.5) + el("span", "", Rz.parts.cruciform) + "</li><li>" + mini("ros-week", 6.5) + el("span", "", Rz.parts.week) + "</li></ul>" +
+      "<ol>" + Rz.how.map(function (h) { return el("li", "", h); }).join("") + "</ol></div>";
+    return el("p", "rubric", Rz.intro) + '<div class="rosary" id="rosary"><div class="ros-stage">' + rosarySVG() + '</div><div class="ros-panel"><p class="ros-where" id="rosWhere"></p><p class="ros-text" id="rosText"></p>' +
+      '<div class="ros-btns"><button type="button" class="btn ghost small" data-ros="back">' + esc(Rz.back) + '</button><button type="button" class="btn" data-ros="next">' + esc(Rz.next) + '</button><button type="button" class="btn ghost small" data-ros="reset">' + esc(Rz.reset) + "</button></div></div></div>" + parts;
+  }
+  function rosaryUpdate() {
+    var box = $("#rosary"); if (!box) return;
+    var Rz = GD_TEXTS[state.reg].devotions.rosary, q = rosarySeq(), pos = Math.max(0, Math.min(state.rosPos, q.length)), set = rosarySet(), se = GD_DEVOTIONS.season(state.reg, state.dn);
+    $$(".ros-bead", box).forEach(function (n) { n.classList.remove("is-cur", "is-done"); });
+    if (pos >= q.length) { $("#rosWhere").textContent = ""; $("#rosText").textContent = Rz.done; return; }
+    var step = q[pos], cur = $('[data-b="' + beadId(step) + '"]', box); if (cur) cur.classList.add("is-cur");
+    // beads already prayed in this round
+    for (var j = 0; j < pos; j++) { var sj = q[j]; if (sj.r === step.r && sj.k !== "cross" && sj.k !== "invitatory") { var dn = $('[data-b="' + beadId(sj) + '"]', box); if (dn && dn !== cur) dn.classList.add("is-done"); } }
+    $("#rosWhere").textContent = (step.r ? Rz.round + " " + step.r + Rz.of + "3 · " : "") + Rz.beadNames[step.k] + (step.k === "week" ? " " + step.i + Rz.of + "7" : "");
+    $("#rosText").textContent = rosaryText(step, set, se);
+  }
+  $("#office").addEventListener("click", function (e) {
+    if (state.devotion !== "rosary" || state.editing) return;
+    var b = e.target.closest("[data-ros]"), onBeads = e.target.closest(".ros-stage"); if (!b && !onBeads) return;
+    var n = rosarySeq().length, act = b ? b.dataset.ros : "next";
+    state.rosPos = act === "back" ? Math.max(0, state.rosPos - 1) : act === "reset" ? 0 : Math.min(n, state.rosPos + 1);
+    rosaryUpdate();
+    if (state.rosPos >= n) markPrayed();
+  });
+
+  /* ---------- the guide: named prayers and the saints of the day ---------- */
+  function namedPrayer(title) {
+    var T = GD_TEXTS[state.reg], key = null;
+    Object.keys(T.canticles || {}).forEach(function (k) { if (T.canticles[k].title === title) key = k; });
+    if (key) return key;
+    if (T.teDeum && T.teDeum.title === title) return "teDeum";
+    if ((T.phos && T.phos.title === title) || (T.devotions.family.phos && T.devotions.family.phos.title === title)) return "phos";
+    if (T.fixed) Object.keys(T.fixed).forEach(function (k) { if (T.fixed[k].title === title) key = k === "peaceEv" ? "peace" : k; });
+    if (key) return key;
+    if (/Altınağızlı/.test(title)) return "chrysostom";
+    if (/Trisagion/.test(title)) return "trisagion";
+    if (/Şükran|Şükür/.test(title)) return "thanksgiving";
+    return null;
+  }
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function dayTalk(dn) {
+    if (typeof GD_REHBER === "undefined") return;
+    var Rg = GD_REHBER, t = GD_CAL79.ymd(dn), md = t.m + "-" + t.d, mon = MON[t.m - 1] + " " + t.d, slug, extra = null;
+    if (state.reg === "modern") { slug = Rg.keys.M[mon]; extra = Rg.keys.M[md]; if (!slug) { slug = extra; extra = null; } }
+    else slug = Rg.keys.T[md];
+    var text = slug === "eve" ? Rg.eve : slug && Rg.saints[slug];
+    if (text && extra && Rg.saints[extra]) text += " Bugün ayrıca anılan: " + Rg.saints[extra];
+    if (!text) text = Rg.seasons[GD_DEVOTIONS.season(state.reg, dn)] || "";
+    if (text) cr("day:" + state.reg + dn, text);
+  }
+  $("#homeView").addEventListener("click", function (e) { if (e.target.closest(".home-head .office-title__feast")) dayTalk(todayDN()); });
 
   /* ---------- Bible links on Android phones in the browser: the YouVersion app if installed, otherwise the web page ---------- */
   document.addEventListener("click", function (e) {
@@ -793,7 +980,7 @@
   $("#goHome").addEventListener("click", function () { showView("home"); });
   $("#dateBtn").addEventListener("click", openCalendar);
   $("#openCalendar").addEventListener("click", openCalendar);
-  $$(".office-tab").forEach(function (b) { b.addEventListener("click", function () { state.office = b.dataset.office; state.chant = false; render(); startPrayTimer(); }); });
+  $$(".office-tab").forEach(function (b) { b.addEventListener("click", function () { state.office = b.dataset.office; state.devotion = null; state.chant = false; render(); startPrayTimer(); }); });
   $$(".reg button").forEach(function (b) { b.addEventListener("click", function () { state.reg = b.dataset.reg; save("reg", state.reg); render(); }); });
   document.addEventListener("keydown", function (e) {
     var mod = e.ctrlKey || e.metaKey;

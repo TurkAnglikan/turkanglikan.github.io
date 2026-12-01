@@ -64,10 +64,27 @@ var GD_UPDATES = (function () {
     else if (saved) drop(KEY);
   }
 
+  /* 3.4.0 < 3.5.0-gelistirme.1 < 3.5.0-gelistirme.2 < 3.5.0 */
   function cmp(a, b) {
-    var x = String(a).split("."), y = String(b).split(".");
-    for (var i = 0; i < Math.max(x.length, y.length); i++) { var d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0); if (d) return d > 0 ? 1 : -1; }
-    return 0;
+    function parts(v) { v = String(v).replace(/^v/, ""); var m = v.split("-"), core = m[0].split(".").map(function (n) { return parseInt(n, 10) || 0; }), pre = m.length > 1 ? m.slice(1).join("-") : null;
+      return { core: core, pre: pre, preN: pre ? parseInt((pre.match(/(\d+)$/) || [0, 0])[1], 10) : 0 }; }
+    var x = parts(a), y = parts(b);
+    for (var i = 0; i < 3; i++) { var d = (x.core[i] || 0) - (y.core[i] || 0); if (d) return d > 0 ? 1 : -1; }
+    if (!x.pre && !y.pre) return 0; if (!x.pre) return 1; if (!y.pre) return -1;
+    return x.preN === y.preN ? 0 : x.preN > y.preN ? 1 : -1;
+  }
+  /* Developer edition: new versions come from the private repository (needs a read-only token kept on this device). */
+  var DEV_API = "https://api.github.com/repos/TurkAnglikan/gunluk-dua-gelistirici/releases/latest";
+  function devToken() { try { return localStorage.getItem("gd3.ghToken") || ""; } catch (e) { return ""; } }
+  function checkDev(hooks, manual) {
+    var tok = devToken(); if (!tok || typeof fetch === "undefined") return Promise.resolve({ dev: tok ? "offline" : "notoken" });
+    return fetch(DEV_API, { cache: "no-store", headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" } })
+      .then(function (r) { if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error("token"); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (rel) {
+        var v = String(rel.tag_name || "").replace(/^v/, ""), res = { dev: "same", latest: v, url: rel.html_url };
+        if (v && cmp(v, R.version) > 0) { res.dev = "newer"; if (hooks.banner && (manual || get(DISMISS) !== v)) hooks.banner(v, rel.html_url); }
+        return res;
+      }).catch(function (e) { return { dev: e.message === "token" ? "badtoken" : "offline" }; });
   }
   function fetchJSON(url) {
     var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -103,7 +120,7 @@ var GD_UPDATES = (function () {
           if (hooks.refresh) hooks.refresh();
           if (hooks.toast && !manual) hooks.toast(res.texts === "new" ? "Metinler güncellendi." : "Metinler güncellendi (uygulamayla gelen metinlere dönüldü).");
         }
-        if (typeof info.app === "string" && cmp(info.app, R.version) > 0) {
+        if (USER && typeof info.app === "string" && cmp(info.app, R.version) > 0) {
           res.app = "newer";
           if (hooks.banner && !onSite() && (manual || get(DISMISS) !== info.app)) hooks.banner(info.app, info.download || R.site);
         }
@@ -117,7 +134,7 @@ var GD_UPDATES = (function () {
     try { return new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return t.slice(0, 10); }
   }
   return {
-    release: R, user: USER, check: check, textsDate: textsDate,
+    release: R, user: USER, check: check, checkDev: checkDev, textsDate: textsDate, cmp: cmp,
     dismiss: function (v) { put(DISMISS, v); },
     hasUpdate: function () { return !!applied; }
   };
