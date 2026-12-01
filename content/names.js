@@ -70,7 +70,7 @@ var GD_NAMES = (function () {
     ["3JN", ["3 John"], "3. Yuhanna", "III. Yuhanna", "3John", ["3 Jn", "3Jo", "III John"], 1],
     ["JUD", ["Jude"], "Yahuda", "Yahuda", "Jude", ["Jud", "Jd"], 1],
     ["REV", ["Rev"], "Vahiy", "Vahiy", "Rev", ["Revelation", "Apocalypse", "Re", "Rv", "Apoc"]],
-    // Deuterocanonical books: in KKDEU; for the traditional form, from Ali Ufkî Bey's translation (names to be checked against his text).
+    // Deuterocanonical books: linked to KKDEU in both forms (the 1941 Bible does not contain them).
     ["TOB", ["Tob"], "Tobit", "Tobit", "Tob", ["Tobit", "Tb", "Tobias"], 0, 1],
     ["JDT", ["Jdt"], "Yudit", "Yudit", "Jdt", ["Judith", "Jth"], 0, 1],
     ["WIS", ["Wis"], "Bilgelik", "Süleyman'ın Hikmeti", "Wis", ["Wisdom", "Wisdom of Solomon", "Ws", "Süleyman'ın Bilgeliği"], 0, 1],

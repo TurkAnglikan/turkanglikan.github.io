@@ -8,7 +8,7 @@ The four daily offices — **Sabah** (Morning), **Öğle** (Midday), **Akşam** 
 | Midday and Night Prayer | Book of Common Prayer **1979** | Book of Common Prayer **1979** |
 | Calendar and lectionary | 1662 Calendar, Table of Lessons, 30-day psalter | 1979 Calendar, two-year Daily Office Lectionary |
 | Turkish style | *Kitabı Mukaddes* (1941) | *Kutsal Kitap ve Deuterokanonik Kitaplar* (KKDEU) |
-| Deuterocanonical readings | Ali Ufkî Bey's translation | KKDEU |
+| Deuterocanonical readings | KKDEU (not in the 1941 Bible) | KKDEU |
 
 Open `index.html` in a browser, or run `Gunluk Dua.exe` from the Windows build. Nothing needs the internet except the Bible-reading links.
 
@@ -35,7 +35,7 @@ Both editions can be installed side by side. Bible uploads and settings are kept
 
 Building: `node tools/build-www.js [www|electron] [user|developer]`, `node tools/build-single.js [user|developer]`, `sh tools/build-apk.sh [user|developer]`, and for Windows `makensis -DEDITION=user|developer -DVERSION=… -DSRC=<app folder> tools/installer/installer.nsi`. The edit-only parts are marked in the sources (`<!--EDIT-->`, `/*EDIT*/`, `// EDIT-BEGIN`) and are removed from the user build.
 
-**Bible references** in the services (the reference under a reading, psalm headings) are links: they open the passage in the browser — bible.com (KKDEU for the modern form, 1941 for the traditional), or the Ali Ufkî Bey PDF for traditional deuterocanonical readings.
+**Bible references** in the services (the reference under a reading, psalm headings) are links: they open the passage in the browser — bible.com (KKDEU for the modern form, 1941 for the traditional); deuterocanonical readings link to KKDEU in both forms, since the 1941 Bible does not contain them.
 
 ## Features
 
@@ -70,24 +70,13 @@ Settings → **Çeviri yükle…** → drag files in or click to choose (several
 | JSON | This app's own format `{meta:{name}, books:{GEN:{"1":{"1":"…"}}}}`, verse lists `[{book, chapter, verse, text}]`, nested `{Genesis:{"1":["…"]}}`, and getBible-style files. |
 | CSV / TSV | Columns book, chapter, verse, text (header optional; Turkish headers kitap, bölüm, ayet, metin work too). |
 | Plain text (`.txt`, UTF-8) | One entry per line, any mix of: a verse `Yaratılış 1:1 Başlangıçta…`; a passage `Matta 6:9–13 Ey göklerde olan…` (several verses without numbers); a whole chapter `Mezmur 95 Gelin, RAB'be…`. Passages and chapters are shown whole wherever a reading starts within them; psalms and canticles given this way are set in half-lines at each new capitalised line. Separate verses give the most exact readings. |
-| PDF | The Ali Ufkî Bey edition (see below), or any PDF with selectable text in the plain-text layout above. Scanned PDFs (pictures of pages) can’t be read. |
+| PDF | Any PDF with selectable text in the plain-text layout above. Scanned PDFs (pictures of pages) can’t be read. |
 
 Book names can be in KKDEU, 1941 or English form, abbreviations, USFM codes or 1–66 numbers. Translations are stored on the device (IndexedDB) and can be renamed or deleted.
 
 For a traditional reading from a deuterocanonical book, the app first uses the translation set as *Geleneksel — deuterokanonik*, then the traditional translation.
 
 **Copyright.** KKDEU and the 1941 *Kitabı Mukaddes* are © Kitabı Mukaddes Şirketi. Their notice allows quotation without written permission only up to 100 verses and not a whole book, so no Bible text is bundled. Upload only texts you have permission to use.
-
-## Ali Ufkî Bey
-
-Ali Ufkî Bey (Wojciech Bobowski, d. 1675) translated the deuterocanonical books as well as the canon; the manuscripts are in Leiden. The app reads the edition by Hakkı Bayraktar and Kadir Akın (hakikat.net) **directly from its PDF**:
-
-1. Settings (Aa) → **Çeviri yükle…**
-2. Drag the PDF in, or click and choose it. Reading the 2,000 pages takes about 15–30 seconds; the page count is shown while it works.
-3. The app finds two texts: **Ali Ufkî Bey (1664-65)**, his own Ottoman wording in Latin letters, and **Ali Ufkî Bey — günümüz Türkçesi (K. Akın)**, the editor's modern Turkish version. *Geleneksel — deuterokanonik* is already selected; press **Kaydet**.
-4. Both are saved on the device. The Ottoman text is used for traditional deuterocanonical readings (e.g. 1662 lessons from Tobit, Judith, Wisdom, Sirach, Baruch, Susanna and Bel). To use the modern version instead, choose it under *Geleneksel — deuterokanonik* in Settings.
-
-Notes: the Epistle of Jeremiah is also filed as Baruch 6, as the 1662 table reads it. Verses follow Ali Bey's own numbering, which differs in places from the KJV. The editor's footnotes, catchwords and page marks are left out; a handful of verses (out of about 6,000) still contain an editor's note or a mis-split word. The PDF is © its editors ("her hakkı mahfuzdur"): the app converts it on your own device and never copies it anywhere, but sharing the converted text, or an app with it built in, needs their written permission (contact details are on page 2 of the PDF).
 
 ## Editing texts
 
@@ -167,7 +156,7 @@ The download buttons point at `releases/latest/download/<name>`, so they always 
 
 **Keep private:** `android-app/gunlukdua.jks` and its password are never put in the repository (see `.gitignore`). Android only installs an update over an existing copy if it is signed with the same key.
 
-**What other people need.** Bible texts are not included: each person uploads their own licensed translation (and the Ali Ufkî Bey PDF) in Settings, on each device. The 1662 Prayer Book is under Crown copyright in the United Kingdom; distribution there should be cleared with the Crown's patentee (Cambridge University Press).
+**What other people need.** Bible texts are not included: each person uploads their own licensed translation in Settings, on each device. The 1662 Prayer Book is under Crown copyright in the United Kingdom; distribution there should be cleared with the Crown's patentee (Cambridge University Press).
 
 **Later: app stores.** Google Play needs the Capacitor steps below (Android Studio, a signed bundle, a one-off developer fee). Apple's App Store needs a Mac with Xcode and a paid developer account. The Microsoft Store accepts the Windows build.
 
@@ -196,7 +185,7 @@ iOS works the same way with `npx cap add ios` on a Mac with Xcode. When you chan
 - 1979 Book of Common Prayer: public domain. 1662 Book of Common Prayer: public domain outside the UK (Crown copyright in the UK).
 - 1979 Daily Office Lectionary data: reubenlillie/daily-office (MIT).
 - Design: after dailyoffice2019.com (MIT). Fonts: Libre Caslon Text (SIL OFL, `fonts/OFL.txt`), Grenze Gotisch for drop caps (SIL OFL, `fonts/OFL-GrenzeGotisch.txt`). Logo, wallpaper and cursor images supplied by the project.
-- Bible links: bible.com versions 2308 (KKDEU) and 2028 (KMEYA); Ali Ufkî transcription PDF at hakikat.net.
+- Bible links: bible.com versions 2308 (KKDEU) and 2028 (KMEYA).
 - PDF reading: pdf.js 3.11 (Apache 2.0, `lib/pdfjs-LICENSE.txt`).
 
 ## Please review

@@ -80,7 +80,7 @@
   <section class="home-streak" id="homeStreak">
     <div class="streak-num"><span id="streakN">0</span><small>gün</small></div>
     <div class="streak-text"><b id="streakTitle"></b><span id="streakSub"></span>
-      <ol class="streak-week" id="streakWeek" aria-label="Son yedi gün"></ol></div>
+      <ol class="streak-week" id="streakWeek" aria-label="Son yedi gün"></ol><small class="streak-legend">Son 7 gün · kırmızı işaret: o gün dua edildi</small></div>
   </section>
 
   <section class="home-offices">
@@ -109,7 +109,7 @@
     </div>
   </section>
 
-  <footer class="app-footer"><p>Günlük Dua · Anglikan günlük dualar · Ortak Dua Kitabı 1662 ve 1979</p><p>Şehir verisi: GeoNames (CC BY 4.0) · Harita: Natural Earth · Anlık dua haritası: ntfy.sh</p></footer>
+  <footer class="app-footer about" id="homeAbout"></footer>
 </main>
 
 <main class="page" id="officeView">
@@ -145,9 +145,10 @@
   <div class="dev-controls" id="devControls" hidden></div>
   <article class="book" id="office"></article>
 
-  <footer class="app-footer">
+  <footer class="app-footer about">
     <p id="footSource"></p>
     <p id="footBible"></p>
+    <div id="footAbout"></div>
   </footer>
 </main>
 
@@ -206,7 +207,7 @@
     <p class="sheet__intro" id="updInfo"></p>
     <div class="row-btns">
       <button type="button" class="btn" id="updCheck">Güncellemeleri denetle</button>
-      <a class="btn ghost" href="https://turkanglikan.github.io/" target="_blank" rel="noopener">İndirme sayfası</a>
+      <a class="btn ghost" id="dlPage" href="https://turkanglikan.github.io/" target="_blank" rel="noopener">İndirme sayfası</a>
     </div>
     <p class="sheet__intro" id="updMsg" role="status"></p>
 
@@ -250,15 +251,15 @@
     <label class="drop" id="drop">
       <input type="file" id="upFiles" multiple accept=".json,.usfm,.sfm,.usx,.xml,.osis,.csv,.tsv,.txt,.pdf,application/pdf" hidden>
       <span class="drop__big">Dosyaları buraya sürükleyin ya da seçmek için tıklayın</span>
-      <span class="drop__small">PDF (Ali Ufkî Bey baskısı dahil) · JSON · USFM (her kitap ayrı dosya olabilir) · USX · OSIS · Zefania XML · CSV/TSV (kitap, bölüm, ayet, metin) · düz metin ("Yaratılış 1:1 …")</span>
+      <span class="drop__small">PDF · JSON · USFM (her kitap ayrı dosya olabilir) · USX · OSIS · Zefania XML · CSV/TSV (kitap, bölüm, ayet, metin) · düz metin ("Yaratılış 1:1 …")</span>
     </label>
     <div id="upResult" class="up-result" hidden></div>
-    <label class="field">Çevirinin adı <input type="text" id="upName" placeholder="ör. KKDEU, Kitabı Mukaddes 1941, Ali Ufkî Bey"></label>
+    <label class="field">Çevirinin adı <input type="text" id="upName" placeholder="ör. KKDEU, Kitabı Mukaddes 1941"></label>
     <fieldset class="field">
       <legend>Kullanım</legend>
       <label><input type="radio" name="upRole" value="modern"> Çağdaş okumalar</label>
       <label><input type="radio" name="upRole" value="traditional"> Geleneksel okumalar</label>
-      <label><input type="radio" name="upRole" value="deutero"> Geleneksel — deuterokanonik (Ali Ufkî Bey)</label>
+      <label><input type="radio" name="upRole" value="deutero"> Geleneksel — deuterokanonik kitaplar</label>
       <label><input type="radio" name="upRole" value="" checked> Şimdilik yalnız kitaplıkta tut</label>
     </fieldset>
     <div class="sheet__actions"><button type="button" class="btn ghost" data-close>Vazgeç</button><button type="button" class="btn" id="upSave" disabled>Kaydet</button></div>
