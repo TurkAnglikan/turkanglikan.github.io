@@ -317,6 +317,7 @@
           skipped += (r.skipped[reg] || []).length;
         });
         save("overrides", overrides);
+        if (applied && GD_UPDATES.markLocalSave) GD_UPDATES.markLocalSave();
         var msg = applied + " değişiklik metin dosyalarına yazıldı." + (r.backup ? " Önceki dosyalar yedeklendi: " + r.backup : "") +
           (skipped ? " " + skipped + " değişiklik dosyada bulunamadı; bunlar bu cihazda düzenleme olarak kalmaya devam ediyor." : "");
         try { sessionStorage.setItem("gd3.flash", msg); } catch (e) { }
@@ -385,27 +386,33 @@
     var box = $("#updInfo"); if (!box || typeof GD_UPDATES === "undefined") return;
     var R = GD_UPDATES.release;
     box.textContent = "Program sürümü " + R.version + (GD_UPDATES.textsDate() ? " · metinler: " + GD_UPDATES.textsDate() : "") + ". " +
-      (GD_UPDATES.user ? "Uygulama her açılışta yeni metin olup olmadığına bakar ve varsa kendiliğinden alır (internet gerekir)."
-        : "Geliştirici sürümü metin güncellemesi almaz; metinleri siz yayımlarsınız. Yeni geliştirici sürümlerini gizli geliştirici deposundan öğrenir" + (localStorage.getItem("gd3.ghToken") ? "." : " (bunun için aşağıdaki “Metinleri düzenle” bölümünden GitHub anahtarı girin)."));
+      (GD_UPDATES.user ? "Uygulama her açılışta turkanglikan.github.io'ya bakar (internet gerekir). Yeni metinler varsa kendiliğinden alınır ve hemen kullanılır; yeniden kurmanız gerekmez. Yeni bir program sürümü çıktığında ise ekranın altında “Yeni sürüm var” çubuğu görünür: İndir'e basıp kurulum dosyasını eskisinin üzerine kurmanız yeter, ayarlarınız ve dua günleriniz korunur. Web sitesini kullanıyorsanız program da kendiliğinden yenilenir."
+        : "Bu geliştirici sürümü bütün güncellemelerini gizli geliştirici deposundan alır: “Geliştirici deposuna gönder” ile yüklediğiniz metinler her açılışta kendiliğinden gelir ve uygulamanın metin dosyalarına kaydedilir; yeni bir geliştirici programı yapıldığında da burada haber verilir. Herkese açık depodaki kullanıcı güncellemeleri bu sürüme gelmez." + (localStorage.getItem("gd3.ghToken") ? "" : " Bunun için önce aşağıdaki “Geliştirici sürümünün güncellemeleri” bölümüne GitHub anahtarını girin."));
   }
   if (typeof GD_UPDATES !== "undefined") {
     updInfo();
     var updBtn = $("#updCheck");
     if (updBtn) updBtn.addEventListener("click", function () {
       var msg = $("#updMsg"); msg.textContent = "Denetleniyor…"; updBtn.disabled = true;
+      if (!GD_UPDATES.user) {
+        Promise.all([GD_UPDATES.checkDevTexts(updHooks, true), GD_UPDATES.checkDev(updHooks, true)]).then(function (x) {
+          var t = x[0].texts, d = x[1];
+          msg.textContent = (t === "new" ? "Yeni geliştirici metinleri alındı" + (x[0].saved ? " ve metin dosyalarına kaydedildi." : " ve kullanılıyor.") : t === "same" || t === "localNewer" ? "Metinler güncel." : t === "none" ? "Geliştirici deposunda henüz metin güncellemesi yok." : "") + " " +
+            (d.dev === "newer" ? "Yeni geliştirici programı var: " + d.latest + "." : d.dev === "same" ? "Geliştirici programı güncel." : d.dev === "notoken" ? "Geliştirici güncellemeleri için GitHub anahtarı girilmemiş." : d.dev === "badtoken" ? "GitHub anahtarı geçersiz ya da izni yok." : "Geliştirici deposuna ulaşılamadı.");
+          msg.textContent = msg.textContent.trim();
+        }).then(function () { updBtn.disabled = false; });
+        return;
+      }
       GD_UPDATES.check(updHooks, true).then(function (r) {
         var t = r.texts === "new" ? "Yeni metinler alındı ve kullanılıyor." : r.texts === "reverted" ? "Uygulamayla gelen metinler en yenisi; onlara dönüldü." : GD_UPDATES.user ? "Metinler güncel." : "";
         var a = !GD_UPDATES.user ? "" : r.app === "newer" ? " Yeni program sürümü var: " + r.latest.app + " — indirme sayfasından kurabilirsiniz." : " Program güncel.";
         msg.textContent = (t + a).trim();
-        if (!GD_UPDATES.user) return GD_UPDATES.checkDev(updHooks, true).then(function (d) {
-          msg.textContent = (msg.textContent + " " + (d.dev === "newer" ? "Yeni geliştirici sürümü var: " + d.latest + "." : d.dev === "same" ? "Geliştirici sürümü güncel." : d.dev === "notoken" ? "Geliştirici güncellemeleri için GitHub anahtarı girilmemiş." : d.dev === "badtoken" ? "GitHub anahtarı geçersiz ya da izni yok." : "Geliştirici deposuna ulaşılamadı.")).trim();
-        });
       }).catch(function () { msg.textContent = "Web sitesine ulaşılamadı. İnternet bağlantınızı denetleyip yeniden deneyin."; })
         .then(function () { updBtn.disabled = false; });
     });
     setTimeout(function () {
-      GD_UPDATES.check(updHooks, false).catch(function () { /* offline: try again next time */ });
-      if (!GD_UPDATES.user) GD_UPDATES.checkDev(updHooks, false);
+      if (GD_UPDATES.user) GD_UPDATES.check(updHooks, false).catch(function () { /* offline: try again next time */ });
+      else { GD_UPDATES.checkDevTexts(updHooks, false); GD_UPDATES.checkDev(updHooks, false); }
     }, 1500);
   }
 
@@ -800,6 +807,7 @@
       var v = $("#ghToken").value.trim(); if (!v) return;
       try { localStorage.setItem("gd3.ghToken", v); } catch (e) { }
       $("#ghToken").value = ""; $("#ghTokenMsg").textContent = "Denetleniyor…";
+      GD_UPDATES.checkDevTexts(updHooks, false);
       GD_UPDATES.checkDev(updHooks, true).then(function (d) {
         $("#ghTokenMsg").textContent = d.dev === "badtoken" ? "Anahtar çalışmadı: izinleri denetleyin (gunluk-dua-gelistirici · Contents: Read-only)." : d.dev === "offline" ? "Anahtar kaydedildi; şu an depoya ulaşılamadı." :
           "Anahtar kaydedildi. Son geliştirici sürümü: " + d.latest + (d.dev === "newer" ? " — yeni!" : " (güncelsiniz).");

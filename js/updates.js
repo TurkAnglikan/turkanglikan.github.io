@@ -16,6 +16,9 @@ var GD_UPDATES = (function () {
   var KEY = "gd3.textUpdate", DISMISS = "gd3.dismissedApp";
   var builtIn = typeof GD_TEXTS !== "undefined" ? { modern: GD_TEXTS.modern, traditional: GD_TEXTS.traditional } : null;
   var applied = null;   // the update record in use, or null for the texts the app came with
+  /* Fingerprint of the texts this copy started with (same as tools/dev-texts.js). */
+  function fingerprint(str) { var h = 0x811c9dc5; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ("0000000" + h.toString(16)).slice(-8) + "-" + str.length.toString(36); }
+  var startId = builtIn ? fingerprint(JSON.stringify(builtIn)) : "";
 
   function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -65,6 +68,12 @@ var GD_UPDATES = (function () {
   }
 
   /* 3.4.0 < 3.5.0-gelistirme.1 < 3.5.0-gelistirme.2 < 3.5.0 */
+  /* Developer edition: texts saved from this device (Kalıcı yap) or received from the private repository. */
+  function devLocalTime() { try { return localStorage.getItem("gd3.devTextsTime") || R.textsTime || ""; } catch (e) { return R.textsTime || ""; } }
+  if (!USER && builtIn) {
+    var dsaved = get("gd3.devTextUpdate");
+    if (usable(dsaved) && dsaved.id !== startId && dsaved.time > devLocalTime()) apply(dsaved); else if (dsaved && dsaved.id === startId) drop("gd3.devTextUpdate");
+  }
   function cmp(a, b) {
     function parts(v) { v = String(v).replace(/^v/, ""); var m = v.split("-"), core = m[0].split(".").map(function (n) { return parseInt(n, 10) || 0; }), pre = m.length > 1 ? m.slice(1).join("-") : null;
       return { core: core, pre: pre, preN: pre ? parseInt((pre.match(/(\d+)$/) || [0, 0])[1], 10) : 0 }; }
@@ -133,7 +142,45 @@ var GD_UPDATES = (function () {
     if (!t) return "";
     try { return new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return t.slice(0, 10); }
   }
+  var DEV_TEXTS = "https://api.github.com/repos/TurkAnglikan/gunluk-dua-gelistirici/contents/guncelleme/";
+  function ghRaw(name, tok) {
+    return fetch(DEV_TEXTS + name + "?ref=guncelleme&t=" + Date.now(), { cache: "no-store", headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github.raw+json" } })
+      .then(function (r) { if (r.status === 404) throw new Error("none"); if (r.status === 401 || r.status === 403) throw new Error("token"); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
+  function okRaw(src) { return typeof src === "string" && src.length < 2e6 && src.indexOf("GD_TEXTS") > -1 && /^\s*\/\*/.test(src); }
+  /* Newer texts uploaded to the developer repository ("Geliştirici deposuna gönder") reach every developer device:
+   * shown at once, and saved into the app's own text files where the app can write them. */
+  function checkDevTexts(hooks, manual) {
+    hooks = hooks || {};
+    var tok = devToken(); if (USER || !tok || !builtIn || typeof fetch === "undefined") return Promise.resolve({ texts: tok ? "skipped" : "notoken" });
+    var current = applied ? applied.id : startId;
+    return ghRaw("latest.json", tok).then(function (info) {
+      if (!isObj(info) || typeof info.id !== "string") throw new Error("bad");
+      if (info.id === current) return { texts: "same" };
+      if (!(info.time > devLocalTime())) return { texts: "localNewer" };
+      if (!/^dev-[\w.-]+\.json$/.test(info.file)) throw new Error("bad");
+      return ghRaw(info.file, tok).then(function (rec) {
+        if (!usable(rec) || rec.id !== info.id) throw new Error("bad");
+        apply(rec);
+        var raw = rec.raw || {}, wrote = Promise.resolve(false);
+        if (okRaw(raw.modern) && okRaw(raw.traditional)) {
+          if (window.gdDesktop && window.gdDesktop.writeContent) wrote = window.gdDesktop.writeContent({ modern: raw.modern, traditional: raw.traditional }).then(function (r) { return !!(r && r.ok); });
+          else if (window.gdAndroid && window.gdAndroid.writeContent) wrote = Promise.resolve(window.gdAndroid.writeContent("modern.js", raw.modern) === "ok" && window.gdAndroid.writeContent("traditional.js", raw.traditional) === "ok");
+        }
+        return wrote.catch(function () { return false; }).then(function (ok) {
+          if (!ok) { var keep = { schema: rec.schema, id: rec.id, time: rec.time, texts: rec.texts }; put("gd3.devTextUpdate", keep); } else drop("gd3.devTextUpdate");
+          try { localStorage.setItem("gd3.devTextsTime", rec.time); } catch (e) { }
+          if (hooks.refresh) hooks.refresh();
+          if (hooks.toast && !manual) hooks.toast("Geliştirici metinleri güncellendi.");
+          return { texts: "new", saved: ok };
+        });
+      });
+    }).catch(function (e) { return { texts: e.message === "token" ? "badtoken" : e.message === "none" ? "none" : "offline" }; });
+  }
+  function markLocalSave() { try { localStorage.setItem("gd3.devTextsTime", new Date().toISOString()); } catch (e) { } drop("gd3.devTextUpdate"); }
+
   return {
+    checkDevTexts: checkDevTexts, markLocalSave: markLocalSave, fingerprint: fingerprint,
     release: R, user: USER, check: check, checkDev: checkDev, textsDate: textsDate, cmp: cmp,
     dismiss: function (v) { put(DISMISS, v); },
     hasUpdate: function () { return !!applied; }

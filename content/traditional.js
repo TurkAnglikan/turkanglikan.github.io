@@ -407,23 +407,23 @@ GD_TEXTS.traditional = {
         { title: "İsa Yeruşalim kadınları ile karşılaşır", ref: "Luke 23:27-31", prayer: "Ya Rab İsa, ki kendi elemin ortasında başkaları için kaygılandın: Yas tutanları teselli eyle ve gözyaşlarımızı hakikî tövbeye çevir. Âmin." },
         { title: "İsa haça gerilir", ref: "Luke 23:33-34", prayer: "Ya Rab İsa, ki haç üzerinde Seni gerenler için dua ettin: Bize de affetmeyi öğret; ta ki, bize kötülük edenler için dua edebilelim. Âmin." },
         { title: "İsa tövbe eden haydutlara melekûtunu vadeder", ref: "Luke 23:39-43", prayer: "Ya Rab İsa, ki son anında Sana dönen haydutlara cenneti vadettin: Melekûtuna geldiğin zaman bizi de hatırla. Âmin." },
-        { title: "İsa anasına ve sevdiği şakirde seslenir", ref: "John 19:25-27", prayer: "Ya Rab İsa, ki haçın dibinde anana şakirdini, şakirdine ananı emanet ettin: Kiliseni bir aile kıl; ta ki, yalnızlara, yaşlılara ve muhtaç olanlara sahip çıkalım. Âmin." },
+        { title: "İsa Anasına ve sevdiği şakirde seslenir", ref: "John 19:25-27", prayer: "Ya Rab İsa, ki haçın dibinde Anana şakirdini, şakirdine Ananı emanet ettin: Kiliseni bir aile kıl; ta ki, yalnızlara, yaşlılara ve muhtaç olanlara sahip çıkalım. Âmin." },
         { title: "İsa haç üzerinde ölür", ref: "Luke 23:44-46", prayer: "Ya Rab İsa, ki ruhunu Babanın ellerine teslim ettin: Ölüm saatimizde biz de kendimizi itimatla Senin ellerine bırakalım. Âmin." },
         { title: "İsa kabre konur", ref: "Matt 27:57-60", prayer: "Ya Rab İsa, ki cesedin kabirde yattı ve Sebt gününde rahat etti: Bizi de hayatta ve ölümde Seninle beraber gömülüp Seninle beraber dirilmeğe hazırla. Âmin." }
       ],
       closingTitle: "Bitiş Duası",
       closing: "Ey her şeye kadir Allah, ki çok sevgili Oğlun sevince kavuşmadan önce elem çekti ve haça gerilmeden önce izzetine girmedi: Merhametle ihsan eyle ki, haç yolunda yürüyen bizler bu yolu hayat ve selâmet yolundan başka bir yol olarak bulmıyalım; Oğlun Rabbimiz İsa Mesih vasıtasiyle. Âmin.",
-      trisagion: ["Mukaddes Allah,", "Mukaddes ve Kudretli,", "Mukaddes ve Ölümsüz,", "bize merhamet eyle."]
+      trisagion: ["Mukaddes,", "Mukaddes ve Kudretli,", "Mukaddes ve Ölümsüz Allah,", "bize merhamet eyle."]
     },
 
     angelus: {
       rubric: "Angelus, Rab'bin beden alışını anan eski bir duadır. An'aneye göre kilise çanı çalınırken sabah, öğle ve akşam okunur. Paskalya mevsiminde yerine Regina Caeli okunur.",
       v1: ["Rab'bin meleği Meryem'e beşaret getirdi,", "Ve Meryem Ruhulkudüs'ten gebe kaldı."],
-      v2: ["İşte, Rab'bin cariyesi,", "Bana senin sözüne göre olsun."],
+      v2: ["İşte, Rab'bin hizmetkârı,", "Bana senin sözüne göre olsun."],
       v3: ["Ve Kelâm beden oldu,", "Ve aramızda sakin oldu."],
-      v4: ["Ey Allah'ın mukaddes anası, bizim için dua eyle,", "Ta ki, Mesih'in vaitlerine lâyık olalım."],
-      hail: "Selâm sana, ey inayetle dolu Meryem, Rab seninledir; kadınlar arasında mübareksin ve rahminin meyvesi İsa da mübarektir.",
-      hailMarian: "Mukaddes Meryem, Allah'ın anası, biz günahkârlar için şimdi ve ölüm saatimizde dua eyle. Âmin.",
+      v4: ["Ey Allah'ın mukaddes Anası, bizim için dua eyle,", "Ta ki, Mesih'in vaitlerine lâyık olalım."],
+      hail: "Selâm sana, ey lütufla dolu Meryem, Rab seninledir; kadınlar arasında mübareksin ve rahminin meyvesi İsa da mübarektir.",
+      hailMarian: "Mukaddes Meryem, Validetullah, biz günahkârlar için şimdi ve ölüm vaktimizde şefaat eyle. Âmin.",
       v4alt: ["Ya Rab, duamızı işit;", "Ve feryadımız Sana erişsin."]
     },
     reginaCaeli: {
@@ -444,9 +444,9 @@ GD_TEXTS.traditional = {
       how: ["Haçı tutun ve haç duasını okuyun.", "Davet boncuğuna geçin.", "İlk haç boncuğunda o boncuğun duasını okuyun.", "Yedi hafta boncuğunda, her boncukta bir defa hafta duasını okuyun.", "Dört takım bitince davet boncuğuna dönün; üç turdan sonra haç ile bitirin."],
       sets: {
         jesus: { name: "İsa Duası", cross: "Baba, Oğul ve Ruhulkudüs'ün ismiyle. Âmin.", invitatory: "Ya Allah, bizi kurtarmağa yetiş; ya Rab, imdadımıza koş. Baba'ya, Oğul'a ve Ruhulkudüs'e izzet olsun; ibtidada olduğu gibi, şimdi de ve daima, ebedlerden ebedlere. Âmin.",
-          cruciform: "Mukaddes Allah, Mukaddes ve Kudretli, Mukaddes ve Ölümsüz, bize merhamet eyle.", week: "Rab İsa Mesih, Allah'ın Oğlu, bana, günahkâra merhamet eyle." },
+          cruciform: "Mukaddes, Mukaddes ve Kudretli, Mukaddes ve Ölümsüz Allah, bize merhamet eyle.", week: "Allah'ın Oğlu Rab İsa Mesih, ben günahkâra merhamet eyle." },
         trisagion: { name: "Trisagion", cross: "Baba, Oğul ve Ruhulkudüs'ün ismiyle. Âmin.", invitatory: "Ya Rab, dudaklarımızı aç; ve ağzımız Senin hamdini bildirecektir.",
-          cruciform: "Baba'ya, Oğul'a ve Ruhulkudüs'e izzet olsun; ibtidada olduğu gibi, şimdi de ve daima, ebedlerden ebedlere. Âmin.", week: "Mukaddes Allah, Mukaddes ve Kudretli, Mukaddes ve Ölümsüz, bize merhamet eyle." },
+          cruciform: "Baba'ya, Oğul'a ve Ruhulkudüs'e izzet olsun; ibtidada olduğu gibi, şimdi de ve daima, ebedlerden ebedlere. Âmin.", week: "Mukaddes, Mukaddes ve Kudretli, Mukaddes ve Ölümsüz Allah, bize merhamet eyle." },
         psalms: { name: "Mezmur Niyazları", cross: "Baba, Oğul ve Ruhulkudüs'ün ismiyle. Âmin.", invitatory: "Ya Rab, dudaklarımızı aç; ve ağzımız Senin hamdini bildirecektir.",
           cruciform: "Ya Allah, içimizdeki yüreği temizle; ve Ruhulkudüs'ünü bizden alma.",
           weekList: ["Ya Rab, bize rahmetini göster; ve kurtuluşunu bize ihsan eyle.", "Ya Rab, bizi idare edenleri koru; ve Sana yalvardığımız zaman bizi merhametle işit.", "Hizmetçilerini doğruluk ile giydir; ve seçtiğin kavmi sevindir.",
@@ -460,7 +460,7 @@ GD_TEXTS.traditional = {
             ordinary: "Ya Rab, Senin ismin mukaddes kılınsın; Senin iraden olsun." } },
         hail: { name: "Selâm Sana Meryem", marian: true, cross: "Baba, Oğul ve Ruhulkudüs'ün ismiyle. Âmin.", invitatory: "Rab'bin meleği Meryem'e beşaret getirdi; ve Meryem Ruhulkudüs'ten gebe kaldı.",
           cruciform: "Baba'ya, Oğul'a ve Ruhulkudüs'e izzet olsun; ibtidada olduğu gibi, şimdi de ve daima, ebedlerden ebedlere. Âmin.",
-          week: "Selâm sana, ey inayetle dolu Meryem, Rab seninledir; kadınlar arasında mübareksin ve rahminin meyvesi İsa da mübarektir. Mukaddes Meryem, Allah'ın anası, biz günahkârlar için şimdi ve ölüm saatimizde dua eyle. Âmin." }
+          week: "Selâm sana, ey lütufla dolu Meryem, Rab seninledir; kadınlar arasında mübareksin ve rahminin meyvesi İsa da mübarektir. Mukaddes Meryem, Validetullah, biz günahkârlar için şimdi ve ölüm vaktimizde şefaat eyle. Âmin." }
       },
       endTitle: "Bitiş",
       end: "Rab'bi takdis edelim. Allah'a şükürler olsun.",

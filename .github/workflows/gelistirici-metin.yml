@@ -1,0 +1,51 @@
+# Developer edition, automatic update (runs ONLY in the private TurkAnglikan/gunluk-dua-gelistirici repository;
+# in the public repository it does nothing).
+# When new text files are uploaded to the "kaynak" branch ("Geliştirici deposuna gönder" in the app):
+#   1. the texts are checked (all offices, every day 2025–2031) — if anything fails, nothing changes;
+#   2. the developer text update is written to the "guncelleme" branch, where every developer app
+#      (Windows, Android) finds it on its next start and saves the new texts;
+#   3. the Windows developer installer is rebuilt with the new texts ("Geliştirici sürümü" workflow).
+name: Geliştirici metin güncellemesi
+
+on:
+  push:
+    branches: [kaynak]
+    paths: ["content/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: gelistirici-metin
+  cancel-in-progress: true
+
+jobs:
+  texts:
+    if: github.repository == 'TurkAnglikan/gunluk-dua-gelistirici'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Metinleri denetle
+        run: node test/smoke.js | tee smoke.txt && grep -q "^errors 0 " smoke.txt
+      - name: Geliştirici metin güncellemesini yayımla
+        run: |
+          node tools/dev-texts.js /tmp/out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/pub && mkdir /tmp/pub && cd /tmp/pub
+          git init -q -b guncelleme
+          cp -r /tmp/out/guncelleme .
+          printf 'Geliştirici metin güncellemeleri (kendiliğinden oluşturulur; elle değiştirmeyin).\n' > README.md
+          git add -A && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Geliştirici metinleri: $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" guncelleme
+      - name: Windows geliştirici kurulumunu yeniden yap
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run gelistirici.yml --ref main -f ref=kaynak -R "$GITHUB_REPOSITORY"

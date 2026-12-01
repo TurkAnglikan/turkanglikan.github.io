@@ -286,14 +286,14 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
       annunciation: "Ya Rab, yüreklerimize lütfunu dök; öyle ki, Oğlun İsa Mesih'in bir melek tarafından Bakire Meryem'e müjdelenen beden alışını bilen bizler, O'nun çarmıhı ve çektiği acılarla dirilişinin yüceliğine kavuşalım" + E3,
       mark: "Her Şeye Gücü Yeten Tanrı, müjde yazarı Markos'un eliyle kilisene Tanrı'nın Oğlu İsa Mesih'in müjdesini verdin: Bu tanıklık için Sana şükrediyor, onun gerçeğinde sağlam temellere oturalım diye dua ediyoruz" + E3,
       philipJames: "Her Şeye Gücü Yeten Tanrı, elçilerin Filipus ile Yakup'a gerçeğe tanıklık etmek için lütuf ve güç verdin: Bağışla ki, onların imanla kazandıkları zaferi anan bizler, yaşamda ve ölümde Rabbimiz İsa Mesih'in Adını yüceltelim" + E3,
-      visitation: "Göksel Baba, lütfunla beden alan Oğlun'un Bakire annesi O'nu taşımakla kutsandı, ama Senin sözünü tutmakla daha da çok kutsandı: Onun alçakgönüllülüğünün yüceltilmesini onurlandıran bizlere, onun Senin isteğine olan bağlılığını örnek almayı bağışla" + E,
+      visitation: "Göksel Baba, lütfunla beden alan Oğlun'un Bakire Annesi O'nu taşımakla kutsandı, ama Senin sözünü tutmakla daha da çok kutsandı: Onun alçakgönüllülüğünün yüceltilmesini onurlandıran bizlere, onun Senin isteğine olan bağlılığını örnek almayı bağışla" + E,
       barnabas: "Ey Tanrı, bağışla ki, kendi ününü değil kilisenin iyiliğini arayarak yoksulların yardımı ve müjdenin yayılması için yaşamını ve varlığını cömertçe veren sadık kulun Barnaba'nın örneğini izleyelim" + E,
       johnBaptist: "Her Şeye Gücü Yeten Tanrı, gözetiminle kulun Vaftizci Yahya şaşılası biçimde doğdu ve tövbeyi duyurarak Oğlun Kurtarıcımız'ın yolunu hazırlamak için gönderildi: Onun öğretisini ve kutsal yaşamını öyle izlememizi sağla ki, onun duyurusuna göre gerçekten tövbe edelim; onun örneğiyle her zaman gerçeği söyleyelim, kötülüğü cesaretle kınayalım ve gerçek uğruna sabırla acı çekelim" + E,
       peterPaul: "Her Şeye Gücü Yeten Tanrı, kutsanmış elçilerin Petrus ile Pavlus şehitlikleriyle Seni yücelttiler: Bağışla ki, onların öğretisi ve örneğiyle eğitilen ve Ruhun'la birlik içinde birbirine bağlanan kilisen, Rabbimiz İsa Mesih olan tek temel üzerinde her zaman sağlam dursun" + E3,
       maryMagdalene: "Her Şeye Gücü Yeten Tanrı, kutsanmış Oğlun Mecdelli Meryem'e beden ve zihin sağlığını geri verdi ve onu dirilişinin tanığı olmaya çağırdı: Merhametinle bağışla ki, lütfunla bütün zayıflıklarımızdan iyileşelim ve Seni O'nun hiç bitmeyen yaşamının gücünde tanıyalım" + E,
       james: "Ey lütufkâr Tanrı, bugün huzurunda kulun ve elçin Yakup'u, İsa Mesih'in Adı uğruna şehit olan On İkiler'in ilkini anıyoruz; kilisenin önderlerinin üzerine, halkın arasında ancak onunla gerçek yetkiye sahip olabilecekleri kendini adayan hizmet ruhunu dökmen için dua ediyoruz" + E,
       transfiguration: "Ey Tanrı, kutsal dağda seçilmiş tanıklara çok sevgili Oğlun'u şaşılası biçimde dönüşmüş, bembeyaz ve parıldayan giysiler içinde açıkladın: Merhametinle bağışla ki, bu dünyanın tedirginliğinden kurtulmuş olan bizler Kral'ı imanla güzelliği içinde görelim; O Seninle, ey Baba, ve Seninle, ey Kutsal Ruh, tek Tanrı olarak sonsuzlara dek yaşar ve egemenlik sürer. Amin.",
-      mary: "Ey Tanrı, beden alan Oğlun'un annesi kutsanmış Bakire Meryem'i yanına aldın: Bağışla ki, O'nun kanıyla kurtarılmış olan bizler, onunla birlikte sonsuz hükümranlığının yüceliğine ortak olalım" + E,
+      mary: "Ey Tanrı, beden alan Oğlun'un Annesi kutsanmış Bakire Meryem'i yanına aldın: Bağışla ki, O'nun kanıyla kurtarılmış olan bizler, onunla birlikte sonsuz hükümranlığının yüceliğine ortak olalım" + E,
       bartholomew: "Her Şeye Gücü Yeten sonsuz Tanrı, elçin Bartalmay'a Sözün'e gerçekten iman etme ve onu duyurma lütfunu verdin: Bağışla ki, kilisen onun iman ettiğini sevsin ve onun öğrettiğini duyursun" + E,
       holyCross: "Her Şeye Gücü Yeten Tanrı, Oğlun Kurtarıcımız İsa Mesih bütün dünyayı kendine çekmek için çarmıhta yüceltildi: Merhametinle bağışla ki, kurtuluşumuzun gizemiyle övünen bizler çarmıhımızı yüklenip O'nun ardından gitmek için lütuf bulalım" + E,
       matthew: "Göksel Baba, elçin ve müjde yazarın Matta'nın Oğlun Kurtarıcımız'ın müjdesine tanıklığı için Sana şükrediyoruz; onun örneğiyle, Rabbimiz'in ardından gitme çağrısına istekli yüreklerle uyalım diye dua ediyoruz" + E,
@@ -456,7 +456,7 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
           { title: "İsa Yeruşalim kadınlarıyla karşılaşır", ref: "Luke 23:27-31", prayer: "Ya Rab İsa, kendi acının ortasında başkaları için kaygılandın. Yas tutanları avut; gözyaşlarımızı gerçek tövbeye dönüştür." },
           { title: "İsa çarmıha gerilir", ref: "Luke 23:33-34", prayer: "Ya Rab İsa, çarmıhta seni gerenler için dua ettin. Bize de bağışlamayı öğret; bize kötülük edenler için dua edebilelim." },
           { title: "İsa tövbe eden haydutlara hükümranlığını vaat eder", ref: "Luke 23:39-43", prayer: "Ya Rab İsa, son anında Sana dönen haydutlara cenneti vaat ettin. Hükümranlığına geldiğinde bizi de an." },
-          { title: "İsa annesine ve sevdiği öğrenciye seslenir", ref: "John 19:25-27", prayer: "Ya Rab İsa, çarmıhın dibinde annesini öğrencine emanet ettin. Kiliseni bir aile kıl; yalnızlara, yaşlılara ve bakıma muhtaç olanlara sahip çıkalım." },
+          { title: "İsa Annesine ve sevdiği öğrenciye seslenir", ref: "John 19:25-27", prayer: "Ya Rab İsa, çarmıhın dibinde Anneni öğrencine, öğrencini Annene emanet ettin. Kiliseni bir aile kıl; yalnızlara, yaşlılara ve bakıma muhtaç olanlara sahip çıkalım." },
           { title: "İsa çarmıhta ölür", ref: "Luke 23:44-46", prayer: "Ya Rab İsa, ruhunu Babanın ellerine teslim ettin. Ölüm saatimizde biz de kendimizi güvenle Senin ellerine bırakalım." },
           { title: "İsa mezara konur", ref: "Matt 27:57-60", prayer: "Ya Rab İsa, bedenin mezarda yattı ve Şabat'ta dinlendi. Bizi de yaşamda ve ölümde Seninle birlikte gömülüp Seninle birlikte dirilmeye hazırla." }
         ],
@@ -470,9 +470,9 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
         v1: ["Rab'bin meleği Meryem'e müjdeyi getirdi,", "Ve Meryem Kutsal Ruh'tan gebe kaldı."],
         v2: ["İşte, ben Rab'bin kuluyum,", "Bana senin dediğin gibi olsun."],
         v3: ["Ve Söz beden oldu,", "Ve aramızda yaşadı."],
-        v4: ["Ey Tanrı'nın kutsal annesi, bizim için dua et,", "Mesih'in vaatlerine layık olalım."],
+        v4: ["Ey Tanrı'nın kutsal Annesi, bizim için dua et,", "Mesih'in vaatlerine layık olalım."],
         hail: "Selam sana, ey lütufla dolu Meryem, Rab seninledir. Kadınlar arasında kutsanmışsın, rahminin meyvesi İsa da kutsanmıştır.",
-        hailMarian: "Kutsal Meryem, Tanrı'nın annesi, biz günahkârlar için şimdi ve ölüm saatimizde dua et. Amin.",
+        hailMarian: "Kutsal Meryem, Tanrı'nın Annesi, biz günahkârlar için şimdi ve ölüm saatimizde dua et. Amin.",
         v4alt: ["Ya Rab, duamızı işit;", "Yakarışımız Sana ulaşsın."]
       },
       reginaCaeli: {
@@ -509,7 +509,7 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
               ordinary: "Ya Rab, Senin adın yüceltilsin; Senin isteğin gerçekleşsin." } },
           hail: { name: "Selam Sana Meryem", marian: true, cross: "Baba, Oğul ve Kutsal Ruh'un adıyla. Amin.", invitatory: "Rab'bin meleği Meryem'e müjdeyi getirdi; ve Meryem Kutsal Ruh'tan gebe kaldı.",
             cruciform: "Baba'ya, Oğul'a ve Kutsal Ruh'a yücelik olsun; başlangıçta olduğu gibi, şimdi ve sonsuza dek. Amin.",
-            week: "Selam sana, ey lütufla dolu Meryem, Rab seninledir. Kadınlar arasında kutsanmışsın, rahminin meyvesi İsa da kutsanmıştır. Kutsal Meryem, Tanrı'nın annesi, biz günahkârlar için şimdi ve ölüm saatimizde dua et. Amin." }
+            week: "Selam sana, ey lütufla dolu Meryem, Rab seninledir. Kadınlar arasında kutsanmışsın, rahminin meyvesi İsa da kutsanmıştır. Kutsal Meryem, Tanrı'nın Annesi, biz günahkârlar için şimdi ve ölüm saatimizde dua et. Amin." }
         },
         endTitle: "Bitiş",
         end: "Rab'be övgüler sunalım. Tanrı'ya şükürler olsun.",

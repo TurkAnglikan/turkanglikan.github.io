@@ -15,6 +15,24 @@ function stamp() { const d = new Date(), p = (n) => String(n).padStart(2, "0"); 
 ipcMain.handle("gd:info", () => ({ contentFolder: CONTENT, writable: (() => { try { fs.accessSync(CONTENT, fs.constants.W_OK); return true; } catch (e) { return false; } })() }));
 ipcMain.handle("gd:open-content", () => shell.openPath(CONTENT));
 
+// Developer texts received from the private repository: back up, then replace the two text files.
+ipcMain.handle("gd:write-content", async (_e, files) => {
+  const names = { modern: "modern.js", traditional: "traditional.js" }, ok = (t) => typeof t === "string" && t.length < 2e6 && t.includes("GD_TEXTS") && /^\s*\/\*/.test(t);
+  if (!files || !ok(files.modern) || !ok(files.traditional)) return { ok: false, error: "Geçersiz metin dosyası" };
+  try {
+    const dir = path.join(CONTENT, "yedek", stamp());
+    fs.mkdirSync(dir, { recursive: true });
+    for (const k of Object.keys(names)) {
+      const file = path.join(CONTENT, names[k]);
+      if (fs.existsSync(file)) fs.copyFileSync(file, path.join(dir, names[k]));
+      fs.writeFileSync(file + ".tmp", files[k], "utf8"); fs.renameSync(file + ".tmp", file);
+    }
+    const sw = path.join(__dirname, "sw.js");
+    if (fs.existsSync(sw)) fs.writeFileSync(sw, GD_APPLY.bumpServiceWorker(fs.readFileSync(sw, "utf8")), "utf8");
+    await session.defaultSession.clearCache();
+    return { ok: true, backup: dir };
+  } catch (err) { return { ok: false, error: String(err && err.message || err) }; }
+});
 ipcMain.handle("gd:save-texts", async (_e, overrides) => {
   const result = { applied: { modern: [], traditional: [] }, skipped: { modern: [], traditional: [] }, backup: null };
   const files = { modern: "modern.js", traditional: "traditional.js" };
