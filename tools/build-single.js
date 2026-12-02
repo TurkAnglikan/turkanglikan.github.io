@@ -13,6 +13,7 @@ html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', "")
   .replace('<link rel="icon" href="icon-192.png" type="image/png">', '<link rel="icon" type="image/png" href="data:image/png;base64,' + rd("icon-192.png").toString("base64") + '">')
   .replace('<link rel="apple-touch-icon" href="icon-192.png">', "")
   .replace('src="img/logo.png"', 'src="data:image/png;base64,' + rd("img/logo.png").toString("base64") + '"')
+  .replace('src="img/amblem.webp"', 'src="data:image/webp;base64,' + rd("img/amblem.webp").toString("base64") + '"')
   .replace('<link rel="stylesheet" href="app.css">', () => "<style>\n" + css + "\n</style>")
   .replace(/<script src="([^"]+)"><\/script>/g, (_, src) => "<script>/* " + src + " */\n" + js(rd(src)) + "\n</script>");
 const libs = ["lib/pdf.worker.min.js", "lib/pdf.min.js", "lib/sql-wasm.js", "lib/sql-wasm-bin.js"].map((f) => '<script type="text/x-gd-lib" data-src="' + f + '">' + js(rd(f)) + "</script>").join("\n");

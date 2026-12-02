@@ -1,5 +1,5 @@
 /* Offline cache. Raise VERSION after changing any file so phones fetch the new copy. */
-var VERSION = "gunluk-dua-3.5.3-gelistirme.1";
+var VERSION = "gunluk-dua-3.5.3-gelistirme.2";
 var FILES = [
   "./",
   "app.css",
@@ -34,6 +34,7 @@ var FILES = [
   "js/updates.js",
   "js/ornaments.js",
   "img/logo.png",
+  "img/amblem.webp",
   "img/cursor.png",
   "img/cursor@2x.png",
   "img/wall-phone.webp",

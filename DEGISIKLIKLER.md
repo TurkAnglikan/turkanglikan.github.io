@@ -8,6 +8,28 @@ What changed in each version. Developer versions (`-gelistirme.N`) reach the dev
 version together when the owner says so. The newest section goes at the top; the GitHub release notes are taken from this
 file automatically.
 
+## 3.5.3-gelistirme.2
+
+- **Yeni ana sayfa (dailyoffice.online düzeninde):** en üstte büyük Günlük Dua amblemi ve adı; altında yana kaydırılan
+  gün şeridi (Takvim kartı, dün, bugün ve sonraki 12 gün; her günün adı ve litürjik renk noktası; dua ettiğiniz günlerde
+  kırmızı rozet). Bir güne dokununca o günün duaları seçilir. Altında dört dua tek çerçevede (seçili olan kırmızı) ve
+  tek bir kart: dua, günün adı ve "Dua et" düğmesi. Kesintisiz gün sayısı tek satıra indi (açıklaması dokununca açılır);
+  şehir sorusu küçük bir kart olarak aşağıya indi; "Hakkında · telif bildirimi" katlandı. Telefonda ana sayfa yaklaşık
+  üçte bir daha kısa.
+- **Amblemde Türk bayrağı daha görünür:** Canterbury haçının ortasındaki rüzgâr gülünün içindeki küçük bayrak, doğru
+  oranlarla çizilmiş, altın çerçeveli daha büyük bir madalyonla değiştirildi (rüzgâr gülünün uçları görünmeye devam
+  eder). Şimdilik yalnız ana sayfadaki büyük amblemde; uygulama simgesi değişmedi.
+
+- **New home page (laid out like dailyoffice.online):** a large Günlük Dua emblem and name at the top; below it a sideways
+  day strip (a Calendar card, yesterday, today and the next 12 days, each with its name, a liturgical-colour dot and a red
+  rosette on days you prayed). Tapping a day selects that day's prayers. Then the four prayers in one frame (the chosen
+  one in red) and a single card with the prayer, the day's name and a "Dua et" button. The streak is one line (its
+  explanation opens on tap); the city question is a small card further down; "About · copyright notice" is folded. The
+  home page is about a third shorter on phones.
+- **The Turkish flag in the emblem is more visible:** the tiny flag inside the compass rose at the centre of the
+  Canterbury cross is replaced by a larger, correctly proportioned flag medallion with a gold rim (the compass points stay
+  visible). For now only in the large emblem on the home page; the app icon is unchanged.
+
 ## 3.5.3-gelistirme.1
 
 - **Ezgideki cızırtı giderildi:** ses artık çalarken canlı üretilmiyor; "Çal"a basınca bütün parça bir anda (yaklaşık
