@@ -54,7 +54,7 @@
   function todayDN() { var d = new Date(); return GD_CAL79.dn(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
   function autoOffice() { var h = new Date().getHours(); return h >= 4 && h < 11 ? "morning" : h >= 11 && h < 15 ? "midday" : h >= 15 && h < 20 ? "evening" : "compline"; }
   var state = {
-    dn: todayDN(), office: autoOffice(), reg: load("reg", "traditional"), theme: load("theme", "light"), size: load("size", 21),
+    dn: todayDN(), office: autoOffice(), reg: load("reg", "traditional"), theme: load("theme", "light"), size: load("size", window.matchMedia && matchMedia("(max-width: 560px)").matches ? 19 : 21),
     rubrics: load("rubrics", "black"), twoEvening: load("twoEvening", true), roles: load("roles", { modern: "", traditional: "", deutero: "" }), editing: false,
     view: load("homeStart", true) ? "home" : "office", chant: false, pick: null,
     devotion: null, devName: "", devPart: null, devDay: null, devPsalm: null, rosPos: 0, devOpen: false, mystSet: null
@@ -102,8 +102,11 @@
   }
 
   /* ---------- rendering ---------- */
+  /* Speaker label: the word on wide screens; on phones the liturgical marks ℣ (reader) and ℟ (people), as in printed books. */
   function row(label, text, people) {
-    return '<div class="row' + (people ? " people" : "") + '"><span class="left">' + esc(label) + "</span>" + el("span", "right", text) + "</div>";
+    var T = GD_TEXTS[state.reg], mark = label === T.who.people ? "℟" : label === T.who.leader ? "℣" : "";
+    return '<div class="row' + (people ? " people" : "") + '"><span class="left" title="' + esc(label) + '"><span class="lw">' + esc(label) + "</span>" +
+      (mark ? '<span class="lm" aria-hidden="true">' + mark + "</span>" : "") + "</span>" + el("span", "right", text) + "</div>";
   }
   /* The translations to read a book from: the one chosen for this form first, then — for books it lacks —
      any other translation in the library, except those chosen for the other form. */
@@ -279,6 +282,7 @@
     var meta = [m.seasonName];
     if (state.reg === "modern" || state.office === "morning" || state.office === "evening") meta.push(m.sub);
     $("#dayMeta").textContent = meta.filter(Boolean).join(" · ");
+    $("#dayKey").textContent = "℣ " + T.who.leader.toLocaleLowerCase("tr-TR") + " · ℟ " + T.who.people.toLocaleLowerCase("tr-TR");
     $$(".office-tab").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.office === state.office)); $(".t", b).textContent = T.officeShort[b.dataset.office]; });
     $$(".reg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.reg === state.reg)); });
     sources = []; originals = []; shownCollect = null;

@@ -8,6 +8,26 @@ What changed in each version. Developer versions (`-gelistirme.N`) reach the dev
 version together when the owner says so. The newest section goes at the top; the GitHub release notes are taken from this
 file automatically.
 
+## 3.5.3-gelistirme.1
+
+- **Ezgideki cızırtı giderildi:** ses artık çalarken canlı üretilmiyor; "Çal"a basınca bütün parça bir anda (yaklaşık
+  onda bir saniyede) hazırlanıp bir kayıt gibi çalınıyor. Eskiden uzun bölümlerde (ör. Gece Duası'ndaki Karşılıklı
+  Yakarış) yüzlerce ses düğümü aynı anda çalıştığı için telefonlar yetişemiyor ve cızırtı oluyordu; durdurulan
+  bölümlerin sesleri de arka planda birikiyordu.
+- **Telefonda daha ferah düzen:** dua sayfası başlığın hemen altında başlar (vitray resmi yalnız ana sayfada üstte
+  görünür); çerçeve ve kenar boşlukları inceldi, satırlar uzadı; telefonda varsayılan yazı boyutu 19 (önceden 21;
+  kendi boyutunu seçmiş olanlarınki değişmez); okuyan/cemaat yerine ℣ ve ℟ işaretleri (başlığın altında açıklaması
+  var); bölüm başlıklarında süsleme başlığın üstünde tek, başlık tek satır; bölümler arasında daha çok boşluk.
+  Dua sayfaları telefonda yaklaşık beşte bir daha kısa.
+
+- **Chant crackling fixed:** sound is no longer synthesised live; pressing play computes the whole piece at once (about a
+  tenth of a second) and plays it back like a recording. Long blocks (e.g. Compline's responsory) used to run hundreds of
+  sound nodes at once, which phones could not keep up with, and stopped blocks kept sounding in the background.
+- **Roomier phone layout:** prayer pages start right under the header (the window picture shows above the page only on
+  the home page); slimmer frame and margins, longer lines; default text size 19 on phones (was 21; a size you chose is
+  kept); ℣ and ℟ instead of the speaker words, with a key under the title; one emblem above each section heading so it
+  keeps to one line; more space between sections. Prayer pages are about a fifth shorter on phones.
+
 ## 3.5.2
 
 Kullanıcı sürümü: 3.5.1'den bu yana geliştirici sürümünde yapılan bütün değişiklikler.

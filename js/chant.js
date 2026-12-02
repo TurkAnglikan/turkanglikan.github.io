@@ -277,76 +277,88 @@ var GD_CHANT = (function () {
     return map;
   }
 
-  /* ---------- sound: a wordless sung "a" and a soft organ, in a stone church ---------- */
-  var AC = null, master = null, verb = null, playing = null;
+  /* ---------- sound: a wordless sung "a" and a soft organ, in a stone church ----------
+   * The whole piece is computed once into a sound buffer (additive synthesis from one-period wavetables, a small
+   * Schroeder reverb), then played back like a recording. Nothing is synthesised live, so slow phones cannot fall
+   * behind (that caused crackling in 3.5.2), and no sounds are left running when playback stops. */
+  var SR = 32000, TABLE = 2048, tables = {}, AC = null, playing = null, cache = {};
   var settings = { mix: 25, pitch: 0, speed: 100 };
-  function audio() {
-    if (AC) return AC;
-    AC = new (window.AudioContext || window.webkitAudioContext)();
-    master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination);
-    verb = AC.createConvolver(); var len = AC.sampleRate * 2.6, ir = AC.createBuffer(2, len, AC.sampleRate);
-    for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
-    verb.buffer = ir; var wet = AC.createGain(); wet.gain.value = 0.32; verb.connect(wet); wet.connect(master);
-    return AC;
+  var FORMANTS = [[650, 90, 1], [1080, 110, 0.55], [2650, 160, 0.22]];
+  function formant(F) { var a = 0.02; FORMANTS.forEach(function (v) { var x = (F - v[0]) / v[1]; a += v[2] / (1 + x * x); }); return a; }
+  function table(kind, f) {   // one period; for the organ the fundamental is an octave below (16′ + 8′ + 4′ + 2′)
+    var key = kind + Math.round(f * 10), t = tables[key]; if (t) return t;
+    t = new Float32Array(TABLE + 1); var h = [], k;
+    if (kind === "v") { for (k = 1; k * f < 5200; k++) h.push([k, formant(k * f) / Math.sqrt(k)]); }
+    else h = [[1, 0.35], [2, 0.6], [4, 0.28], [8, 0.1]];
+    var mx = 0;
+    for (var i = 0; i <= TABLE; i++) { var x = 0, ph = 2 * Math.PI * i / TABLE; h.forEach(function (q) { x += q[1] * Math.sin(q[0] * ph); }); t[i] = x; if (Math.abs(x) > mx) mx = Math.abs(x); }
+    for (i = 0; i <= TABLE; i++) t[i] /= mx || 1;
+    tables[key] = t; return t;
   }
-  function voiceNote(out, f, t, d) {
-    var g = AC.createGain(), mix = AC.createGain(); mix.gain.value = 0.5;
-    [0, 5].forEach(function (cents) {
-      var o = AC.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = cents;
-      var lfo = AC.createOscillator(), ld = AC.createGain(); lfo.frequency.value = 5.1; ld.gain.setValueAtTime(0, t); ld.gain.linearRampToValueAtTime(7, t + Math.min(0.5, d));
-      lfo.connect(ld); ld.connect(o.detune); o.connect(mix); o.start(t); o.stop(t + d + 0.2); lfo.start(t); lfo.stop(t + d + 0.2);
+  function addNote(out, tab, f, t0, d, lvl, vib) {
+    var s0 = Math.floor(t0 * SR), att = 0.05 * SR, rel = 0.1 * SR, len = Math.floor(d * SR), end = Math.min(out.length, s0 + len + rel), ph = 0, inc = f * TABLE / SR;
+    for (var i = s0; i < end; i++) {
+      var k = i - s0, env = k < att ? k / att : k < len ? 1 : 1 - (k - len) / rel;
+      var fm = vib ? 1 + 0.004 * Math.min(1, k / (0.5 * SR)) * Math.sin(2 * Math.PI * 5.1 * k / SR) : 1;
+      var j = ph | 0, fr = ph - j; out[i] += lvl * env * (tab[j] + (tab[j + 1] - tab[j]) * fr);
+      ph += inc * fm; if (ph >= TABLE) ph -= TABLE;
+    }
+  }
+  function reverb(x) {   // four parallel combs and two allpasses (Schroeder)
+    var out = new Float32Array(x.length), combs = [[0.0297, 0.80], [0.0371, 0.79], [0.0411, 0.78], [0.0437, 0.77]];
+    combs.forEach(function (c) { var n = Math.round(c[0] * SR), buf = new Float32Array(n), p = 0; for (var i = 0; i < x.length; i++) { var y = buf[p]; buf[p] = x[i] + y * c[1]; p = (p + 1) % n; out[i] += y * 0.25; } });
+    [[0.005, 0.7], [0.0017, 0.7]].forEach(function (a) { var n = Math.round(a[0] * SR), buf = new Float32Array(n), p = 0; for (var i = 0; i < out.length; i++) { var bv = buf[p], y = -a[1] * out[i] + bv; buf[p] = out[i] + a[1] * y; p = (p + 1) % n; out[i] = y; } });
+    return out;
+  }
+  function render(parts) {
+    var m = settings.mix / 100, beat = 0.46 / (settings.speed / 100), base = 220 * Math.pow(2, settings.pitch / 12), t = 0.15, marks = [], seq = [];
+    parts.forEach(function (pt, pi) {
+      if (pi) t += beat * 0.9;
+      pt.notes.forEach(function (ns, si) { ns.forEach(function (n, j) { var d = beats(n) * beat; seq.push({ f: base * Math.pow(2, semis(n, pt.clef) / 12), t: t, d: d }); marks.push({ t: t, d: d, k: pi + "-" + si + "-" + j, s: pi + "-" + si }); t += d; }); });
     });
-    [[650, 6, 1], [1080, 8, 0.5], [2650, 10, 0.18]].forEach(function (v) { var b = AC.createBiquadFilter(); b.type = "bandpass"; b.frequency.value = v[0]; b.Q.value = v[1]; var ga = AC.createGain(); ga.gain.value = v[2]; mix.connect(b); b.connect(ga); ga.connect(g); });
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.05); g.gain.setValueAtTime(1, t + Math.max(0.06, d - 0.06)); g.gain.linearRampToValueAtTime(0, t + d + 0.1);
-    g.connect(out);
+    var total = t + 2.2, dry = new Float32Array(Math.ceil(total * SR)), vL = 0.55 * (1 - m) + 0.03, oL = 0.4 * m + 0.05;
+    seq.forEach(function (q) { addNote(dry, table("v", q.f), q.f, q.t, q.d * 0.97, vL, true); addNote(dry, table("o", q.f / 2), q.f / 2, q.t, q.d, oL * 0.6, false); });
+    if (seq.length) { var fin = seq[seq.length - 1].f / 2; addNote(dry, table("o", fin / 2), fin / 2, 0.15, t - 0.15, oL * 0.25, false); }   // a quiet drone on the final
+    var wet = reverb(dry), pk = 0, i;
+    for (i = 0; i < dry.length; i++) { dry[i] = dry[i] + 0.3 * wet[i]; var a = Math.abs(dry[i]); if (a > pk) pk = a; }
+    var g = pk > 0 ? 0.8 / pk : 1; for (i = 0; i < dry.length; i++) dry[i] *= g;
+    return { data: dry, marks: marks, total: total, end: t };
   }
-  function organNote(out, f, t, d, lvl) {
-    var g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lvl, t + 0.03); g.gain.setValueAtTime(lvl, t + Math.max(0.04, d - 0.02)); g.gain.linearRampToValueAtTime(0, t + d + 0.06);
-    [[1, 0.6], [2, 0.28], [4, 0.1], [0.5, 0.35]].forEach(function (h) { var o = AC.createOscillator(); o.type = "sine"; o.frequency.value = f * h[0]; var ga = AC.createGain(); ga.gain.value = h[1]; o.connect(ga); ga.connect(g); o.start(t); o.stop(t + d + 0.1); });
-    g.connect(out);
-  }
+  function audio() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); return AC; }
   function stop() {
     if (!playing) return;
     var p = playing; playing = null; cancelAnimationFrame(p.raf);
-    try { p.bus.gain.setTargetAtTime(0, AC.currentTime, 0.05); setTimeout(function () { p.bus.disconnect(); }, 400); } catch (e) { }
+    try { p.gain.gain.setTargetAtTime(0, AC.currentTime, 0.04); p.src.stop(AC.currentTime + 0.2); } catch (e) { }
     p.btn.setAttribute("aria-pressed", "false"); p.btn.querySelector(".ch-play__t").textContent = "Çal";
     p.root.querySelectorAll(".is-on").forEach(function (e) { e.classList.remove("is-on"); });
   }
-  function play(parts, id, btn, root, map) {
+  function play(parts, id, btn, root, map, ckey) {
+    stop(); audio(); if (AC.resume) AC.resume();   // resumed inside the tap, as phones require
     map = map || { note: {}, text: {} };
-    stop(); audio(); if (AC.resume) AC.resume();
-    var m = settings.mix / 100, beat = 0.46 / (settings.speed / 100);
-    var bus = AC.createGain(); bus.connect(master); bus.connect(verb);
-    var vo = AC.createGain(); vo.gain.value = 0.55 * (1 - m) + 0.02; vo.connect(bus);
-    var og = AC.createGain(); og.gain.value = 0.35 * m + 0.04; og.connect(bus);
-    var base = 220 * Math.pow(2, settings.pitch / 12), t = AC.currentTime + 0.15, start = t, marks = [], lastF = base;
-    parts.forEach(function (pt, pi) {
-      if (pi) t += beat * 0.9;
-      pt.notes.forEach(function (ns, si) {
-        ns.forEach(function (n, j) {
-          var d = beats(n) * beat, f = base * Math.pow(2, semis(n, pt.clef) / 12);
-          voiceNote(vo, f, t, d * 0.97); organNote(og, f, t, d, 0.5); lastF = f;
-          marks.push({ t: t, d: d, n: map.note[pi + "-" + si + "-" + j], s: map.text[pi + "-" + si] }); t += d;
-        });
-      });
-    });
-    organNote(og, lastF / 2, start, t - start, 0.2);   // a quiet drone on the final under the whole piece
+    var sig = ckey + "|" + settings.mix + "|" + settings.pitch + "|" + settings.speed, r = cache[sig];
+    if (!r) { r = render(parts); var keys = Object.keys(cache); if (keys.length > 8) delete cache[keys[0]]; cache[sig] = r; }
+    var buf = AC.createBuffer(1, r.data.length, SR); (buf.copyToChannel ? buf.copyToChannel(r.data, 0) : buf.getChannelData(0).set(r.data));
+    var src = AC.createBufferSource(), gain = AC.createGain(); src.buffer = buf; src.connect(gain); gain.connect(AC.destination);
+    var t0 = AC.currentTime + 0.05; src.start(t0);
     btn.setAttribute("aria-pressed", "true"); btn.querySelector(".ch-play__t").textContent = "Durdur";
-    var p = { bus: bus, btn: btn, root: root, raf: 0 }; playing = p;
+    var p = { src: src, gain: gain, btn: btn, root: root, raf: 0 }; playing = p;
+    src.onended = function () { if (playing === p) stop(); };
+    var marks = r.marks.map(function (mk) { return { t: t0 + mk.t, d: mk.d, n: map.note[mk.k], s: map.text[mk.s] }; }), endT = t0 + r.end;
     var tick = function () {
       if (playing !== p) return;
       var now = AC.currentTime, cur = null;
       marks.forEach(function (mk) { if (now >= mk.t && now < mk.t + mk.d) cur = mk; });
       root.querySelectorAll(".is-on").forEach(function (e) { if (!cur || (e.id !== cur.s && e.id !== cur.n)) e.classList.remove("is-on"); });
       if (cur) { [cur.s, cur.n].forEach(function (x) { var e = x && document.getElementById(x); if (e) e.classList.add("is-on"); }); }
-      if (now < t + 0.2) p.raf = requestAnimationFrame(tick); else stop();
+      if (now < endT + 0.1) p.raf = requestAnimationFrame(tick);
+      else root.querySelectorAll(".is-on").forEach(function (e) { e.classList.remove("is-on"); });
     };
     p.raf = requestAnimationFrame(tick);
   }
 
   /* ---------- in the page ---------- */
   var specs = [], built = [], maps = [];
-  function reset() { stop(); specs = []; built = []; maps = []; }
+  function reset() { stop(); specs = []; built = []; maps = []; cache = {}; }
   /* Returns a placeholder; mount() draws it once it is in the page. */
   function placeholder(parts) {
     var id = specs.length; specs.push(parts);
@@ -360,12 +372,12 @@ var GD_CHANT = (function () {
   function onClick(e, root) {
     var b = e.target.closest && e.target.closest("[data-chant-play]"); if (!b) return false;
     var k = +b.dataset.chantPlay;
-    if (playing && playing.btn === b) stop(); else if (built[k]) { try { play(built[k], "ch" + k, b, root, maps[k]); } catch (err) { b.querySelector(".ch-play__t").textContent = "Ses çalınamadı"; } }
+    if (playing && playing.btn === b) stop(); else if (built[k]) { try { play(built[k], "ch" + k, b, root, maps[k], "b" + k); } catch (err) { b.querySelector(".ch-play__t").textContent = "Ses çalınamadı"; } }
     return true;
   }
   function setSettings(s) { for (var k in s) if (Object.prototype.hasOwnProperty.call(settings, k)) settings[k] = +s[k]; }
 
   return { syllables: syllables, splitWord: splitWord, analyse: analyse, setPart: setPart, placeholder: placeholder, mount: mount, redraw: redraw,
-    onClick: onClick, reset: reset, stop: stop, settings: settings, setSettings: setSettings, _tones: TONES };
+    onClick: onClick, reset: reset, stop: stop, settings: settings, setSettings: setSettings, _tones: TONES, _render: render };
 })();
 if (typeof module !== "undefined") module.exports = GD_CHANT;

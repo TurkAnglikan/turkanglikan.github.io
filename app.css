@@ -679,3 +679,38 @@ a.btn { text-decoration: none; }
 :root[data-theme="dark"] .ch-clef { stroke: #c4566a; }
 :root[data-theme="dark"] .ch-role, :root[data-theme="dark"] .ch-n.is-on, :root[data-theme="dark"] .ch-sy.is-on { fill: #e2808a; }
 :root[data-theme="dark"] .ch-play { color: #e2808a; border-color: #e2808a; }
+
+/* ═════ 3.5.3: a roomier layout — more text at first glance on phones, clearer separation between the parts ═════ */
+.book .row .lm { display: none; }
+.office-title__key { display: none; }
+.book p { margin: .55em 0; }
+.book .row { margin: .32em 0; }
+.book .rubric { margin: .8em 0 .5em; }
+.book h2 { padding-top: 2em; }
+@media (max-width: 560px) {
+  /* speakers: ℣ and ℟ in a narrow column instead of the words */
+  .book .row { column-gap: .55em; }
+  .book .row .left { flex: 0 0 1.1em; font-size: .95em; font-style: normal; color: var(--glass-red); text-align: center; }
+  .book .row .lw { display: none; }
+  .book .row .lm { display: inline; font-family: var(--font-book); }
+  .book .row:not(:has(.lm)) .lw { display: inline; font-size: .7em; font-style: italic; color: var(--ink-soft); }
+  .office-title__key { display: block; margin: .35em 0 0; font-size: .8em; color: var(--glass-red); letter-spacing: .02em; }
+  /* section headings: one line, smaller roundels, more air above */
+  /* one emblem centred above the heading instead of one on each side, so the heading keeps to one line */
+  .book h2.sec-h { flex-direction: column; gap: .3em; letter-spacing: .07em; font-size: 1em; padding-top: 2.2em; line-height: 1.3; }
+  .book h2.sec-h .orn--r { display: none; }
+  .book h2.sec-h .orn { width: 1.55em; height: 1.55em; }
+  .book { line-height: 1.52; }
+  .book h3 { letter-spacing: .07em; }
+  .book .rubric { font-size: .76em; }
+  .dropcap { width: 2.3em; height: 2.3em; margin: .25em .5em 0 0; }
+  .dropcap__l { font-size: 2em; }
+}
+/* Phones: the windows show above the page only on the home page; prayers start right under the header */
+@media (max-width: 520px) {
+  .page { max-width: calc(100% - .9rem); padding-left: calc(var(--gutter) + .05rem); padding-right: calc(var(--gutter) + .05rem); }
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  :root[data-view="office"] .page { margin-top: .5rem; margin-bottom: 4rem; }
+  :root[data-view="home"] .page { margin-top: clamp(4rem, 18vh, 11rem); }
+}
