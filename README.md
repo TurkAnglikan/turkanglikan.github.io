@@ -39,12 +39,15 @@ Building: `node tools/build-www.js [www|electron] [user|developer]`, `node tools
 
 ## Features
 
-- **Calendar** (button in the header, or click the date): month view for the calendar of the selected form (1662 or 1979). Colours: plain = no feast, beige = lesser feast or commemoration (black-letter day), pink = principal feast or holy day (red-letter day). The bar under each date shows the liturgical colour. Hover or focus a day to see its name.
+- **Calendar** (button in the header, or click the date): month view for the calendar of the selected form (1662 or 1979). Colours: plain = no feast, beige = lesser feast or commemoration (black-letter day), pink = principal feast or holy day (red-letter day). The bar under each date shows the liturgical colour. Tap a day once to see its date, name, liturgical colour, season and rank below the calendar; tap it again (or press *Bu günün dualarını aç*, or double-click) to open its prayers.
 - **Settings (Aa):** light / sepia / dark theme; text size (slider or A− / A+); rubric colour black or red; one or two evening readings (modern).
 - **Ctrl+F** (or the Ara button) searches inside the current office, with a match count, ↑ / ↓ (or Enter / Shift+Enter) and Esc to close. **Ctrl+C / Ctrl+V / Ctrl+A** work everywhere, and right-click gives Copy / Paste in the desktop app.
 - **Bible library:** upload translations and choose which one is used for modern readings, traditional readings and traditional deuterocanonical readings. Without a translation, each office lists its passages at the bottom with links.
 - **Edit mode:** change any text in the app itself (see *Editing texts*).
 - Arrow keys ← / → move between days.
+- **Share the day's collect:** *Bugünün duasını paylaş* under the feast line on the home page, and a small icon (a cream prayer card with a crimson cross and a gilded arrow, in the emblems' stained-glass colours) beside the *Günün Duası* heading in Morning and Evening Prayer. A card is drawn on the device each time from the text as it is then — the chosen form, text updates and edits included — in the look of the office page (crimson-and-gold frame, chalice roundel, gothic drop cap, liturgical colour, the app's name). A preview opens first; *Paylaş* hands it to the phone's share menu (any app). Where there is no share menu (the Windows app, some browsers) the picture is saved and copied, ready to paste. Only the collect is shared, never Bible text.
+- **Chant view (ezgili okuma):** the music note beside the day's name turns it on. Sung parts appear on a red four-line staff with square notes above the syllables, each with a play button (a wordless voice and/or organ gives the pitch and rhythm; tone colour, pitch and speed can be set); every other text stays as usual. Tones: John Merbecke, *The Booke of Common Praier Noted* (1550, from Andrew Dunning's CC0 transcription) for the versicles and responses, Gloria Patri, Praise ye the Lord / Alleluia, Kyrie and suffrages; the traditional English Litany chant (The Hymnal 1982, S 67, public domain) for the Great Litany. Nothing is stored as fixed notes: `js/chant.js` splits the current text into Turkish syllables, finds the word stress and applies each tone's rule, so edits and text updates are sung too. Hidden in edit mode.
+- **The screen stays on** while an office or devotion is open (Android: the app keeps the screen awake; browsers and the Windows app: the Wake Lock API). Leaving the office lets the screen sleep again.
 
 ## Design
 
@@ -59,7 +62,7 @@ The whole app follows the stained-glass windows of the wallpaper: crimson, gold,
 
 ## Uploading Bible texts
 
-Settings → **Çeviri yükle…** → drag files in or click to choose (several files at once is fine, e.g. one USFM file per book). The app detects the format, shows how many books and verses it found, and asks for a name and a role. Supported formats:
+Settings → **Çeviri yükle…** → drag files in or click to choose (several files at once is fine, e.g. one USFM file per book). The app detects the format and shows a report — Old and New Testament books found and missing, chapters that may be incomplete, a sample verse — then asks for a name and a role. If nothing is found it shows the file's first lines and what it looks for. Books missing from the chosen translation are read from another translation in the library (never one chosen for the other form), otherwise shown as links. Supported formats:
 
 | Format | Notes |
 |---|---|
@@ -69,8 +72,10 @@ Settings → **Çeviri yükle…** → drag files in or click to choose (several
 | Zefania XML | Common in free Bible software. |
 | JSON | This app's own format `{meta:{name}, books:{GEN:{"1":{"1":"…"}}}}`, verse lists `[{book, chapter, verse, text}]`, nested `{Genesis:{"1":["…"]}}`, and getBible-style files. |
 | CSV / TSV | Columns book, chapter, verse, text (header optional; Turkish headers kitap, bölüm, ayet, metin work too). |
-| Plain text (`.txt`, UTF-8) | One entry per line, any mix of: a verse `Yaratılış 1:1 Başlangıçta…`; a passage `Matta 6:9–13 Ey göklerde olan…` (several verses without numbers); a whole chapter `Mezmur 95 Gelin, RAB'be…`. Passages and chapters are shown whole wherever a reading starts within them; psalms and canticles given this way are set in half-lines at each new capitalised line. Separate verses give the most exact readings. |
-| PDF | Any PDF with selectable text in the plain-text layout above. Scanned PDFs (pictures of pages) can’t be read. |
+| Plain text (`.txt`) | Either one entry per line — a verse `Yaratılış 1:1 Başlangıçta…`, a passage `Matta 6:9–13 Ey göklerde olan…` (several verses without numbers) or a whole chapter `Mezmur 95 Gelin, RAB'be…` — **or** laid out like a printed Bible: a book title line (`YARATILIŞ`, `MATTA İNCİLİ`, `Pavlus'un Romalılar'a Mektubu`), chapter headings (`1. Bölüm`, `BÖLÜM 1`, `Bap 1`, `Chapter 1`, `Yaratılış 1` or a lone number) and verse numbers at line starts or inside paragraphs (`1 Başlangıçta … 2 Yer boştu…`, also `1.`, `(1)`, `[1]`, glued `2Yer`). Numbers count as verse numbers only when they continue the sequence; short section headings are dropped. UTF-8 or the old Turkish Windows encoding (detected). |
+| Word (`.docx`), web page (`.html`) | Turned into lines and read like plain text. |
+| MyBible, e-Sword, MySword | Translations made for these Bible programs: MyBible (`….SQLite3`, also zipped), e-Sword (`.bblx`, `.bbli`) and MySword (`.bbl.mybible`). They are small SQLite databases, read on the device with sql.js (loaded only when such a file is chosen). Strong's numbers, notes and formatting are removed. Paid or locked modules keep their text encrypted and can't be read; commentaries and dictionaries are recognised and refused with an explanation. |
+| PDF | Any PDF with selectable text, in either plain-text layout (raised verse numbers and large chapter numbers are handled). Scanned PDFs (pictures of pages) can't be read; the app says so and suggests what to do. |
 
 Book names can be in KKDEU, 1941 or English form, abbreviations, USFM codes or 1–66 numbers. Translations are stored on the device (IndexedDB) and can be renamed or deleted.
 
@@ -160,6 +165,10 @@ The download buttons point at `releases/latest/download/<name>`, so they always 
 
 **Later: app stores.** Google Play needs the Capacitor steps below (Android Studio, a signed bundle, a one-off developer fee). Apple's App Store needs a Mac with Xcode and a paid developer account. The Microsoft Store accepts the Windows build.
 
+## Changes
+
+Each version's changes are listed in `DEGISIKLIKLER.md` (Turkish and English, newest first). The developer build copies the matching section into the notes of its GitHub release.
+
 ## Building
 
 ```
@@ -187,6 +196,8 @@ iOS works the same way with `npx cap add ios` on a Mac with Xcode. When you chan
 - Design: after dailyoffice2019.com (MIT). Fonts: Libre Caslon Text (SIL OFL, `fonts/OFL.txt`), Grenze Gotisch for drop caps (SIL OFL, `fonts/OFL-GrenzeGotisch.txt`). Logo, wallpaper and cursor images supplied by the project.
 - Bible links: bible.com versions 2308 (KKDEU) and 2028 (KMEYA).
 - PDF reading: pdf.js 3.11 (Apache 2.0, `lib/pdfjs-LICENSE.txt`).
+- Chant: John Merbecke, *The Booke of Common Praier Noted* (1550), transcription by Andrew Dunning (CC0, github.com/sarum-chant/bcp-noted); The Great Litany, The Hymnal 1982 S 67 (© 1927 Wallace Goodrich, public domain).
+- MyBible / e-Sword / MySword reading: sql.js 1.13 (MIT, `lib/sqljs-LICENSE.txt`); its WebAssembly part is kept as text in `lib/sql-wasm-bin.js` so nothing has to be fetched.
 
 ## Please review
 

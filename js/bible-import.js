@@ -2,7 +2,9 @@
  *   { meta: { name }, books: { USFM: { "chapter": { "verse": "text" } } } }
  * Supported: the app's own JSON; other JSON layouts (nested objects, verse lists, getBible-style);
  * USFM (.usfm/.sfm, one or many files); USX; OSIS XML; Zefania XML; CSV/TSV (book, chapter, verse, text);
- * plain text lines such as "Yaratılış 1:1 Başlangıçta..." or "GEN 1:1 ...".
+ * plain text lines such as "Yaratılış 1:1 Başlangıçta..." or "GEN 1:1 ...";
+ * laid-out text as printed Bibles have it (book heading, chapter headings, verse numbers at line starts or inside
+ * paragraphs), which is also what PDF, Word (.docx) and web pages (.html) turn into.
  */
 var GD_IMPORT = (function () {
   var NAMES = typeof GD_NAMES !== "undefined" ? GD_NAMES : require("../content/names.js");
@@ -13,6 +15,8 @@ var GD_IMPORT = (function () {
       .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
   }
   function clean(s) { return entities(String(s).replace(/<note\b[\s\S]*?<\/note>/gi, "").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(); }
+  function merge(out, src) { Object.keys(src).forEach(function (b) { Object.keys(src[b]).forEach(function (c) { Object.keys(src[b][c]).forEach(function (v) { put(out, b, c, v, src[b][c][v]); }); }); }); }
+  function mergeRanges(r, src) { Object.keys(src).forEach(function (b) { var x = r[b] || (r[b] = {}); Object.keys(src[b]).forEach(function (c) { var y = x[c] || (x[c] = {}); Object.keys(src[b][c]).forEach(function (v) { y[v] = src[b][c][v]; }); }); }); }
   function put(out, book, c, v, text) {
     if (!book || !c || !v) return;
     text = String(text).replace(/\s+/g, " ").trim(); if (!text) return;
@@ -118,6 +122,18 @@ var GD_IMPORT = (function () {
       });
     }
     else if (Array.isArray(obj.verses)) fromList(obj.verses);
+    else if (obj.resultset && obj.resultset.row) obj.resultset.row.forEach(function (r) { var f = r.field || r; var book = NAMES.resolve(String(f[1])); if (book) { put(out, book, f[2], f[3], f[4]); n++; } });
+    else if (Array.isArray(obj) && obj.length && obj[0] && Array.isArray(obj[0].chapters)) {
+      // [{ name|abbrev|book, chapters: [["v1", "v2"], …] or [{chapter, verses:[…]}] }]
+      obj.forEach(function (bk, i) {
+        var book = NAMES.resolve(String(bk.name || bk.book || bk.abbrev || bk.id || "")) || (obj.length === 66 || obj.length === 27 && i < 27 ? NAMES.order[(obj.length === 27 ? 39 : 0) + i].usfm : null);
+        if (!book) return;
+        bk.chapters.forEach(function (chp, ci) {
+          if (Array.isArray(chp)) chp.forEach(function (t, vi) { put(out, book, ci + 1, vi + 1, typeof t === "object" ? (t.text || t.t) : t); n++; });
+          else (chp.verses || []).forEach(function (vv, vi) { put(out, book, chp.chapter || ci + 1, vv.verse || vi + 1, typeof vv === "object" ? vv.text : vv); n++; });
+        });
+      });
+    }
     else if (Array.isArray(obj)) fromList(obj);
     else fromNested(obj);
     return n;
@@ -175,6 +191,114 @@ var GD_IMPORT = (function () {
     return n;
   }
 
+  /* ---------- book titles as printed ("MATTA İNCİLİ", "Pavlus'un Romalılar'a Mektubu", "Yuhanna'nın Birinci Mektubu") ---------- */
+  var ORD = { birinci: "1", ikinci: "2", ucuncu: "3", first: "1", second: "2", third: "3" };
+  function resolveTitle(line) {
+    var l = String(line).replace(/[“”"«»]/g, "").replace(/\s+/g, " ").trim();
+    if (!l || l.length > 70 || /^\d+$/.test(l) || /[.;!?]$/.test(l) && l.split(" ").length > 4) return null;
+    var direct = NAMES.resolve(l); if (direct) return direct;
+    var words = l.split(" ").filter(Boolean), ord = "";
+    var keep = words.map(function (w) { return w.replace(/[’'][a-zçğıöşüâîû]+$/i, "").replace(/[’']$/, ""); }).filter(function (w) {
+      var k = NAMES.norm(w);
+      if (ORD[k]) { ord = ORD[k]; return false; }
+      return !/^(incili|incil|kitabi|kitap|mektubu|mektup|mektuplari|elci|elcinin|gelen|uyarinca|gore|the|book|of|gospel|according|to|epistle|letter|st|saint|aziz|kutsal|mukaddes|tarafindan|yazilan|kisim|pavlus|paul)$/.test(k);
+    });
+    if (!keep.length || keep.length > 3) return null;
+    return NAMES.resolve((ord ? ord + " " : "") + keep.join(" ")) || (keep.length > 1 && NAMES.resolve((ord ? ord + " " : "") + keep[keep.length - 1])) || null;
+  }
+
+  /* ---------- laid-out text: the way Bibles are printed ----------
+   * Book headings on their own line; chapter headings ("1. Bölüm", "BÖLÜM 1", "Bap 1", "Chapter 1", "Yaratılış 1",
+   * or a lone number); verse numbers at the start of lines or inside paragraphs ("1 Başlangıçta … 2 Yer …",
+   * also "1.", "(1)", "[1]" or glued "2Yer"). Numbers are only taken as verse numbers when they continue the
+   * sequence, so ordinary numbers in the text are left alone. Short title lines just before a verse are dropped. */
+  var RE_CH_HEAD = /^(?:(\d{1,3})\s*\.?\s*(?:bölüm|bolum|bap|bab|kısım|fasıl|fasil|chapter|kapitel|ch\.?)|(?:bölüm|bolum|bap|bab|kısım|fasıl|fasil|chapter|kapitel|ch\.?)\s*(\d{1,3}))\s*\.?$/i;
+  function laidOut(text, out) {
+    var lines = text.split(/\r?\n/).map(function (l) { return l.replace(/[\u00a0\t]+/g, " ").replace(/\s+/g, " ").trim(); }).filter(Boolean);
+    var book = null, ch = 0, v = 0, n = 0, pending = null, buf = "";
+    function flush() { if (book && ch && v && buf.trim()) { put(out, book, ch, v, buf); n++; } buf = ""; }
+    function newChapter(c) { flush(); ch = c; v = 0; pending = null; }
+    function startVerse(num) { flush(); v = num; if (num !== 1) pending = null; }
+    // A token is a verse number if it continues the sequence (a missing verse or two is allowed).
+    function isNext(num) { if (pending && num === 1) return true; return v > 0 ? num > v && num <= v + 3 : num === 1; }
+    function startsWithVerse(l) { var m = l.match(/^[\[(]?(\d{1,3})[\])]?[.:)]?\s*(?=\S)/); return m && isNext(+m[1]) ? m : null; }
+    function feed(l) {
+      // split a paragraph at verse numbers that continue the sequence
+      var re = /(^|[\s(\[])[\[(]?(\d{1,3})[\])]?(?:[.:)]\s*|\s+|(?=[A-ZÇĞİÖŞÜa-zçğıöşü"“'‘(]))/g, last = 0, m;
+      while ((m = re.exec(l))) {
+        var num = +m[2], at = m.index + m[1].length;
+        if (!ch || !isNext(num)) continue;
+        if (at > 0 && v > 0 && num !== v + 1) continue;   // inside a line only the very next number counts
+        if (pending && num === 1) newChapter(pending);
+        buf += " " + l.slice(last, at); startVerse(num); last = re.lastIndex;
+      }
+      buf += " " + l.slice(last);
+    }
+    // Does a verse 1 follow soon (after a title line or two)? Then a lone number before it is a chapter number.
+    function verseOneAhead(i) {
+      for (var k = i + 1; k < Math.min(lines.length, i + 4); k++) {
+        var t = lines[k];
+        if (/^[\[(]?1(?:[\])]|[.:)])?\s+\S/.test(t)) return true;
+        if (/^\d{1,3}$/.test(t) || (t.split(" ").length <= 7 && !/[.,;:!?…]$/.test(t))) continue;
+        return false;
+      }
+      return false;
+    }
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i], next = lines[i + 1] || "", m, b;
+      // "1:1 text" inside a known book
+      if (book && (m = l.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})\s+(.+)$/)) && (+m[1] === ch || +m[1] === ch + 1 || !ch)) {
+        if (+m[1] !== ch) newChapter(+m[1]); startVerse(+m[2]); feed(m[3]); continue;
+      }
+      // chapter heading
+      if ((m = l.match(RE_CH_HEAD))) { if (book) newChapter(+(m[1] || m[2])); continue; }
+      // "Book 3" — a chapter heading, or a running page header
+      if ((m = l.match(/^(.{2,40}?)\s+(\d{1,3})$/)) && (b = resolveTitle(m[1]))) {
+        var c = +m[2];
+        if (b !== book) { flush(); book = b; ch = 0; v = 0; newChapter(c); }
+        else if (c === ch + 1) pending = c;          // confirmed by the next verse 1
+        continue;
+      }
+      // book heading
+      if (l.length <= 60 && !/\d/.test(l.replace(/^(?:[1-3]|I{1,3})\.?\s/, "")) && (b = resolveTitle(l))) {
+        if (b !== book) { flush(); book = b; ch = 0; v = 0; pending = null; }
+        continue;
+      }
+      if (!book) continue;
+      // lone number: a chapter number, a verse number on its own line, or a page number
+      if ((m = l.match(/^[\[(]?(\d{1,3})[\])]?\.?$/))) {
+        var num = +m[1];
+        if (ch && num === ch + 1 && verseOneAhead(i)) { newChapter(num); continue; }
+        if (ch && v && num > v && num <= v + 3) { startVerse(num); continue; }
+        if (!ch) { newChapter(num); continue; }
+        if (num === ch + 1) { pending = num; continue; }
+        continue;                                     // page number
+      }
+      if (!ch) { if (startsWithVerse(l)) newChapter(1); else continue; }
+      // a short title line right before a verse is a section heading, not text
+      if (l.split(" ").length <= 7 && !/[.,;:!?…]$/.test(l) && startsWithVerse(next) && !startsWithVerse(l) && (v || /^[\[(]?1\b/.test(next))) continue;
+      // verse 1 again with no heading: a new chapter has begun
+      var sm = l.match(/^[\[(]?(\d{1,3})[\])]?[.:)]?\s*(?=\S)/);
+      if (sm && +sm[1] === 1 && v > 1 && !pending) newChapter(ch + 1);
+      // a large chapter number printed at the start of the first line of a chapter ("2 Gök ile yer…")
+      if (sm && +sm[1] === ch + 1 && v > 1 && !isNext(+sm[1])) { newChapter(ch + 1); startVerse(1); feed(l.slice(sm[0].length)); continue; }
+      // text right after a chapter number with no verse number: that is verse 1
+      if (pending && !startsWithVerse(l)) { newChapter(pending); startVerse(1); feed(l); continue; }
+      if (!v && !startsWithVerse(l)) { startVerse(1); feed(l); continue; }
+      feed(l);
+    }
+    flush();
+    return n;
+  }
+  /* Web pages and Word documents become plain lines first. */
+  function htmlToText(t) {
+    return entities(t.replace(/<(script|style|head)\b[\s\S]*?<\/\1>/gi, "").replace(/<sup\b[^>]*>/gi, " ").replace(/<\/sup>/gi, " ")
+      .replace(/<(br|\/p|\/div|\/h[1-6]|\/li|\/tr|p|div|h[1-6]|li|tr)\b[^>]*>/gi, "\n").replace(/<[^>]+>/g, ""));
+  }
+  function docxToText(xml) {
+    return entities(xml.replace(/<w:tab\/>/g, " ").replace(/<w:br\/>/g, "\n").replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, ""));
+  }
+
   /* Read one or more {name, text} files. Returns {books, meta, stats, format}. */
   function read(files) {
     var out = {}, formats = {}, meta = {}, ranges = {};
@@ -187,8 +311,15 @@ var GD_IMPORT = (function () {
       if (!n && /<usx\b/i.test(head)) { n = usx(t, out); fmt = "USX"; }
       if (!n && /<osis\b/i.test(head)) { n = osis(t, out); fmt = "OSIS"; var w = t.match(/<title>([^<]+)<\/title>/); if (w && !meta.name) meta.name = clean(w[1]); }
       if (!n && /<XMLBIBLE\b/i.test(head)) { n = zefania(t, out); fmt = "Zefania XML"; var z = t.match(/<title>([^<]+)<\/title>/i); if (z && !meta.name) meta.name = clean(z[1]); }
+      if (!n && f.docx) { t = docxToText(t); }
+      else if (!n && /^\s*<(?:!doctype html|html|body|p|div)\b/i.test(head)) { t = htmlToText(t); }
       if (!n) { n = table(t, out); if (n) fmt = "CSV/TSV"; }
-      if (!n) { n = plain(t, out, ranges); if (n) fmt = "Düz metin"; }
+      if (!n) {
+        // Try both text readers and keep whichever finds more: one line per verse, or a laid-out Bible.
+        var a = {}, ar = {}, na = plain(t, a, ar), b = {}, nb = laidOut(t, b);
+        if (nb > na * 1.2 && nb > 0) { merge(out, b); n = nb; fmt = f.docx ? "Word belgesi" : f.html ? "Web sayfası" : f.pdf ? "PDF metni" : "Düzenli metin (kitap, bölüm ve ayet numaraları)"; }
+        else if (na) { merge(out, a); mergeRanges(ranges, ar); n = na; fmt = "Düz metin (her satırda bir ayet)"; }
+      }
       if (fmt && n) formats[fmt] = (formats[fmt] || 0) + n;
     });
     var bookCount = Object.keys(out).length, verses = 0;
@@ -198,6 +329,60 @@ var GD_IMPORT = (function () {
     return { books: out, ranges: passages ? ranges : null, meta: meta, format: Object.keys(formats).join(", "), stats: { books: bookCount, verses: verses, deutero: deutero, passages: passages } };
   }
 
-  return { read: read };
+  /* What a translation contains, for the report shown after reading: the Old and New Testament books found,
+     the missing ones, chapters that look incomplete, and a sample verse. */
+  function survey(books, reg) {
+    var ot = [], nt = [], dc = [], missOT = [], missNT = [], gaps = [];
+    NAMES.order.forEach(function (b, i) {
+      var have = books[b.usfm], name = reg === "traditional" ? b.t : b.m;
+      if (b.deutero) { if (have) dc.push(name); return; }
+      if (i < 39) (have ? ot : missOT).push(name); else (have ? nt : missNT).push(name);
+      if (have) Object.keys(have).forEach(function (c) {
+        var vs = Object.keys(have[c]).map(Number).sort(function (a, z) { return a - z; });
+        if (vs.length && vs[vs.length - 1] - vs.length > 2) gaps.push(name + " " + c);
+      });
+    });
+    var sample = null;
+    [["JHN", "3", "16"], ["PSA", "23", "1"], ["GEN", "1", "1"], ["MAT", "1", "1"]].some(function (x) {
+      var t = books[x[0]] && books[x[0]][x[1]] && books[x[0]][x[1]][x[2]];
+      if (t) sample = { ref: (reg === "traditional" ? NAMES.books[x[0]].t : NAMES.books[x[0]].m) + " " + x[1] + ":" + x[2], text: t };
+      return !!t;
+    });
+    return { ot: ot, nt: nt, dc: dc, missOT: missOT, missNT: missNT, gaps: gaps, sample: sample };
+  }
+  /* Text files saved in old Turkish Windows encoding become readable too. */
+  function decode(buf) {
+    var u = new TextDecoder("utf-8").decode(buf), bad = (u.match(/\uFFFD/g) || []).length;
+    if (bad > 3) { try { return new TextDecoder("windows-1254").decode(buf); } catch (e) { } }
+    return u;
+  }
+  /* Word (.docx): read word/document.xml from the zip with the browser's own decompressor. */
+  function unzipEntry(buf, wanted) {
+    var d = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1;
+    for (var i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (d.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) return Promise.reject(new Error("Word dosyası açılamadı"));
+    var cnt = d.getUint16(eocd + 10, true), off = d.getUint32(eocd + 16, true);
+    for (var k = 0; k < cnt; k++) {
+      var nlen = d.getUint16(off + 28, true), xlen = d.getUint16(off + 30, true), clen = d.getUint16(off + 32, true);
+      var name = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nlen));
+      if (name === wanted) {
+        var method = d.getUint16(off + 10, true), size = d.getUint32(off + 20, true), loc = d.getUint32(off + 42, true);
+        var start = loc + 30 + d.getUint16(loc + 26, true) + d.getUint16(loc + 28, true), data = u8.subarray(start, start + size);
+        if (method === 0) return Promise.resolve(new TextDecoder().decode(data));
+        if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("Bu tarayıcı Word dosyalarını açamıyor; metni .txt olarak kaydedin"));
+        var ds = new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw")));
+        return ds.text();
+      }
+      off += 46 + nlen + xlen + clen;
+    }
+    return Promise.reject(new Error("Word dosyasında metin bulunamadı"));
+  }
+  /* Browser entry point: File objects in, {name, text, docx, html} out. */
+  function fileText(f) {
+    if (/\.docx$/i.test(f.name)) return f.arrayBuffer().then(function (b) { return unzipEntry(b, "word/document.xml"); }).then(function (x) { return { name: f.name, text: x, docx: true }; });
+    return f.arrayBuffer().then(function (b) { return { name: f.name, text: decode(b), html: /\.html?$/i.test(f.name) }; });
+  }
+
+  return { read: read, survey: survey, fileText: fileText, resolveTitle: resolveTitle, _laidOut: laidOut };
 })();
 if (typeof module !== "undefined") module.exports = GD_IMPORT;

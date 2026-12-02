@@ -18,11 +18,14 @@ cp -r $WWW $W/assets/www && rm -f $W/assets/www/sw.js
 cp -r android-app/res/* $W/res/
 [ -n "$TRIAL" ] && sed -i 's#<string name="app_name">Günlük Dua</string>#<string name="app_name">Günlük Dua (Deneme)</string>#' $W/res/values/strings.xml
 [ "$ED" = "user" ] || sed -i 's#<string name="app_name">Günlük Dua</string>#<string name="app_name">Günlük Dua (Geliştirici)</string>#' $W/res/values/strings.xml
-mkdir -p $W/src/tr/gunlukdua/app && sed "s/static final boolean EDIT = true;/static final boolean EDIT = $EDITJ;/" android-app/src/tr/gunlukdua/app/MainActivity.java > $W/src/tr/gunlukdua/app/MainActivity.java
+mkdir -p $W/src/tr/gunlukdua/app && sed "s/static final boolean EDIT = true;/static final boolean EDIT = $EDITJ;/" android-app/src/tr/gunlukdua/app/MainActivity.java > $W/src/tr/gunlukdua/app/MainActivity.java && cp android-app/src/tr/gunlukdua/app/ShareProvider.java $W/src/tr/gunlukdua/app/
 # the user edition carries no file-writing code at all
 [ "$ED" = "user" ] && sed -i '/\/\/ EDIT-BEGIN/,/\/\/ EDIT-END/d' $W/src/tr/gunlukdua/app/MainActivity.java
-aapt package -f -m $RENAME -J $W/gen -M android-app/AndroidManifest.xml -S $W/res -A $W/assets -I $JAR -F $W/unsigned.apk --min-sdk-version 21 --target-sdk-version 34 --version-name "$V" 2>/dev/null || \
-  (mkdir -p $W/gen && aapt package -f -m $RENAME -J $W/gen -M android-app/AndroidManifest.xml -S $W/res -A $W/assets -I $JAR -F $W/unsigned.apk)
+# the share provider's authority must follow the package name, so the editions can be installed side by side
+PKG=tr.gunlukdua.app; case "$RENAME" in *tr.gunlukdua.app.*) PKG=${RENAME##* };; esac
+sed "s#android:authorities=\"tr.gunlukdua.app.share\"#android:authorities=\"$PKG.share\"#" android-app/AndroidManifest.xml > $W/AndroidManifest.xml
+aapt package -f -m $RENAME -J $W/gen -M $W/AndroidManifest.xml -S $W/res -A $W/assets -I $JAR -F $W/unsigned.apk --min-sdk-version 21 --target-sdk-version 34 --version-name "$V" 2>/dev/null || \
+  (mkdir -p $W/gen && aapt package -f -m $RENAME -J $W/gen -M $W/AndroidManifest.xml -S $W/res -A $W/assets -I $JAR -F $W/unsigned.apk)
 javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath $JAR -classpath $JAR -d $W/obj $W/gen/tr/gunlukdua/app/R.java $W/src/tr/gunlukdua/app/*.java
 java -jar $BT/lib/dx.jar --dex --min-sdk-version=21 --output=$W/classes.dex $W/obj
 (cd $W && zip -q -u unsigned.apk classes.dex)

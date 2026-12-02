@@ -2,8 +2,8 @@
 <!-- Günlük Dua for Android: the web app inside a WebView, served from the APK itself; internet is used only to check the website for newer texts and versions. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="tr.gunlukdua.app"
-    android:versionCode="19"
-    android:versionName="3.5.1">
+    android:versionCode="24"
+    android:versionName="3.5.2-gelistirme.5">
   <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
   <uses-permission android:name="android.permission.INTERNET" />
   <application
@@ -21,5 +21,11 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
+    <!-- shares the day's collect card from the app's cache; the authority is set per edition by tools/build-apk.sh -->
+    <provider
+        android:name="tr.gunlukdua.app.ShareProvider"
+        android:authorities="tr.gunlukdua.app.share"
+        android:exported="false"
+        android:grantUriPermissions="true" />
   </application>
 </manifest>

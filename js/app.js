@@ -105,11 +105,16 @@
   function row(label, text, people) {
     return '<div class="row' + (people ? " people" : "") + '"><span class="left">' + esc(label) + "</span>" + el("span", "right", text) + "</div>";
   }
+  /* The translations to read a book from: the one chosen for this form first, then — for books it lacks —
+     any other translation in the library, except those chosen for the other form. */
   function sourcesFor(book) {
     var lib = function (id) { return id && library[id] ? library[id] : null; };
-    if (state.reg === "modern") return [lib(state.roles.modern)].filter(Boolean);
-    if (book && book.deutero) return [lib(state.roles.deutero), lib(state.roles.traditional)].filter(Boolean);
-    return [lib(state.roles.traditional)].filter(Boolean);
+    var first = state.reg === "modern" ? [lib(state.roles.modern)]
+      : book && book.deutero ? [lib(state.roles.deutero), lib(state.roles.traditional)] : [lib(state.roles.traditional)];
+    first = first.filter(Boolean);
+    var other = state.reg === "modern" ? [state.roles.traditional, state.roles.deutero] : [state.roles.modern];
+    var rest = Object.keys(library).filter(function (id) { return other.indexOf(id) < 0 && !first.some(function (x) { return x.id === id; }); }).map(lib);
+    return first.concat(rest.filter(function (x) { return x && book && x.books && x.books[book.usfm]; }));
   }
   function lookup(ref) {
     var parts = GD_SCRIPTURE.parseAll(ref), all = [];
@@ -165,7 +170,50 @@
     if (b.alt) h += '<p class="rubric">' + esc(T.rub.altReading) + " " + refLink(b.alt, S.label(b.alt, reg)) + "</p>";
     return h + "</section>";
   }
+  var SHARE_ICON = '<svg class="share-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="4.6" width="12.4" height="16.4" rx="1.3" fill="#f1e7cf" stroke="#1b1714" stroke-width="1.3"/><rect x="5" y="6.6" width="8.4" height="12.4" rx=".5" fill="none" stroke="#cfa24c" stroke-width=".9" stroke-dasharray="1.6 1"/><path d="M8.45 8.6h1.5v2.3h2.3v1.5h-2.3v4.6h-1.5v-4.6h-2.3v-1.5h2.3z" fill="#a8233b" stroke="#1b1714" stroke-width=".55" stroke-linejoin="round"/><path d="M12.6 12.2L19.4 5.4" stroke="#1b1714" stroke-width="3.7" stroke-linecap="round"/><path d="M12.6 12.2L19.4 5.4" stroke="#cfa24c" stroke-width="2" stroke-linecap="round"/><path d="M21.4 2.6l-1 7.1-6.1-6.1z" fill="#e6c57c" stroke="#1b1714" stroke-width="1" stroke-linejoin="round"/></svg>';
+  var SHARE_BTN = '<button type="button" class="share-btn" data-share-collect aria-label="Günün duasını paylaş" title="Günün duasını paylaş">' + SHARE_ICON + "</button>";
+  var shownCollect = null;
+  /* ---------- chant (js/chant.js): which parts are sung, and to which tone ---------- */
+  var chanting = false;
+  function chantable(b) {
+    if (typeof GD_CHANT === "undefined") return false;
+    var T = GD_TEXTS[state.reg];
+    return b.type === "vr" || b.type === "kyrie" || b.type === "litany" || (b.type === "people" && (b.text === T.r.gloria || b.text === T.r.alleluia));
+  }
+  function same(a, b) { return !!a && !!b && a[0] === b[0] && a[1] === b[1]; }
+  function vrParts(pair, T) {
+    var L = (T.devotions || {}).litany || {}, lit = state.devotion === "litany", lead = { role: "leader", label: T.who.leader, text: ov(pair[0]) },
+      peop = { role: "people", label: T.who.people, text: ov(pair[1]) };
+    if (same(pair, T.r.openLips)) { lead.tone = peop.tone = "open"; lead.arg = true; peop.arg = false; }
+    else if (same(pair, T.r.makeSpeed)) { lead.tone = peop.tone = "speed"; lead.arg = true; peop.arg = false; }
+    else if (T.r.praise && same(pair, T.r.praise)) { lead.tone = "praise"; peop.tone = "speed"; peop.arg = false; }
+    else if (lit && (L.invocations || []).some(function (q) { return same(q, pair); })) { lead.tone = peop.tone = "litany"; lead.arg = "invocation"; peop.arg = "people"; }
+    else if (lit && [L.spare, L.sonOfGod, L.christHear].concat(L.lamb || []).some(function (q) { return same(q, pair); })) { lead.tone = peop.tone = "litany"; lead.arg = "petition"; peop.arg = "people"; }
+    else { lead.tone = peop.tone = "suffrage"; }
+    return [lead, peop].filter(function (x) { return x.text; });
+  }
+  function chantBlock(b, T) {
+    var P = GD_CHANT.placeholder;
+    switch (b.type) {
+      case "vr": return P(b.pairs.reduce(function (a, pair) { return a.concat(vrParts(pair, T)); }, []));
+      case "kyrie": return P(b.lines.map(function (l, i) { return { role: i === 1 ? "people" : "leader", label: i === 1 ? T.who.people : T.who.leader, text: ov(l), tone: "kyrie", arg: i === b.lines.length - 1 }; }));
+      case "litany": return '<div class="litany ch-litany">' + b.petitions.map(function (pt) {
+        return P([{ role: "leader", label: T.who.leader, text: ov(pt), tone: "litany", arg: "petition" }, { role: "people", label: T.who.people, text: ov(b.response), tone: "litany", arg: "people" }]);
+      }).join("") + "</div>";
+      case "people": return P([{ role: "people", label: null, text: ov(b.text), tone: b.text === T.r.alleluia ? "praise" : "gloria" }]);
+    }
+    return "";
+  }
+  function chantBar() {
+    var c = GD_CHANT.settings;
+    return '<div class="ch-bar" role="group" aria-label="Ezgi ayarları"><span class="ch-bar__t">Ezgili okuma</span>' +
+      '<label title="Notaların hangi sesle çalınacağı">Ses rengi: insan sesi <input type="range" min="0" max="100" value="' + c.mix + '" data-ch="mix" aria-label="Ses rengi: insan sesi ile org arasında"> org</label>' +
+      '<span class="ch-pitch" title="Ezginin yüksekliği">Perde <button type="button" class="btn small ghost" data-ch-pitch="-1" aria-label="Ezgiyi yarım ses alçalt">−</button><b>' + (c.pitch > 0 ? "+" : "") + c.pitch + '</b><button type="button" class="btn small ghost" data-ch-pitch="1" aria-label="Ezgiyi yarım ses yükselt">+</button></span>' +
+      '<label title="Ezginin çabukluğu">Hız: yavaş <input type="range" min="70" max="130" value="' + c.speed + '" data-ch="speed" aria-label="Hız: yavaştan çabuğa"> çabuk</label>' +
+      '<details class="ch-help"><summary>Bu düğmeler ne işe yarar?</summary><p><b>Ses rengi</b>: notaların neyle çalındığı — sola doğru söz söylemeyen bir insan sesi (“aaa”), sağa doğru kilise orgu. Sözleri siz söylersiniz; ses size perdeyi ve ritmi verir.</p><p><b>Perde</b>: bütün ezgiyi yarım ses yarım ses alçaltır ya da yükseltir; sesinize rahat gelen yere getirin.</p><p><b>Hız</b>: ezginin ne kadar ağır ya da çabuk çalınacağı.</p><p>Ezgiler: John Merbecke, <i>The Booke of Common Praier Noted</i> (1550) ve Büyük Litani için geleneksel İngiliz Litani ezgisi. Notalar metnin kendisinden hesaplanır; metin değişirse ezgi de onunla değişir.</p></details></div>';
+  }
   function block(b, T) {
+    if (chanting && chantable(b)) return chantBlock(b, T);
     switch (b.type) {
       case "h2": return heading(b.text);
       case "h3": return el("h3", "", b.text);
@@ -177,7 +225,12 @@
       case "litany": return '<div class="litany">' + b.petitions.map(function (p) { return row(T.who.leader, p) + row(T.who.people, b.response, true); }).join("") + "</div>";
       case "lines": var dropL = b.lines.length >= 3 && b.lines.join(" ").length >= 90;
         return (b.title ? el("h3", "", b.title) : "") + '<div class="lines' + (b.people ? " people" : "") + (dropL && !state.editing ? " with-drop" : "") + '">' + b.lines.map(function (l, i) { return i === 0 && dropL ? elDrop("span", "", l) : el("span", "", l); }).join("") + "</div>";
-      case "prayer": return (b.title ? el("h3", "", b.title) : "") + (b.note ? el("p", "note", b.note) : "") + (b.text.length >= 90 ? elDrop("p", "", b.text) : el("p", "", b.text));
+      case "prayer":
+        if (b.title && T.sec.collectOfDay && b.title.indexOf(T.sec.collectOfDay) === 0) {
+          shownCollect = { text: b.text, title: b.title };
+          return '<div class="collect-head">' + el("h3", "", b.title) + SHARE_BTN + "</div>" + (b.note ? el("p", "note", b.note) : "") + (b.text.length >= 90 ? elDrop("p", "", b.text) : el("p", "", b.text));
+        }
+        return (b.title ? el("h3", "", b.title) : "") + (b.note ? el("p", "note", b.note) : "") + (b.text.length >= 90 ? elDrop("p", "", b.text) : el("p", "", b.text));
       case "antiphon": return '<p class="antiphon"><span class="tag">' + esc(T.rub.antiphon || "Nakarat") + "</span>" + el("span", "", b.text) + "</p>";
       case "scripture": return scripture(b, T);
       case "rosary": return rosaryHTML(b, T);
@@ -206,14 +259,15 @@
     root.classList.toggle("editing", state.editing);
     root.dataset.view = state.view;
     $("#homeView").hidden = state.view !== "home"; $("#officeView").hidden = state.view !== "office";
-    $("#chantView").hidden = !state.chant; $("#office").hidden = state.chant; $("#chantBtn").setAttribute("aria-pressed", String(state.chant));
+    chanting = !!state.chant && !state.editing && typeof GD_CHANT !== "undefined";
+    $("#chantBtn").setAttribute("aria-pressed", String(chanting));
     root.style.setProperty("--main-font-size", state.size + "px");
     $("#bookName").textContent = BOOK[state.reg] + (EDIT ? " · Geliştirici" : "") + (typeof GD_RELEASE !== "undefined" && /-deneme/.test(GD_RELEASE.version) ? " · Deneme" : "");
     $("#dateBtn").textContent = fmtDate(state.dn);
     $("#today").hidden = state.dn === todayDN();
     $("#officeName").textContent = built.title;
     var oi = GD_ORN.svg(isDev ? GD_DEVOTIONS.ICON[built.real] || "rosette" : GD_ORN.office[state.office], "orn"); $("#flL").innerHTML = oi; $("#flR").innerHTML = oi;
-    $(".office-tabs").hidden = isDev; $("#chantBtn").hidden = isDev; root.classList.toggle("is-devotion", isDev);
+    $(".office-tabs").hidden = isDev; $("#chantBtn").hidden = !built.blocks.some(chantable) || state.editing; root.classList.toggle("is-devotion", isDev);
     $("#devControls").hidden = !isDev; if (isDev) $("#devControls").innerHTML = devControls(built);
 
     $("#dayTitle").textContent = m.title;
@@ -227,8 +281,10 @@
     $("#dayMeta").textContent = meta.filter(Boolean).join(" · ");
     $$(".office-tab").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.office === state.office)); $(".t", b).textContent = T.officeShort[b.dataset.office]; });
     $$(".reg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.reg === state.reg)); });
-    sources = []; originals = [];
-    $("#office").innerHTML = built.blocks.map(function (b) { return block(b, T); }).join("") + sourceList(T);
+    sources = []; originals = []; shownCollect = null;
+    if (typeof GD_CHANT !== "undefined") GD_CHANT.reset();
+    $("#office").innerHTML = (chanting ? chantBar() : "") + built.blocks.map(function (b) { return block(b, T); }).join("") + sourceList(T);
+    if (chanting) GD_CHANT.mount($("#office"));
     $("#footSource").textContent = SOURCE[state.reg];
     if (!$("#footAbout").innerHTML) $("#footAbout").innerHTML = aboutHTML(false);
     var src = sourcesFor(null).map(function (r) { return r.name; });
@@ -239,7 +295,66 @@
     if (state.view === "home") renderHome();
     if (!$("#calendarSheet").hidden) drawCalendar();
     if (!$("#findbar").hidden && $("#findInput").value) find($("#findInput").value, 0);
+    keepAwake(state.view === "office");
   }
+
+  /* ---------- sharing the day's collect as a card (js/share-card.js) ----------
+   * The card is drawn anew each time from the text as it is now: the chosen form, text updates and edits included. */
+  function collectFor(dn) {
+    var T = GD_TEXTS[state.reg], r = OFFICE[state.reg].build("morning", dn, {}), bl = (r && r.blocks) || [];
+    for (var i = 0; i < bl.length; i++) if (bl[i].type === "prayer" && bl[i].title && bl[i].title.indexOf(T.sec.collectOfDay) === 0) return { text: bl[i].text, title: bl[i].title };
+    return null;
+  }
+  var shareBlob = null, shareName = "", shareCaption = "";
+  function openShare(c, dn) {
+    if (!c || typeof GD_SHARE === "undefined") { toast("Bu gün için paylaşılacak bir dua bulunamadı.", 4000); return; }
+    var T = GD_TEXTS[state.reg], m = OFFICE[state.reg].meta(dn), cut = c.title.indexOf(" — "), day = cut > 0 ? c.title.slice(cut + 3) : m.title;
+    var isToday = dn === todayDN(), ymd = GD_CAL79.ymd(dn);
+    $("#shareTitle").textContent = isToday ? "Bugünün duasını paylaş" : "Günün duasını paylaş";
+    $("#sharePreview").innerHTML = '<span class="share-wait">Kart hazırlanıyor…</span>'; $("#shareMsg").textContent = ""; $("#shareGo").disabled = true;
+    shareBlob = null; show("#shareSheet");
+    shareName = "gunun-duasi-" + ymd.y + "-" + ("0" + ymd.m).slice(-2) + "-" + ("0" + ymd.d).slice(-2) + ".png";
+    shareCaption = T.sec.collectOfDay + " — " + day + " · " + fmtDate(dn) + "\nGünlük Dua · https://turkanglikan.github.io/";
+    GD_SHARE.card({ text: ov(c.text), label: T.sec.collectOfDay, day: day, form: state.reg === "traditional" ? "Geleneksel" : "Çağdaş", color: m.color }).then(function (blob) {
+      shareBlob = blob;
+      var img = new Image(); img.alt = T.sec.collectOfDay + " — " + day; img.src = URL.createObjectURL(blob);
+      $("#sharePreview").innerHTML = ""; $("#sharePreview").appendChild(img);
+      $("#shareGo").disabled = false;
+      guide("share");
+    }).catch(function (e) { $("#sharePreview").innerHTML = ""; $("#shareMsg").textContent = "Kart hazırlanamadı: " + e.message; });
+  }
+  $("#homeShare").addEventListener("click", function () { openShare(collectFor(todayDN()), todayDN()); });
+  $("#office").addEventListener("click", function (e) {
+    if (!e.target.closest("[data-share-collect]")) return;
+    openShare(shownCollect || collectFor(state.dn), state.dn);
+  });
+  $("#shareGo").addEventListener("click", function () {
+    if (!shareBlob) return;
+    GD_SHARE.share(shareBlob, shareName, shareCaption).then(function (how) {
+      if (how === "shared") hide("#shareSheet");
+      else if (how === "saved+copied") $("#shareMsg").textContent = "Kart resim olarak kaydedildi ve panoya kopyalandı; istediğiniz uygulamaya yapıştırabilirsiniz.";
+      else if (how === "saved") $("#shareMsg").textContent = "Kart resim olarak kaydedildi (İndirilenler klasörü). İstediğiniz uygulamadan gönderebilirsiniz.";
+    }).catch(function (e) { $("#shareMsg").textContent = "Paylaşılamadı: " + e.message; });
+  });
+
+  /* ---------- the screen stays on while an office or devotion is open ---------- */
+  var wakeLock = null, wantAwake = false;
+  function androidAwake() { return typeof gdAndroid !== "undefined" && typeof gdAndroid.keepAwake === "function"; }
+  function requestWake() {
+    if (!("wakeLock" in navigator)) return;
+    navigator.wakeLock.request("screen").then(function (l) {
+      if (!wantAwake) { l.release().catch(function () { }); return; }
+      wakeLock = l; l.addEventListener("release", function () { if (wakeLock === l) wakeLock = null; });
+    }).catch(function () { });
+  }
+  function keepAwake(on) {
+    if (on === wantAwake) return;
+    wantAwake = on;
+    if (androidAwake()) { try { gdAndroid.keepAwake(on); } catch (e) { } return; }
+    if (on) requestWake(); else if (wakeLock) { wakeLock.release().catch(function () { }); wakeLock = null; }
+  }
+  // the browser lets go of the lock when the app is hidden; take it again on return
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && wantAwake && !wakeLock && !androidAwake()) requestWake(); });
 
   /* ---------- edit mode (developer edition only) ---------- */
   function setEditing(on) { if (!EDIT) return; state.editing = on; $("#editbar").hidden = !on; render(); }
@@ -471,8 +586,20 @@
   $("#findClose").addEventListener("click", closeFind);
 
   /* ---------- calendar ---------- */
-  var calMonth = null;
-  function openCalendar() { var t = GD_CAL79.ymd(state.dn); calMonth = { y: t.y, m: t.m }; drawCalendar(); show("#calendarSheet"); guide("calendar"); }
+  var calMonth = null, calPick = null;
+  var COLOR_NAME = { white: "Beyaz", red: "Kırmızı", green: "Yeşil", purple: "Mor", violet: "Mor", rose: "Pembe", black: "Siyah", blue: "Mavi", gold: "Altın" };
+  var SEASON_NAME = { advent: "Advent", christmas: "Noel", epiphany: "Epifani", pre: "Büyük Perhizden önceki haftalar", lent: "Büyük Perhiz", holyweek: "Kutsal Hafta", easter: "Paskalya dönemi", pentecost: "Pentekost", ordinary: "Olağan dönem" };
+  var RANK_NAME = { major: "Büyük bayram", minor: "Küçük bayram / anma" };
+  function openCalendar() { var t = GD_CAL79.ymd(state.dn); calMonth = { y: t.y, m: t.m }; calPick = state.dn; drawCalendar(); show("#calendarSheet"); guide("calendar"); }
+  /* A tapped day is shown here first; tapping it again (or the button) opens its prayers. */
+  function calInfo(n) {
+    var m = OFFICE[state.reg].meta(n), se = typeof GD_DEVOTIONS !== "undefined" ? GD_DEVOTIONS.season(state.reg, n) : null;
+    var bits = [COLOR_NAME[m.color] ? "Renk: " + COLOR_NAME[m.color] : "", SEASON_NAME[se] || "", RANK_NAME[m.rank] || ""].filter(Boolean);
+    $("#calInfo").innerHTML = '<p class="cal__date">' + esc(fmtDate(n)) + (n === todayDN() ? " · bugün" : "") + "</p>" +
+      '<p class="cal__name"><span class="cal__dot" style="background:var(--season-' + esc(m.color) + ')"></span>' + esc(m.title + (m.commemoration ? " — " + m.commemoration : "") + (m.fast ? " — " + m.fast : "")) + "</p>" +
+      (bits.length ? '<p class="cal__meta">' + esc(bits.join(" · ")) + "</p>" : "") +
+      '<p class="cal__go"><button type="button" class="btn" id="calGo">Bu günün dualarını aç</button><span>Açmak için güne yeniden de dokunabilirsiniz.</span></p>';
+  }
   function drawCalendar() {
     var y = calMonth.y, mo = calMonth.m, first = GD_CAL79.dn(y, mo, 1), days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
     var lead = (GD_CAL79.ymd(first).dow + 6) % 7, today = todayDN(), O = OFFICE[state.reg], h = "";
@@ -483,15 +610,23 @@
     for (var d = 1; d <= days; d++) {
       var n = first + d - 1, m = O.meta(n), dow = (lead + d - 1) % 7 === 6;
       var tip = m.title + (m.commemoration ? " — " + m.commemoration : "") + (m.fast ? " — " + m.fast : "");
-      var cls = "cal__day rank-" + m.rank + (dow ? " is-sunday" : "") + (n === today ? " is-today" : "") + (n === state.dn ? " is-selected" : "");
+      var cls = "cal__day rank-" + m.rank + (dow ? " is-sunday" : "") + (n === today ? " is-today" : "") + (n === state.dn ? " is-selected" : "") + (n === calPick && n !== state.dn ? " is-picked" : "");
       h += '<button type="button" class="' + cls + '" data-dn="' + n + '" title="' + esc(tip) + '" aria-label="' + esc(d + " " + GD_NAMES.months[mo - 1] + ": " + tip) + '">' + d +
         '<span class="cal__bar" style="background:var(--season-' + m.color + ')"></span></button>';
     }
     $("#calGrid").innerHTML = h;
-    var cur = O.meta(state.dn); $("#calHover").textContent = cur.title + (cur.commemoration ? " — " + cur.commemoration : "");
+    calInfo(calPick || state.dn);
   }
-  $("#calGrid").addEventListener("click", function (e) { var b = e.target.closest("[data-dn]"); if (b) { state.view = "office"; go(+b.dataset.dn); hide("#calendarSheet"); } });
-  ["mouseover", "focusin"].forEach(function (ev) { $("#calGrid").addEventListener(ev, function (e) { var b = e.target.closest("[data-dn]"); if (b) $("#calHover").textContent = b.title; }); });
+  function calOpen(n) { state.view = "office"; hide("#calendarSheet"); go(n); }
+  $("#calGrid").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-dn]"); if (!b) return;
+    var n = +b.dataset.dn;
+    if (n === calPick) { calOpen(n); return; }
+    calPick = n; drawCalendar();
+    var again = $('#calGrid [data-dn="' + n + '"]'); if (again) again.focus();
+  });
+  $("#calGrid").addEventListener("dblclick", function (e) { var b = e.target.closest("[data-dn]"); if (b) calOpen(+b.dataset.dn); });
+  $("#calInfo").addEventListener("click", function (e) { if (e.target.closest("#calGo")) calOpen(calPick || state.dn); });
   $("#calPrev").addEventListener("click", function () { if (--calMonth.m < 1) { calMonth.m = 12; calMonth.y--; } drawCalendar(); });
   $("#calNext").addEventListener("click", function () { if (++calMonth.m > 12) { calMonth.m = 1; calMonth.y++; } drawCalendar(); });
   $("#calToday").addEventListener("click", function () { state.view = "office"; go(todayDN()); hide("#calendarSheet"); });
@@ -572,32 +707,63 @@
     pending = r;
     if (!$("#upName").value) $("#upName").value = r.name || fallbackName;
     box.className = "up-result";
-    box.innerHTML = "<b>" + esc(r.format) + "</b> tanındı: " + r.stats.books + " kitap, " + (r.stats.passages ? (r.stats.verses - r.stats.passages).toLocaleString("tr") + " tek ayet ve " + r.stats.passages + " bölüm/parça" : r.stats.verses.toLocaleString("tr") + " ayet") +
-      (r.stats.deutero ? " (" + r.stats.deutero + " deuterokanonik kitap)" : "") + "." +
+    var sv = GD_IMPORT.survey(r.books, state.reg), list = function (a) { return a.length > 8 ? a.slice(0, 8).join(", ") + " ve " + (a.length - 8) + " kitap daha" : a.join(", "); };
+    box.innerHTML = "<b>Okundu.</b> Biçim: " + esc(r.format.replace(/ biçimi$/, "")) + ". " + r.stats.books + " kitap, " + (r.stats.passages ? (r.stats.verses - r.stats.passages).toLocaleString("tr") + " tek ayet ve " + r.stats.passages + " bölüm/parça" : r.stats.verses.toLocaleString("tr") + " ayet") + "." +
+      '<ul class="up-sum"><li>Eski Antlaşma: ' + sv.ot.length + " / 39 kitap" + (sv.ot.length && sv.missOT.length ? " (eksik: " + esc(list(sv.missOT)) + ")" : "") + "</li>" +
+      "<li>Yeni Antlaşma: " + sv.nt.length + " / 27 kitap" + (sv.nt.length && sv.missNT.length ? " (eksik: " + esc(list(sv.missNT)) + ")" : "") + "</li>" +
+      (sv.dc.length ? "<li>Deuterokanonik kitaplar: " + sv.dc.length + "</li>" : "") + "</ul>" +
+      (!sv.ot.length || !sv.nt.length ? '<p class="up-note">Bu çeviride ' + (!sv.ot.length ? "Eski Antlaşma (Mezmurlar dahil)" : "Yeni Antlaşma") + " yok. O okumalar kitaplıktaki başka bir çeviriden alınır; hiçbirinde yoksa bağlantı olarak gösterilir.</p>" : "") +
+      (sv.gaps.length ? '<p class="up-note">Eksik ayetleri olabilecek bölümler: ' + esc(sv.gaps.slice(0, 6).join(", ")) + (sv.gaps.length > 6 ? " …" : "") + ".</p>" : "") +
+      (sv.sample ? '<p class="up-sample"><b>Örnek — ' + esc(sv.sample.ref) + ":</b> " + esc(sv.sample.text.length > 180 ? sv.sample.text.slice(0, 180) + "…" : sv.sample.text) + "</p>" : "") +
       (r.extra || []).map(function (x) { return "<br>Ayrıca: <b>" + esc(x.name) + "</b> — " + x.stats.books + " kitap, " + x.stats.verses.toLocaleString("tr") + " ayet. Bu da kitaplığa eklenecek; Ayarlar’dan seçebilirsiniz."; }).join("");
     var role = r.role !== undefined ? r.role : (r.stats.deutero && r.stats.deutero === r.stats.books ? "deutero" : null);
     if (role !== null) $$('input[name="upRole"]').forEach(function (x) { x.checked = x.value === role; });
     $("#upSave").disabled = false;
   }
+  /* When nothing was found: show what the file begins with and what the reader looks for. */
+  function notFoundHelp(sample) {
+    var first = String(sample || "").replace(/<[^>]+>/g, " ").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 5);
+    return (first.length ? "<p>Dosyanın ilk satırları:</p><pre class=\"up-pre\">" + esc(first.join("\n").slice(0, 400)) + "</pre>" : "") +
+      "<p>Okuyabilmek için dosyada şunlar bulunmalı: kitap adları (ör. <i>Yaratılış</i>, <i>Matta</i>), bölüm başlıkları ya da numaraları, ve ayet numaraları. “Hangi dosyalar okunur?” bölümündeki örneğe bakın.</p>";
+  }
   function handleFiles(list) {
     var files = Array.prototype.slice.call(list || []); if (!files.length) return;
     var box = $("#upResult"); box.hidden = false; box.className = "up-result"; box.textContent = files.length + " dosya okunuyor…";
     pending = null; $("#upSave").disabled = true;
+    // MyBible / e-Sword / MySword files (SQLite databases, possibly zipped): recognised by name or by their first bytes.
+    Promise.all(files.map(function (f) { return f.slice(0, 16).arrayBuffer().catch(function () { return new ArrayBuffer(0); }); })).then(function (heads) {
+      var mod = typeof GD_MODULES !== "undefined" && files.filter(function (f, i) { return GD_MODULES.looksLike(f.name, heads[i]); })[0];
+      if (mod) readModule(mod, box); else readFiles(files, box);
+    });
+  }
+  function readModule(f, box) {
+    box.textContent = f.name + " okunuyor…";
+    f.arrayBuffer().then(function (buf) { return GD_MODULES.read(buf, f.name); }).then(function (r) {
+      showPending({ name: r.name, format: r.format + " biçimi", books: r.books, stats: r.stats }, f.name.replace(/\.(zip|sqlite3?|bblx|bbli|mybible|bbl)$/ig, ""));
+    }).catch(function (e) { box.className = "up-result is-error"; box.innerHTML = "<b>Bu dosya okunamadı.</b> " + esc(e.message); });
+  }
+  function readFiles(files, box) {
     var pdfs = files.filter(function (f) { return /\.pdf$/i.test(f.name) || f.type === "application/pdf"; });
     if (pdfs.length) {
       // PDF: read on this device with pdf.js (an Ali Ufkî Bey edition gives two translations).
       pdfs[0].arrayBuffer().then(function (buf) {
         return GD_PDF.read(buf, function (i, n) { box.textContent = "PDF okunuyor: sayfa " + i + " / " + n + "…"; });
       }).then(function (list) {
-        if (!list.length) { box.className = "up-result is-error"; box.textContent = "Bu PDF’de ayet bulunamadı. Metni seçilebilir (taranmış resim olmayan) bir PDF olmalı ve ayetler “Kitap bölüm:ayet metin” biçiminde olmalı."; return; }
+        if (!list.length) {
+          box.className = "up-result is-error";
+          box.innerHTML = list.scanned
+            ? "<b>Bu PDF taranmış sayfa resimlerinden oluşuyor.</b> İçinde seçilebilir metin olmadığı için okunamıyor. Yapabilecekleriniz:<ul><li>aynı çevirinin metin içeren bir PDF'ini, Word ya da metin dosyasını, veya USFM / OSIS / JSON sürümünü bulmak;</li><li>sayfaları bir yazı tanıma (OCR) programından geçirip çıkan metni .txt olarak yüklemek.</li></ul>"
+            : "<b>Bu PDF'de ayet bulunamadı.</b>" + notFoundHelp(list.sampleText);
+          return;
+        }
         var main = list[0]; main.extra = list.slice(1);
         showPending(main, pdfs[0].name.replace(/\.[^.]+$/, ""));
       }).catch(function (e) { box.className = "up-result is-error"; box.textContent = "PDF okunamadı: " + e.message; });
       return;
     }
-    Promise.all(files.map(function (f) { return f.text().then(function (t) { return { name: f.name, text: t }; }); })).then(function (texts) {
+    Promise.all(files.map(GD_IMPORT.fileText)).then(function (texts) {
       var r = GD_IMPORT.read(texts);
-      if (!r.stats.verses) { box.className = "up-result is-error"; box.textContent = "Bu dosyalarda ayet bulunamadı. Desteklenen biçimler aşağıda yazılıdır; dosyanın kitap, bölüm ve ayet bilgisini içerdiğinden emin olun."; return; }
+      if (!r.stats.verses) { box.className = "up-result is-error"; box.innerHTML = "<b>Bu dosyalarda ayet bulunamadı.</b>" + notFoundHelp(texts[0] && texts[0].text); return; }
       showPending({ name: r.meta.name, format: r.format + " biçimi", books: r.books, ranges: r.ranges, stats: r.stats }, files[0].name.replace(/\.[^.]+$/, ""));
     }).catch(function (e) { box.className = "up-result is-error"; box.textContent = "Dosya okunamadı: " + e.message; });
   }
@@ -769,13 +935,25 @@
   $("#mapCity").addEventListener("click", askCity);
   $("#mapShare").addEventListener("change", function () { save("share", this.checked); presence(); drawMap(); });
 
-  /* ---------- sung office (coming soon) ---------- */
+  /* ---------- chant view: the sung parts with their notes, everything else as usual ---------- */
+  GD_CHANT_SETTINGS();
+  function GD_CHANT_SETTINGS() { if (typeof GD_CHANT !== "undefined") GD_CHANT.setSettings(load("chant", {})); }
   function setChant(on) {
     state.chant = on; render();
-    if (on) { var o = $("#chantOrn"); if (o && !o.innerHTML) o.innerHTML = GD_ORN.svg("lyre", "orn"); guide("chant"); $("#chantView").scrollIntoView({ block: "start", behavior: "smooth" }); }
+    if (on) { guide("chant"); var first = $("#office .ch-block"); if (first && first.getBoundingClientRect().top > window.innerHeight) first.scrollIntoView({ block: "center", behavior: "smooth" }); }
   }
   $("#chantBtn").addEventListener("click", function () { setChant(!state.chant); });
-  $("#chantBack").addEventListener("click", function () { setChant(false); });
+  $("#office").addEventListener("click", function (e) {
+    if (typeof GD_CHANT === "undefined") return;
+    if (GD_CHANT.onClick(e, $("#office"))) return;
+    var pb = e.target.closest("[data-ch-pitch]");
+    if (pb) { var c = GD_CHANT.settings, v = Math.max(-9, Math.min(7, c.pitch + (+pb.dataset.chPitch))); GD_CHANT.setSettings({ pitch: v }); save("chant", GD_CHANT.settings); pb.parentNode.querySelector("b").textContent = (v > 0 ? "+" : "") + v; }
+  });
+  $("#office").addEventListener("input", function (e) {
+    var k = e.target.dataset && e.target.dataset.ch; if (!k || typeof GD_CHANT === "undefined") return;
+    var o = {}; o[k] = e.target.value; GD_CHANT.setSettings(o); save("chant", GD_CHANT.settings);
+  });
+  if (typeof ResizeObserver !== "undefined") { var chW = 0; new ResizeObserver(function (en) { var w = Math.round(en[0].contentRect.width); if (chanting && w !== chW && typeof GD_CHANT !== "undefined") GD_CHANT.redraw($("#office")); chW = w; }).observe($("#office")); }
 
   /* ---------- settings for home, map and guide ---------- */
   $("#optHomeStart").addEventListener("change", function () { save("homeStart", this.checked); });
@@ -1060,7 +1238,7 @@
   $("#goHome").addEventListener("click", function () { showView("home"); });
   $("#dateBtn").addEventListener("click", openCalendar);
   $("#openCalendar").addEventListener("click", openCalendar);
-  $$(".office-tab").forEach(function (b) { b.addEventListener("click", function () { state.office = b.dataset.office; state.devotion = null; state.chant = false; render(); startPrayTimer(); }); });
+  $$(".office-tab").forEach(function (b) { b.addEventListener("click", function () { state.office = b.dataset.office; state.devotion = null; render(); startPrayTimer(); }); });
   $$(".reg button").forEach(function (b) { b.addEventListener("click", function () { state.reg = b.dataset.reg; save("reg", state.reg); render(); }); });
   document.addEventListener("keydown", function (e) {
     var mod = e.ctrlKey || e.metaKey;

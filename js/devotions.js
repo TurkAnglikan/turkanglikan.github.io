@@ -20,6 +20,7 @@ var GD_DEVOTIONS = (function () {
   function LINES(l, people, title) { return { type: "lines", lines: l, people: !!people, title: title || null }; }
   function PR(text, title) { return { type: "prayer", text: text, title: title || null }; }
   function S(ref, kind, title, extra) { var b = { type: "scripture", ref: ref, kind: kind, title: title || null }; if (extra) for (var k in extra) b[k] = extra[k]; return b; }
+  function cap(t) { return t ? t.charAt(0).toLocaleUpperCase("tr") + t.slice(1) : t; }
   function lordsPrayer(T) { return S(T.canticles.lordsPrayer.ref, "prayer", T.canticles.lordsPrayer.title, { people: true }); }
   function grace(T) { return S("2 Cor 13:14", "prayer", T.id === "traditional" ? "Takdis" : "Lütuf"); }
 
@@ -58,7 +59,7 @@ var GD_DEVOTIONS = (function () {
     o.push(VR([L.sonOfGod]), VR(L.lamb));
     if (T.id === "traditional") {
       o.push(VR([L.christHear]), KY(T.r.kyrie), lordsPrayer(T), VR([L.deal]), LD(T.r.letUsPray), PR(L.supplication));
-      o.push(VR([L.arise1]), LD(L.heard), VR([L.arise2]), VR([[T.r.gloria.split(";")[0] + ";", T.r.gloria.slice(T.r.gloria.indexOf(";") + 1).trim()]]));
+      o.push(VR([L.arise1]), LD(L.heard), VR([L.arise2]), VR([[T.r.gloria.split(";")[0] + ";", cap(T.r.gloria.slice(T.r.gloria.indexOf(";") + 1).trim())]]));
       o.push(VR(L.versicles), VR([L.mercy]), LD(T.r.letUsPray), PR(L.infirmities), PR(T.fixed.chrysostom.text, T.fixed.chrysostom.title), grace(T));
     } else {
       o.push(KY(T.r.kyrie), R(L.rubEnd), lordsPrayer(T), VR([L.mercy]), LD(T.r.letUsPray), PR(L.collect), PR(T.chrysostom, "Altınağızlı Yuhanna'nın Duası"), grace(T));
