@@ -273,7 +273,7 @@
     $(".office-tabs").hidden = isDev; $("#chantBtn").hidden = !built.blocks.some(chantable) || state.editing; root.classList.toggle("is-devotion", isDev);
     $("#devControls").hidden = !isDev; if (isDev) $("#devControls").innerHTML = devControls(built);
 
-    $("#dayTitle").textContent = m.title;
+    $("#dayTitle").textContent = shortTitle(m.title);   // the weekday is already in the date above
     var comm = [];
     if (m.commemoration) comm.push((state.reg === "traditional" ? "Takvimde: " : "Anma: ") + m.commemoration);
     if (m.fast) comm.push(m.fast);
@@ -327,7 +327,7 @@
       guide("share");
     }).catch(function (e) { $("#sharePreview").innerHTML = ""; $("#shareMsg").textContent = "Kart hazırlanamadı: " + e.message; });
   }
-  $("#homeShare").addEventListener("click", function () { var d = state.homeDN != null ? state.homeDN : todayDN(); openShare(collectFor(d), d); });
+  $("#homeShare").addEventListener("click", function () { openShare(collectFor(todayDN()), todayDN()); });
   $("#office").addEventListener("click", function (e) {
     if (!e.target.closest("[data-share-collect]")) return;
     openShare(shownCollect || collectFor(state.dn), state.dn);
@@ -600,7 +600,7 @@
     var m = OFFICE[state.reg].meta(n), se = typeof GD_DEVOTIONS !== "undefined" ? GD_DEVOTIONS.season(state.reg, n) : null;
     var bits = [COLOR_NAME[m.color] ? "Renk: " + COLOR_NAME[m.color] : "", SEASON_NAME[se] || "", RANK_NAME[m.rank] || ""].filter(Boolean);
     $("#calInfo").innerHTML = '<p class="cal__date">' + esc(fmtDate(n)) + (n === todayDN() ? " · bugün" : "") + "</p>" +
-      '<p class="cal__name"><span class="cal__dot" style="background:var(--season-' + esc(m.color) + ')"></span>' + esc(m.title + (m.commemoration ? " — " + m.commemoration : "") + (m.fast ? " — " + m.fast : "")) + "</p>" +
+      '<p class="cal__name"><span class="cal__dot" style="background:var(--season-' + esc(m.color) + ')"></span>' + esc(shortTitle(m.title) + (m.commemoration ? " — " + m.commemoration : "") + (m.fast ? " — " + m.fast : "")) + "</p>" +
       (bits.length ? '<p class="cal__meta">' + esc(bits.join(" · ")) + "</p>" : "") +
       '<p class="cal__go"><button type="button" class="btn" id="calGo">Bu günün dualarını aç</button><span>Açmak için güne yeniden de dokunabilirsiniz.</span></p>';
   }
@@ -793,12 +793,12 @@
   /* ---------- views: home page and the prayers ---------- */
   var OFFICE_NAME = { morning: "Sabah Duası", midday: "Öğle Duası", evening: "Akşam Duası", compline: "Gece Duası" };
   var OFFICE_HINT = { morning: "Sabahleyin", midday: "Öğle vakti", evening: "Akşamüstü", compline: "Yatmadan önce" };
-  function showView(v, office, dn) {
+  function showView(v, office) {
     state.devotion = null;
     if (typeof GD_CRANMER !== "undefined") GD_CRANMER.clearQueue();
     state.view = v; state.chant = false;
-    if (office) { state.office = office; state.dn = dn != null ? dn : todayDN(); }
-    if (v === "home") { state.pick = null; state.homeDN = null; var ds = $("#dayStrip"); if (ds) delete ds.dataset.placed; }
+    if (office) { state.office = office; state.dn = todayDN(); }
+    if (v === "home") state.pick = null;
     render(); window.scrollTo(0, 0);
     if (v === "office") { startPrayTimer(); guide("office"); setTimeout(function () { guide("verses"); bibleHint(); }, 400); }
     else { stopPrayTimer(); homeGuide(); }
@@ -847,34 +847,32 @@
   function greeting() { var h = new Date().getHours(); return h >= 5 && h < 11 ? "Günaydın" : h >= 11 && h < 17 ? "İyi günler" : h >= 17 && h < 22 ? "İyi akşamlar" : "İyi geceler"; }
   function dnKey(n) { var t = GD_CAL79.ymd(n); return t.y + "-" + ("0" + t.m).slice(-2) + "-" + ("0" + t.d).slice(-2); }
   var CAL_IC = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8.5" cy="13.5" r="1.1" fill="currentColor"/><circle cx="12" cy="13.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="13.5" r="1.1" fill="currentColor"/><circle cx="8.5" cy="17" r="1.1" fill="currentColor"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg>';
-  function shortTitle(t) { var i = t.indexOf(" · "); return i > 0 && GD_NAMES.weekdays.indexOf(t.slice(0, i)) >= 0 ? t.slice(i + 3) : t; }
-  function dayStrip(O, sel, today, log) {
-    var h = '<button type="button" class="ds ds--cal" data-cal>' + CAL_IC + "<b>Takvim</b><small>" + (state.reg === "traditional" ? "1662" : "1979") + "</small></button>";
-    for (var n = today - 1; n <= today + 12; n++) {
-      var m = O.meta(n), t = GD_CAL79.ymd(n), did = log[dnKey(n)];
-      h += '<button type="button" class="ds' + (n === sel ? " is-sel" : "") + (n === today ? " is-today" : "") + '" data-dn="' + n + '" aria-pressed="' + (n === sel) + '">' +
-        '<b>' + (n === today ? "Bugün" : GD_NAMES.weekdaysShort[t.dow]) + " " + t.d + " " + GD_NAMES.months[t.m - 1] + "</b>" +
-        '<small><span class="ds__dot" style="background:var(--season-' + esc(m.color) + ')"></span>' + esc(shortTitle(m.title)) + "</small>" +
-        (did ? GD_ORN.svg("rosette", "orn ds__did") : "") + "</button>";
-    }
-    return h;
+  // The day's name without its weekday ("Perşembe · …" in the traditional form, "… — Perşembe" in the contemporary one).
+  function shortTitle(t) {
+    var i = t.indexOf(" · "), j = t.lastIndexOf(" — ");
+    if (i > 0 && GD_NAMES.weekdays.indexOf(t.slice(0, i)) >= 0) return t.slice(i + 3);
+    if (j > 0 && GD_NAMES.weekdays.indexOf(t.slice(j + 3)) >= 0) return t.slice(0, j);
+    return t;
   }
   function renderHome() {
-    var O = OFFICE[state.reg], today = todayDN(), dn = state.homeDN != null ? state.homeDN : today, isToday = dn === today,
+    var O = OFFICE[state.reg], today = todayDN(), dn = today, isToday = true,
       m = O.meta(dn), st = streak(), now = autoOffice(), done = isToday ? (st.log[dayKey()] || []) : (st.log[dnKey(dn)] || []);
     $("#homeBook").textContent = "Ortak Dua Kitabı’na göre sabah, öğle, akşam ve gece duaları";
     $("#homeGreet").textContent = greeting() + (load("city", null) ? " · " + load("city", null).name : "");
-    var strip = $("#dayStrip"), keep = strip.scrollLeft;
-    strip.innerHTML = dayStrip(O, dn, today, st.log);
-    var selB = strip.querySelector(".is-sel");
-    if (!strip.dataset.placed && selB) { strip.scrollLeft = Math.max(0, selB.offsetLeft - strip.clientWidth / 2 + selB.offsetWidth / 2); strip.dataset.placed = "1"; } else strip.scrollLeft = keep;
+    var se = typeof GD_DEVOTIONS !== "undefined" ? GD_DEVOTIONS.season(state.reg, dn) : null;
+    $("#todayDate").textContent = fmtDate(dn);
+    $("#todayTitle").textContent = shortTitle(m.title);
+    $("#todaySub").textContent = m.commemoration || "";
+    $("#todaySub").hidden = !m.commemoration;
+    $("#todayMeta").textContent = [COLOR_NAME[m.color] || "", SEASON_NAME[se] || "", RANK_NAME[m.rank] || ""].filter(Boolean).join(" · ");
+    $("#todayCard").style.setProperty("--day", "var(--season-" + m.color + ")");
+    $("#todayCard").classList.toggle("is-feast", m.rank === "major");
+    if (!$("#todayOrn").innerHTML) $("#todayOrn").innerHTML = GD_ORN.svg("star8", "orn");
     var pick = state.pick || now;
-    var td = GD_CAL79.ymd(dn);
-    $("#nowKind").textContent = OFFICE_NAME[pick] + " · " + (isToday ? "Bugün" : GD_NAMES.weekdays[td.dow] + " " + td.d + " " + GD_NAMES.months[td.m - 1]);
+    $("#nowKind").textContent = isToday && pick === now ? "Şimdi" : "Seçtiğiniz dua";
+    $("#homeFeast").textContent = OFFICE_NAME[pick];
     var eve = (pick === "evening" || pick === "compline") && m.eveTitle;
-    $("#homeFeast").textContent = eve ? m.eveTitle : shortTitle(m.title);
-    $("#nowSub").textContent = eve ? shortTitle(m.title) : (m.commemoration || "");
-    $("#nowSub").hidden = !$("#nowSub").textContent;
+    $("#nowSub").textContent = eve ? m.eveTitle : done.indexOf(pick) >= 0 ? "Bugün okundu ✓" : OFFICE_HINT[pick];
     $("#nowCard").style.setProperty("--day", "var(--season-" + m.color + ")");
     $("#streakN").textContent = st.n;
     $("#streakTitle").textContent = st.n === 0 ? "kesintisiz dua" : st.today ? "kesintisiz dua · bugünkü duanız kaydedildi" : "kesintisiz dua · bugün dua ederseniz " + (st.n + 1) + " gün";
@@ -897,12 +895,8 @@
     drawMap();
   }
   function homeGuide() { guide("welcome"); guide("home"); if (!$("#mapAsk").hidden) guide("city"); }
-  $("#prayNow").addEventListener("click", function () { var o = state.pick || autoOffice(), d = state.homeDN; state.pick = null; showView("office", o, d); });
-  $("#dayStrip").addEventListener("click", function (e) {
-    if (e.target.closest("[data-cal]")) { state.dn = state.homeDN != null ? state.homeDN : todayDN(); openCalendar(); return; }
-    var b = e.target.closest("[data-dn]"); if (!b) return;
-    state.homeDN = +b.dataset.dn === todayDN() ? null : +b.dataset.dn; renderHome();
-  });
+  $("#prayNow").addEventListener("click", function () { var o = state.pick || autoOffice(); state.pick = null; showView("office", o); });
+  $("#todayCard").addEventListener("click", function () { state.dn = todayDN(); openCalendar(); });
   $("#homeStreak").addEventListener("click", function () { var o = $("#streakMore").hidden; $("#streakMore").hidden = !o; this.setAttribute("aria-expanded", o); });
   $("#homeGrid").addEventListener("click", function (e) {
     var b = e.target.closest("[data-office]"); if (!b) return;
@@ -911,7 +905,7 @@
     if (typeof GD_CRANMER !== "undefined") GD_CRANMER.react(k);
     var go2 = $("#prayNow"); go2.classList.remove("is-nudge"); void go2.offsetWidth; go2.classList.add("is-nudge");
   });
-  $("#homeGrid").addEventListener("dblclick", function (e) { var b = e.target.closest("[data-office]"); if (b) { var d = state.homeDN; state.pick = null; showView("office", b.dataset.office, d); } });
+  $("#homeGrid").addEventListener("dblclick", function (e) { var b = e.target.closest("[data-office]"); if (b) { state.pick = null; showView("office", b.dataset.office); } });
 
   /* ---------- prayer map ---------- */
   var mapZoom = 1;
@@ -1243,7 +1237,6 @@
     if (!text) text = Rg.seasons[GD_DEVOTIONS.season(state.reg, dn)] || "";
     if (text) cr("day:" + state.reg + dn, text);
   }
-  $("#homeView").addEventListener("click", function (e) { if (e.target.closest(".now-card__txt")) dayTalk(state.homeDN != null ? state.homeDN : todayDN()); });
 
   /* ---------- Bible links on Android phones in the browser: the YouVersion app if installed, otherwise the web page ---------- */
   document.addEventListener("click", function (e) {

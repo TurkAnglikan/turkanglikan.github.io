@@ -12,6 +12,7 @@ var FILES = [
   "data/lectionary1979.js",
   "data/cities.js",
   "data/worldmap.js",
+  "data/worldmap-tr.js",
   "js/prayermap.js",
   "js/cranmer.js",
   "js/devotions.js",

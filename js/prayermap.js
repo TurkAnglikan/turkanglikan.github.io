@@ -48,35 +48,43 @@ var GD_MAP = (function () {
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   /* people: [{n, la, lo}] (others); me: {name, lat, lon} or null; zoom: 1 world, 3 around you */
   function svg(people, me, zoom) {
-    var W = GD_WORLD, grid = "";
+    var W = GD_WORLD, grid = "", vb = [0, 0, W.w, W.h], R = typeof GD_WORLD_TR !== "undefined" ? GD_WORLD_TR : null, near = false;
+    if (zoom > 1 && me) {
+      var m0 = project(me.lat, me.lon);
+      // Zoomed in: show the whole of Turkey (with its neighbours' edges) when you pray in or near it, else the area around you.
+      near = !!R && me.lon > 18 && me.lon < 52 && me.lat > 30 && me.lat < 47;
+      if (near) { var c = project(39.0, 35.2), w0 = 64, h0 = w0 * W.h / W.w;
+        // keep a city near the edge of the region inside the frame
+        var cx = Math.min(Math.max(c.x, m0.x - w0 / 2 + 3), m0.x + w0 / 2 - 3), cy = Math.min(Math.max(c.y, m0.y - h0 / 2 + 2), m0.y + h0 / 2 - 2);
+        vb = [cx - w0 / 2, cy - h0 / 2, w0, h0];
+      } else { var w = W.w / zoom, h = W.h / zoom; vb = [Math.max(0, Math.min(W.w - w, m0.x - w / 2)), Math.max(0, Math.min(W.h - h, m0.y - h / 2)), w, h]; }
+    }
+    var k = vb[2] / W.w * (near ? 2.3 : 1);   // marks keep their size on screen (a little larger close up)
     for (var lo = -150; lo <= 150; lo += 30) { var x = project(0, lo).x; grid += "M" + x.toFixed(1) + " 0V" + W.h; }
     for (var la = -30; la <= 60; la += 30) { var y = project(la, 0).y; grid += "M0 " + y.toFixed(1) + "H" + W.w; }
     // group the others by place
     var spots = {};
     (people || []).forEach(function (p) {
-      var k = p.la.toFixed(1) + "," + p.lo.toFixed(1);
-      (spots[k] = spots[k] || { la: p.la, lo: p.lo, n: p.n, count: 0 }).count++;
+      var key = p.la.toFixed(1) + "," + p.lo.toFixed(1);
+      (spots[key] = spots[key] || { la: p.la, lo: p.lo, n: p.n, count: 0 }).count++;
     });
-    var dots = Object.keys(spots).map(function (k) {
-      var s = spots[k], pt = project(s.la, s.lo), r = Math.min(4 + s.count * 1.2, 11);
-      return '<g class="pm-dot"><title>' + esc(s.n) + " — " + s.count + (s.count > 1 ? " kişi" : " kişi") + '</title><circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + (r + 2.5) + '" class="pm-halo"/><circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + r + '" class="pm-person"/>' +
-        (s.count > 1 ? '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y + 3.6).toFixed(1) + '" class="pm-num">' + s.count + "</text>" : "") + "</g>";
+    var f = function (v) { return (+v).toFixed(near ? 3 : 1); };
+    var dots = Object.keys(spots).map(function (key) {
+      var s = spots[key], pt = project(s.la, s.lo), r = Math.min(4 + s.count * 1.2, 11) * k;
+      return '<g class="pm-dot"><title>' + esc(s.n) + " — " + s.count + " kişi" + '</title><circle cx="' + f(pt.x) + '" cy="' + f(pt.y) + '" r="' + f(r + 2.5 * k) + '" class="pm-halo"/><circle cx="' + f(pt.x) + '" cy="' + f(pt.y) + '" r="' + f(r) + '" class="pm-person"/>' +
+        (s.count > 1 ? '<text x="' + f(pt.x) + '" y="' + f(pt.y + 3.6 * k) + '" class="pm-num" style="font-size:' + f(9 * k) + 'px">' + s.count + "</text>" : "") + "</g>";
     }).join("");
     var mine = "";
-    var vb = "0 0 " + W.w + " " + W.h;
     if (me) {
       var m = project(me.lat, me.lon);
-      mine = '<g class="pm-me"><title>' + esc(me.name) + ' — siz</title><circle cx="' + m.x.toFixed(1) + '" cy="' + m.y.toFixed(1) + '" r="14" class="pm-pulse"/><circle cx="' + m.x.toFixed(1) + '" cy="' + m.y.toFixed(1) + '" r="6.5" class="pm-you"/></g>';
-      if (zoom > 1) {
-        var w = W.w / zoom, h = W.h / zoom, x0 = Math.max(0, Math.min(W.w - w, m.x - w / 2)), y0 = Math.max(0, Math.min(W.h - h, m.y - h / 2));
-        vb = x0.toFixed(0) + " " + y0.toFixed(0) + " " + w.toFixed(0) + " " + h.toFixed(0);
-      }
+      mine = '<g class="pm-me"><title>' + esc(me.name) + ' — siz</title><circle cx="' + f(m.x) + '" cy="' + f(m.y) + '" r="' + f(14 * k) + '" class="pm-pulse"/><circle cx="' + f(m.x) + '" cy="' + f(m.y) + '" r="' + f(6.5 * k) + '" class="pm-you"/></g>';
     }
-    return '<svg class="pm-svg" viewBox="' + vb + '" role="img" aria-label="Dua haritası"><defs>' +
-      '<pattern id="pmSea" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#22465f"/><path d="M8 0L16 8L8 16L0 8Z" fill="none" stroke="#2b5876" stroke-width="1"/><circle cx="8" cy="8" r="1.1" fill="#a8233b" opacity=".6"/></pattern></defs>' +
+    var land = near ? '<path d="' + R.land + '" class="pm-land"/><path d="' + R.tr + '" class="pm-tr"/><path d="' + R.borders + '" class="pm-border"/>'
+      : '<path d="' + W.d + '" class="pm-land"/>';
+    return '<svg class="pm-svg' + (near ? " is-near" : "") + '" viewBox="' + vb.map(function (v) { return v.toFixed(near ? 2 : 0); }).join(" ") + '" role="img" aria-label="Dua haritası"><defs>' +
+      '<pattern id="pmSea" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="scale(' + k.toFixed(4) + ')"><rect width="16" height="16" fill="#22465f"/><path d="M8 0L16 8L8 16L0 8Z" fill="none" stroke="#2b5876" stroke-width="1"/><circle cx="8" cy="8" r="1.1" fill="#a8233b" opacity=".6"/></pattern></defs>' +
       '<rect width="' + W.w + '" height="' + W.h + '" fill="url(#pmSea)"/>' +
-      '<path d="' + grid + '" class="pm-grid"/>' +
-      '<path d="' + W.d + '" class="pm-land"/>' + dots + mine + "</svg>";
+      (near ? "" : '<path d="' + grid + '" class="pm-grid"/>') + land + dots + mine + "</svg>";
   }
 
   /* ---------- presence ---------- */
