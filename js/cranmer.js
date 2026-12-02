@@ -41,7 +41,7 @@ var GD_CRANMER = (function () {
 
   var TIPS = {
     welcome: "Selam! Ben Thomas Cranmer. 1549'da ilk Ortak Dua Kitabı'nı ben derledim. Bu uygulamada sana yol göstereyim. Bir şeye dokunduğunda ne olduğunu anlatırım; beni istemezsen Ayarlar'dan kapatabilirsin.",
-    home: "Burası ana sayfa. Aşağıdan bir dua seç, sonra kırmızı düğmeye bas. Kaç gündür üst üste dua ettiğini de burada tutuyorum; kâtiplerim kadar titizim.",
+    home: "Burası ana sayfa. Üstteki kutu bugünün adını ve liturjik rengini gösterir; dokunursan takvim açılır, içindeki madalyona dokunursan rengin anlamını anlatırım. Aşağıdan bir dua seç, sonra kırmızı “Dua et” düğmesine bas. Kaç gündür üst üste dua ettiğini de tutuyorum; kâtiplerim kadar titizim.",
     city: "Nereden dua ettiğini yazarsan seni dua haritasına eklerim. Yalnızca şehrin görünür; adın ya da tam konumun paylaşılmaz.",
     map: "Haritadaki kırmızı noktalar şu anda uygulaması açık olan kardeşlerin, altın nokta sensin. Benim zamanımda bunu öğrenmek için haftalarca mektup beklerdik!",
     office: "Duanın içinde neye dokunursan anlatırım: başlıklar, kırmızı yönergeler, “Okuyan” ve “Topluluk” satırları… Okurken susarım, merak etme.",
@@ -124,10 +124,10 @@ var GD_CRANMER = (function () {
   /* When he is tapped: an offer of help that fits the screen the person is on (never "this is the main page" elsewhere). */
   var HELP = {
     home: ["Nasıl yardımcı olabilirim? Ana sayfada neye dokunursan ne işe yaradığını anlatırım.",
-      "Dua etmek istersen bir dua saati seç, sonra kırmızı “Şimdi dua et” düğmesine bas.",
-      "Özel dualar ve ibadetler için “Şimdi dua et”in altındaki başlığa dokun; liste aşağı doğru açılır.",
-      "Tarihin altındaki bayram adına dokunursan o günü sana anlatırım.",
-      "Bir dua bir dakika açık kalınca ya da sonuna kadar okununca o gün sayılır; kesintisiz günlerini yukarıdaki kutuda tutuyorum.",
+      "Dua etmek istersen bir dua saati seç, sonra kırmızı “Dua et” düğmesine bas.",
+      "Özel dualar ve ibadetler için “Dua et” düğmesinin altındaki başlığa dokun; liste aşağı doğru açılır.",
+      "Bugünün kutusu günün rengini taşır. Soldaki madalyona ya da renk etiketine dokunursan neden o renkte olduğunu anlatırım; kutunun geri kalanı takvimi açar.",
+      "Bir dua bir dakika açık kalınca ya da sonuna kadar okununca o gün sayılır; kesintisiz günlerini “Dua et” düğmesinin altındaki satırda tutuyorum.",
       "Bir dua seçmek istersen aşağıdaki düğmelerden birine dokun. Ben de sakalımı tarayayım bu arada."],
     office: ["Nasıl yardımcı olabilirim? Bir bölüm başlığına, kırmızı bir yönergeye ya da adı olan bir duaya dokun, anlatayım.",
       "Altı noktalı ayet adlarına dokunursan okuma bölümü açılır.",

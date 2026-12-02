@@ -53,7 +53,7 @@ var GD_OFFICE_T = (function () {
     else title = wd + " \u00b7 " + sundayName(d.sunday) + D.weekSuffix;
     var md = t.m + "-" + t.d, major = !!(d.holy || d.special || n === E || n === E + 49 || n === E + 56 || CN.holy[md]);
     var minor = CN.minor[md] || null, fast = CN.fasts.indexOf(md) > -1;
-    return { day: d, title: title, seasonName: CN.seasons[d.season] || "", color: d.color, psalterDay: d.psalterDay,
+    return { day: d, title: title, seasonName: CN.seasons[d.season] || "", color: d.color, colorWhy: d.colorWhy, psalterDay: d.psalterDay,
       rank: major ? "major" : minor ? "minor" : "none", commemoration: !major && minor ? minor : null, fast: fast ? CN.fastName : null };
   }
 
@@ -168,7 +168,7 @@ var GD_OFFICE_T = (function () {
 
   function meta(n) {
     var i = dayInfo(n);
-    return { title: i.title, color: i.color, rank: i.rank, commemoration: i.commemoration, seasonName: i.seasonName,
+    return { title: i.title, color: i.color, colorWhy: i.colorWhy, rank: i.rank, commemoration: i.commemoration, seasonName: i.seasonName,
       sub: (i.day.psalms ? "Mezmurlar: " + i.psalterDay + ". gün" + (i.day.psalms.proper ? " (hususî)" : "") : ""), fast: i.fast };
   }
   return { build: build, dayInfo: dayInfo, meta: meta };

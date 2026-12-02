@@ -864,7 +864,7 @@
     $("#todayTitle").textContent = shortTitle(m.title);
     $("#todaySub").textContent = m.commemoration || "";
     $("#todaySub").hidden = !m.commemoration;
-    $("#todayMeta").innerHTML = [esc(COLOR_NAME[m.color] || ""), esc(SEASON_NAME[se] || ""), m.rank === "major" ? esc(RANK_NAME.major) : ""].filter(Boolean).map(function (t) { return "<span>" + t + "</span>"; }).join("");
+    $("#todayMeta").innerHTML = [esc(COLOR_NAME[m.color] || ""), esc(SEASON_NAME[se] || ""), m.rank === "major" ? esc(RANK_NAME.major) : ""].filter(Boolean).map(function (t) { return '<span title="Bu renk neden?">' + t + "</span>"; }).join("");
     $("#todayCard").style.setProperty("--day", "var(--season-" + m.color + ")");
     $("#todayCard").classList.toggle("is-feast", m.rank === "major"); $("#todayCard").dataset.color = m.color;
     // the roundel follows the season: Advent candle, Christmas star, Lent cross, Easter lily, Pentecost dove …
@@ -880,7 +880,7 @@
     $("#streakN").textContent = st.n;
     $("#streakTitle").textContent = st.n === 0 ? "kesintisiz dua" : st.today ? "kesintisiz dua · bugünkü duanız kaydedildi" : "kesintisiz dua · bugün dua ederseniz " + (st.n + 1) + " gün";
     $("#streakSub").textContent = (st.best > st.n ? "En uzun seriniz: " + st.best + " gün. " : "") +
-      "Bir dua en az bir dakika açık kaldığında ya da sonuna kadar okunduğunda o gün sayılır; hiç okumadan bir gün geçerse seri sıfırdan başlar. Dua ettiğiniz günler yukarıdaki günlerde kırmızı bir işaretle görünür.";
+      "Bir dua en az bir dakika açık kaldığında ya da sonuna kadar okunduğunda o gün sayılır; hiç okumadan bir gün geçerse seri sıfırdan başlar.";
     $("#homeGrid").innerHTML = ["morning", "midday", "evening", "compline"].map(function (o) {
       var hint = done.indexOf(o) >= 0 ? "Okundu ✓" : isToday && o === now ? "Şimdi" : OFFICE_HINT[o];
       return '<button type="button" role="radio" aria-checked="' + (o === pick) + '" class="home-office' + (o === pick ? " is-picked" : "") + (isToday && o === now ? " is-now" : "") + (done.indexOf(o) >= 0 ? " is-done" : "") + '" data-office="' + o + '">' + GD_ORN.svg(GD_ORN.office[o], "orn") +
@@ -897,9 +897,18 @@
     $("#mapBox").hidden = !city;
     drawMap();
   }
-  function homeGuide() { guide("welcome"); guide("home"); if (!$("#mapAsk").hidden) guide("city"); }
+  function homeGuide() {
+    guide("welcome"); guide("home"); if (!$("#mapAsk").hidden) guide("city");
+    // When the day box changes colour (or for a new reason), Cranmer says why once — after any first-visit tips.
+    var m = OFFICE[state.reg].meta(todayDN()), why = m.colorWhy === "feast" ? (m.color === "red" ? "feastRed" : "feastWhite") : m.colorWhy;
+    if (load("colourSaid", "") !== state.reg + ":" + why + ":" + m.color)
+      setTimeout(function () { if (state.view === "home" && !(document.querySelector(".cr-bubble") && !document.querySelector(".cr-bubble").hidden)) colourTalk(todayDN(), true); }, 1600);
+  }
   $("#prayNow").addEventListener("click", function () { var o = state.pick || autoOffice(); state.pick = null; showView("office", o); });
-  $("#todayCard").addEventListener("click", function () { state.dn = todayDN(); openCalendar(); });
+  $("#todayCard").addEventListener("click", function (e) {
+    if (e.target.closest("#todayOrn, .today-card__m span")) { colourTalk(todayDN()); return; }   // the roundel and the tags: Cranmer explains the colour
+    state.dn = todayDN(); openCalendar();
+  });
   $("#homeStreak").addEventListener("click", function () { var o = $("#streakMore").hidden; $("#streakMore").hidden = !o; this.setAttribute("aria-expanded", o); });
   $("#homeGrid").addEventListener("click", function (e) {
     var b = e.target.closest("[data-office]"); if (!b) return;
@@ -1230,6 +1239,33 @@
     return null;
   }
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  /* Cranmer on the day box's colour. The reasons follow the calendars' own rules (see colorWhy in both office files), so they
+     never contradict what he says about a saint: a lesser saint's day keeps the season's colour, a holy day brings its own. */
+  var COLOUR_WHY = {
+    advent: "Kutunun rengi mor, çünkü Advent'teyiz. Mor, Kral'ın gelişine hazırlanmanın ve tövbenin rengidir; umutla bekleme zamanı.",
+    lent: "Kutunun rengi mor, çünkü Büyük Perhiz'deyiz. Mor tövbenin ve orucun rengidir; kırk gün boyunca kendimizi Paskalya'ya hazırlarız.",
+    pre: "Kutunun rengi mor, çünkü Büyük Perhiz'e hazırlık haftalarındayız; tövbenin rengini şimdiden giyiyoruz.",
+    christmas: "Kutunun rengi beyaz, çünkü Noel dönemindeyiz. Beyaz sevincin ve ışığın rengidir: Söz insan oldu, karanlıkta ışık parladı.",
+    epiphanyDay: "Kutunun rengi beyaz, çünkü Epifani bayramındayız: Mesih'in ışığı uluslara göründü. Bayram sevinci beyazla kutlanır.",
+    easter: "Kutunun rengi beyaz, çünkü Paskalya dönemindeyiz. Beyaz boş mezarın, dirilişin ve sevincin rengidir; elli gün boyunca onu giyeriz.",
+    trinity: "Kutunun rengi beyaz, çünkü Üçlü Birlik bayramındayız: Baba, Oğul ve Kutsal Ruh'u kutlarız. Böyle bir bayram beyazdan başka renk istemez.",
+    pentecost: "Kutunun rengi kırmızı, çünkü Pentekost'tayız. Kutsal Ruh elçilerin üzerine alev dilleri gibi indi; kırmızı o ateşin rengidir.",
+    holyweek: "Kutunun rengi kırmızı, çünkü Kutsal Hafta'dayız. Kırmızı Rab'bin tutkusunun ve bizim için dökülen kanının rengidir.",
+    goodfriday: "Kutunun rengi siyah, çünkü bugün Kutsal Cuma: Rab'bin ölümünün yasını tutarız. Kilise bu gün süslerini çıkarır.",
+    ordinary: "Kutunun rengi yeşil, çünkü büyük bayramların dışındaki haftalardayız. Yeşil büyümenin rengidir: sabırla, gün gün imanda büyüme zamanı.",
+    cross: "Kutunun rengi kırmızı, çünkü bugün Kutsal Haç günü: Rab'bin haç üzerinde bizim için döktüğü kanı anarız.",
+    feastRed: "Kutunun rengi kırmızı, çünkü bugün bir bayram: %s. Kilise elçilerin, müjde yazarlarının ve şehitlerin bayramlarının çoğunu kırmızıyla kutlar: kırmızı, Mesih için dökülen kanın ve müjdeyi dünyaya taşıyan Kutsal Ruh ateşinin rengidir.",
+    feastWhite: "Kutunun rengi beyaz, çünkü bugün bir bayram: %s. Bayram günlerinde dönemin rengi bir günlüğüne kenara bırakılır; beyaz sevincin ve Rab'bin ışığının rengidir."
+  };
+  function colourTalk(dn, auto) {
+    var m = OFFICE[state.reg].meta(dn), why = m.colorWhy || "ordinary", key = why === "feast" ? (m.color === "red" ? "feastRed" : "feastWhite") : why;
+    var t = (COLOUR_WHY[key] || "").replace("%s", shortTitle(m.title));
+    if (!t) return false;
+    if (m.commemoration && why !== "feast" && why !== "cross")
+      t += " Bugün ayrıca " + m.commemoration + " anılıyor; ama küçük anmalar dönemin rengini değiştirmez. Azizi merak edersen duayı açınca başlıktaki gün adına dokun, anlatayım.";
+    if (auto) save("colourSaid", state.reg + ":" + key + ":" + m.color);
+    return cr("colour:" + state.reg + dn + (auto ? ":auto" : ""), t);
+  }
   function dayTalk(dn) {
     if (typeof GD_REHBER === "undefined") return;
     var Rg = GD_REHBER, t = GD_CAL79.ymd(dn), md = t.m + "-" + t.d, mon = MON[t.m - 1] + " " + t.d, slug, extra = null;

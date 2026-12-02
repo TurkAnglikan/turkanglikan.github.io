@@ -56,11 +56,13 @@ var GD_OFFICE_M = (function () {
     if (holy && holy.eve) info.eveTitle = CN.holy[holy.key];
     else if (ctx.eveningKey) { var eve = LECT[String(ctx.year)][ctx.eveningKey]; if (eve && eve.title && CN.titles[eve.title]) info.eveTitle = CN.titles[eve.title]; }
     var col = { advent: "purple", christmas: "white", epiphany: ctx.week === 0 ? "white" : "green", lent: "purple", holyweek: "red", easter: "white", pentecost: "green" }[ctx.season];
-    if (ctx.pentecost) col = "red";
-    if (ctx.trinity) col = "white";
-    if (info.feast) col = RED_DAYS[holy.key] ? "red" : "white";
-    if (main && main.title === "Good Friday") col = "black";
-    info.color = col;
+    // why the day has its colour, for Cranmer's explanation of the day box
+    var why = col === "green" ? "ordinary" : ctx.season === "epiphany" ? "epiphanyDay" : ctx.season;
+    if (ctx.pentecost) { col = "red"; why = "pentecost"; }
+    if (ctx.trinity) { col = "white"; why = "trinity"; }
+    if (info.feast) { col = RED_DAYS[holy.key] ? "red" : "white"; why = holy.key === "Sep 14" ? "cross" : "feast"; }
+    if (main && main.title === "Good Friday") { col = "black"; why = "goodfriday"; }
+    info.color = col; info.colorWhy = why;
     // Feast rank for the calendar: major = principal feasts and holy days; minor = lesser feasts.
     var principal = info.feast || /Christmas Day|Holy Name|Epiphany, or|Easter Day|Ascension Day|Day of Pentecost|Trinity Sunday|Ash Wednesday|Good Friday/.test((main && main.title) || "");
     // Lesser feasts are not kept on Sundays, in Holy Week, in Easter Week or on a holy day (1979 rubrics, p. 17).
@@ -263,7 +265,7 @@ var GD_OFFICE_M = (function () {
   }
   function meta(n) {
     var i = dayInfo(n);
-    return { title: i.title, color: i.color, rank: i.rank, commemoration: i.commemoration, seasonName: i.seasonName,
+    return { title: i.title, color: i.color, colorWhy: i.colorWhy, rank: i.rank, commemoration: i.commemoration, seasonName: i.seasonName,
       sub: (i.year === 1 ? "Birinci Yıl" : "İkinci Yıl"), eveTitle: i.eveTitle || null };
   }
   return { build: build, dayInfo: dayInfo, meta: meta, lessonsFor: lessonsFor };

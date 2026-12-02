@@ -131,11 +131,12 @@ var GD_CAL62 = (function () {
     // Liturgical colour (customary; the 1662 book itself prescribes none).
     var col = { advent: "purple", christmas: "white", epiphany: r.epiphanyWeek ? "white" : "green",
       pre: "purple", lent: "purple", holyweek: "red", easter: "white", whitsun: "red", trinity: "green" }[r.season] || "green";
-    if (sun.key === "trinity" && t.dow === 0) col = "white";
-    if (n >= E + 56 && n < E + 63) col = "white";
-    if (r.holy) col = RED[r.holy] ? "red" : "white";
-    if (special === "goodfriday") col = "black";
-    r.color = col;
+    var why = col === "green" ? "ordinary" : r.season === "epiphany" ? "epiphanyDay" : r.season === "whitsun" ? "pentecost" : r.season;   // for Cranmer
+    if (sun.key === "trinity" && t.dow === 0) { col = "white"; why = "trinity"; }
+    if (n >= E + 56 && n < E + 63) { col = "white"; why = "trinity"; }
+    if (r.holy) { col = RED[r.holy] ? "red" : "white"; why = "feast"; }
+    if (special === "goodfriday") { col = "black"; why = "goodfriday"; }
+    r.color = col; r.colorWhy = why;
     return r;
   }
 

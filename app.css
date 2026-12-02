@@ -815,3 +815,7 @@ a.btn { text-decoration: none; }
 }
 .today-card[data-color="white"], .today-card[data-color="gold"] { --glass: #93702a; }
 .today-card[data-color="white"] .today-card__k, .today-card[data-color="white"] .today-card__cal small, .today-card[data-color="gold"] .today-card__k { color: #fff3d6; }
+.today-card__orn, .today-card__cal { border: 0; padding: 0; font: inherit; cursor: pointer; }
+.today-card__cal { background: none; }
+.today-card__orn:hover { filter: brightness(1.12); }
+.today-card__m span { cursor: help; }
