@@ -45,7 +45,7 @@ Building: `node tools/build-www.js [www|electron] [user|developer]`, `node tools
 - **Bible library:** upload translations and choose which one is used for modern readings, traditional readings and traditional deuterocanonical readings. Without a translation, each office lists its passages at the bottom with links.
 - **Edit mode:** change any text in the app itself (see *Editing texts*).
 - Arrow keys ← / → move between days.
-- **Share the day's collect:** *Bugünün duasını paylaş* under the feast line on the home page, and a small icon (a prayer card with an arrow) beside the *Günün Duası* heading in Morning and Evening Prayer. A card is drawn on the device each time from the text as it is then — the chosen form, text updates and edits included — in the look of the office page (crimson-and-gold frame, chalice roundel, gothic drop cap, liturgical colour, the app's name). A preview opens first; *Paylaş* hands it to the phone's share menu (any app). Where there is no share menu (the Windows app, some browsers) the picture is saved and copied, ready to paste. Only the collect is shared, never Bible text.
+- **Share the day's collect:** *Bugünün duasını paylaş* under the feast line on the home page, and a small icon (a cream prayer card with a crimson cross and a gilded arrow, in the emblems' stained-glass colours) beside the *Günün Duası* heading in Morning and Evening Prayer. A card is drawn on the device each time from the text as it is then — the chosen form, text updates and edits included — in the look of the office page (crimson-and-gold frame, chalice roundel, gothic drop cap, liturgical colour, the app's name). A preview opens first; *Paylaş* hands it to the phone's share menu (any app). Where there is no share menu (the Windows app, some browsers) the picture is saved and copied, ready to paste. Only the collect is shared, never Bible text.
 - **The screen stays on** while an office or devotion is open (Android: the app keeps the screen awake; browsers and the Windows app: the Wake Lock API). Leaving the office lets the screen sleep again.
 
 ## Design
@@ -163,6 +163,10 @@ The download buttons point at `releases/latest/download/<name>`, so they always 
 **What other people need.** Bible texts are not included: each person uploads their own licensed translation in Settings, on each device. The 1662 Prayer Book is under Crown copyright in the United Kingdom; distribution there should be cleared with the Crown's patentee (Cambridge University Press).
 
 **Later: app stores.** Google Play needs the Capacitor steps below (Android Studio, a signed bundle, a one-off developer fee). Apple's App Store needs a Mac with Xcode and a paid developer account. The Microsoft Store accepts the Windows build.
+
+## Changes
+
+Each version's changes are listed in `DEGISIKLIKLER.md` (Turkish and English, newest first). The developer build copies the matching section into the notes of its GitHub release.
 
 ## Building
 

@@ -170,7 +170,7 @@
     if (b.alt) h += '<p class="rubric">' + esc(T.rub.altReading) + " " + refLink(b.alt, S.label(b.alt, reg)) + "</p>";
     return h + "</section>";
   }
-  var SHARE_ICON = '<svg class="share-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="5" width="11" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 9v6M7.5 11h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 4h6v6M20 4l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SHARE_ICON = '<svg class="share-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="4.6" width="12.4" height="16.4" rx="1.3" fill="#f1e7cf" stroke="#1b1714" stroke-width="1.3"/><rect x="5" y="6.6" width="8.4" height="12.4" rx=".5" fill="none" stroke="#cfa24c" stroke-width=".9" stroke-dasharray="1.6 1"/><path d="M8.45 8.6h1.5v2.3h2.3v1.5h-2.3v4.6h-1.5v-4.6h-2.3v-1.5h2.3z" fill="#a8233b" stroke="#1b1714" stroke-width=".55" stroke-linejoin="round"/><path d="M12.6 12.2L19.4 5.4" stroke="#1b1714" stroke-width="3.7" stroke-linecap="round"/><path d="M12.6 12.2L19.4 5.4" stroke="#cfa24c" stroke-width="2" stroke-linecap="round"/><path d="M21.4 2.6l-1 7.1-6.1-6.1z" fill="#e6c57c" stroke="#1b1714" stroke-width="1" stroke-linejoin="round"/></svg>';
   var SHARE_BTN = '<button type="button" class="share-btn" data-share-collect aria-label="Günün duasını paylaş" title="Günün duasını paylaş">' + SHARE_ICON + "</button>";
   var shownCollect = null;
   function block(b, T) {

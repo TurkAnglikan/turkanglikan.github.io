@@ -630,17 +630,18 @@ a.btn { text-decoration: none; }
 .share-link { display: inline-flex; align-items: center; gap: .4em; padding: .25em .6em; border: 0; background: none; color: var(--ink-soft);
   font: inherit; font-size: .88em; border-radius: var(--radius); }
 .share-link:hover, .share-link:focus-visible { color: var(--accent); background: var(--accent-wash); }
-.share-link .share-ic { width: 1.25em; height: 1.25em; color: var(--accent); }
+.share-link .share-ic { width: 1.6em; height: 1.6em; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .25)); }
 .book .collect-head { display: flex; align-items: center; gap: .5em; }
 .book .collect-head h3 { flex: 1; }
-.book .collect-head::before { content: ""; flex: none; width: 2.1em; }   /* keeps the heading centred beside the icon */
+.book .collect-head::before { content: ""; flex: none; width: 2.4em; }   /* keeps the heading centred beside the icon */
 .editing .book .collect-head::before { display: none; }
-.share-btn { flex: none; display: inline-grid; place-items: center; width: 2.1em; height: 2.1em; padding: 0; border: 0; border-radius: 50%;
-  background: none; color: var(--ink-faint); font-size: .95rem; }
+.share-btn { flex: none; display: inline-grid; place-items: center; width: 2.4em; height: 2.4em; padding: 0; border: 0; border-radius: 50%;
+  background: none; font-size: .95rem; }
 .share-btn:hover, .share-btn:focus-visible { color: var(--accent); background: var(--accent-wash); }
-.share-btn .share-ic { width: 1.25em; height: 1.25em; }
+.share-btn .share-ic { width: 1.75em; height: 1.75em; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .25)); transition: transform var(--duration) var(--ease); }
+.share-btn:hover .share-ic, .share-link:hover .share-ic { transform: translateY(-1px) rotate(-4deg); }
 .editing .share-btn, .editing .home-share { display: none; }
-#shareGo .share-ic { width: 1.1em; height: 1.1em; vertical-align: -.2em; margin-right: .2em; }
+#shareGo .share-ic { width: 1.35em; height: 1.35em; vertical-align: -.3em; margin-right: .25em; }
 .share-preview { display: grid; place-items: center; min-height: 12rem; background: var(--paper-sunken); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-3); }
 .share-preview img { display: block; max-width: 100%; max-height: 60vh; width: auto; height: auto; box-shadow: var(--shadow); }
 .share-wait { color: var(--ink-faint); font-size: var(--text-sm); }
