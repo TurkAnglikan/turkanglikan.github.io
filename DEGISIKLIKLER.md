@@ -8,6 +8,35 @@ What changed in each version. Developer versions (`-gelistirme.N`) reach the dev
 version together when the owner says so. The newest section goes at the top; the GitHub release notes are taken from this
 file automatically.
 
+## 3.5.2
+
+Kullanıcı sürümü: 3.5.1'den bu yana geliştirici sürümünde yapılan bütün değişiklikler.
+User release: every change made in the developer build since 3.5.1.
+
+- **Ezgili okuma:** başlıktaki nota simgesi, söylenen bölümleri (başlangıç niyazları, Gloria Patri, "Rab'be hamdedin" /
+  Halleluya, Kyrie, niyazlar, okuyan–cemaat bölümleri, Büyük Litani) notalarıyla ve "Çal" düğmeleriyle gösterir; öteki
+  metinler aynı kalır. Ezgiler: Merbecke (1550) ve geleneksel İngiliz Litani ezgisi. Notalar metinden hesaplanır.
+  Ses rengi (insan sesi ↔ org), perde ve hız ayarlanabilir.
+- **Günün duasını paylaş:** ana sayfada ve "Günün Duası" başlığının yanında, vitray renklerinde bir simge. Kart o anki
+  metinden dua sayfasının görünümüyle çizilir ve telefonun paylaşma menüsüyle gönderilir.
+- **Dua açıkken ekran kapanmaz.**
+- **Çeviri yükleme çok daha kolay:** basılı Kutsal Kitap düzeninde metin, Word, web sayfası, eski Türkçe kodlama;
+  MyBible, e-Sword ve MySword çevirileri; taranmış PDF açıklaması; ne bulunduğunu gösteren ayrıntılı rapor; çeviride
+  olmayan kitaplar kitaplıktaki başka bir çeviriden.
+- **Takvim:** bir güne dokununca bilgisi görünür, ikinci dokunuşta o günün duaları açılır.
+- **Metin:** "Ya Allah / Ya Mesih" her yerde "Ey Allah / Ey Mesih" oldu; Litani'de okuyanın satırları artık kalın değil;
+  küçük düzeltmeler. Cranmer yeni özellikleri anlatıyor.
+
+- **Chant view:** the music note shows the sung parts (opening versicles, Gloria Patri, Praise ye the Lord / Alleluia,
+  Kyrie, suffrages, versicles and responses, the Great Litany) with notes and play buttons; other texts stay as they are.
+  Tones: Merbecke (1550) and the traditional English Litany chant; notes worked out from the text. Tone colour, pitch, speed.
+- **Share the day's collect** from the home page and beside the collect heading, as a card in the office-page style.
+- **The screen stays on** while praying.
+- **Much easier Bible upload:** laid-out text, Word, web pages, old Turkish encoding; MyBible, e-Sword and MySword
+  translations; scanned-PDF explanation; detailed report; missing books from another library translation.
+- **Calendar:** tap a day for its details, tap again to open it.
+- **Text:** "Ey Allah / Ey Mesih" everywhere; Litany reader lines no longer bold; small fixes. Cranmer explains the new features.
+
 ## 3.5.2-gelistirme.5
 
 - **Ezgili okuma:** başlıktaki nota simgesi artık ezgi görünümünü açıp kapatır. Söylenen bölümler — başlangıç niyazları,

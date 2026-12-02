@@ -126,6 +126,11 @@ jobs:
           Web'de: https://turkanglikan.github.io/deneme/
           EOF
           fi
+          # what changed in this version, from DEGISIKLIKLER.md
+          if [ -z "$TRIAL" ] && [ -f DEGISIKLIKLER.md ]; then
+            awk -v v="$V" 'index($0, "## " v) == 1 && length($0) == length(v) + 3 {f=1; next} /^## / && f {exit} f' DEGISIKLIKLER.md > changes.md
+            if [ -s changes.md ]; then { printf '### Bu sürümdeki değişiklikler · Changes in this version\n'; cat changes.md; printf '\n### İndirmeler · Downloads\n\n'; cat notes.md; } > notes2.md && mv notes2.md notes.md; fi
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release/* --clobber
           elif [ -n "$TRIAL" ]; then

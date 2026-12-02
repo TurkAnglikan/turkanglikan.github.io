@@ -1,5 +1,5 @@
 /* Offline cache. Raise VERSION after changing any file so phones fetch the new copy. */
-var VERSION = "gunluk-dua-3.5.2-gelistirme.5";
+var VERSION = "gunluk-dua-3.5.2";
 var FILES = [
   "./",
   "app.css",
