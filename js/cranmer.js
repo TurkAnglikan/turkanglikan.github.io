@@ -49,7 +49,7 @@ var GD_CRANMER = (function () {
     importBible: "Okumaların metni ekranda görünsün istersen: Ayarlar → “Çeviri yükle…”. Elindeki Kutsal Kitap dosyasını seç (Word, PDF, metin dosyası, MyBible, e-Sword, USFM, JSON…); uygulama okur, ne bulduğunu gösterir ve bu cihazda saklar. Sonra hangi okumalarda kullanılacağını seçersin. Çeviriyi ben veremem, telif hakları var; ama yüklemene yardım ederim!",
     share: "Günün duası, bu sayfanın süslemeleriyle bir kart oldu. Metinde bir değişiklik olursa kart da onunla birlikte değişir; her seferinde yeniden hazırlanır. “Paylaş” deyince telefonun paylaşma menüsü açılır: WhatsApp, e-posta, ne istersen. Benim zamanımda bunun için matbaa gerekirdi.",
     upload: "Dosyanı buraya sürükle ya da dokunup seç; birkaç dosyayı birlikte de seçebilirsin. Kutsal Kitap nasıl basılıysa öyle olabilir: kitap adı, bölüm başlıkları, ayet numaraları yeter. Word, PDF, metin dosyası, MyBible ya da e-Sword çevirisi… çoğunu okurum; neyi bulduğumu da altta tek tek gösteririm. Sonra “Kullanım” bölümünden çağdaş ya da geleneksel okumaları seç ve Kaydet. Hangi dosyaların okunduğunu “Hangi dosyalar okunur?” başlığı anlatıyor.",
-    chant: "Burası ezgili okuma bölümü olacak, şimdilik hazırlanıyor. Bir zamanlar Kral Henry'ye “her heceye bir nota” olsun diye yazmıştım; Türkçe dualara en çok hangi ezginin yakışacağını zamanla göreceğiz.",
+    chant: "Ezgili okuma açık: söylenen bölümlerin üstünde notaları görürsün, ötekiler her zamanki gibi kalır. “Çal”a bas, ses sana perdeyi ve ritmi versin; sözleri sen söyle. Ezgiler Merbecke’nin 1550 kitabından, Litani’ninki de benim 1544 Litani’mden gelen eski İngiliz ezgisi. Her heceye bir nota — Kral Henry’ye böyle yazmıştım.",
     calendar: "Takvimde renkler bayramları gösterir. Bir güne dokunursan altta o günün adını ve rengini görürsün; yeniden dokunursan dualarına gidersin. 1549'da benim takvimim kâğıttı ve hep kaybolurdu; seninki kaybolmaz.",
     settings: "Ayarlar'da yazı boyutunu, renkleri ve Kutsal Kitap çevirini seçebilirsin. Beni de buradan kapatabilirsin… ama umarım kapatmazsın.",
     streak: "Bugünkü duan kaydedildi. Ne güzel! Yarın da gel, seriyi sürdürelim."
@@ -139,7 +139,7 @@ var GD_CRANMER = (function () {
     rosary: ["Nasıl yardımcı olabilirim? Bir dua takımı seç, sonra “İleri” ile boncuk boncuk ilerle; söylenecek dua resmin altında görünür.",
       "Gizemler kutucuğunu işaretlersen her büyük boncukta Kutsal Kitap'tan bir sahne düşünürüz.",
       "Başlığa dokunursan Anglikan tesbihinin ne olduğunu anlatırım."],
-    chant: ["Ezgili okuma bölümü hazırlanıyor. Metne dönmek için “Metne dön” düğmesine bas."],
+    chant: ["Ezgili okuma açık. Notaları kapatmak için başlıktaki nota simgesine yeniden bas."],
     calendar: ["Nasıl yardımcı olabilirim? Bir güne bir kez dokun, altta ne günü olduğunu göstereyim; yeniden dokunursan dualarını açarım.", "Renkler bayramları gösterir: düz gün, küçük bayram ya da anma, büyük bayram. Alttaki çizgi günün liturjik rengidir."],
     settings: ["Nasıl yardımcı olabilirim? Bir bölümün başlığına bakman yeter; her ayarın altında ne işe yaradığı yazıyor.",
       "Yazı boyutu, renkler ve Kutsal Kitap çevirileri burada. Beni de buradan kapatabilirsin… ama umarım kapatmazsın."]

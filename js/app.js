@@ -173,7 +173,47 @@
   var SHARE_ICON = '<svg class="share-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="4.6" width="12.4" height="16.4" rx="1.3" fill="#f1e7cf" stroke="#1b1714" stroke-width="1.3"/><rect x="5" y="6.6" width="8.4" height="12.4" rx=".5" fill="none" stroke="#cfa24c" stroke-width=".9" stroke-dasharray="1.6 1"/><path d="M8.45 8.6h1.5v2.3h2.3v1.5h-2.3v4.6h-1.5v-4.6h-2.3v-1.5h2.3z" fill="#a8233b" stroke="#1b1714" stroke-width=".55" stroke-linejoin="round"/><path d="M12.6 12.2L19.4 5.4" stroke="#1b1714" stroke-width="3.7" stroke-linecap="round"/><path d="M12.6 12.2L19.4 5.4" stroke="#cfa24c" stroke-width="2" stroke-linecap="round"/><path d="M21.4 2.6l-1 7.1-6.1-6.1z" fill="#e6c57c" stroke="#1b1714" stroke-width="1" stroke-linejoin="round"/></svg>';
   var SHARE_BTN = '<button type="button" class="share-btn" data-share-collect aria-label="Günün duasını paylaş" title="Günün duasını paylaş">' + SHARE_ICON + "</button>";
   var shownCollect = null;
+  /* ---------- chant (js/chant.js): which parts are sung, and to which tone ---------- */
+  var chanting = false;
+  function chantable(b) {
+    if (typeof GD_CHANT === "undefined") return false;
+    var T = GD_TEXTS[state.reg];
+    return b.type === "vr" || b.type === "kyrie" || b.type === "litany" || (b.type === "people" && (b.text === T.r.gloria || b.text === T.r.alleluia));
+  }
+  function same(a, b) { return !!a && !!b && a[0] === b[0] && a[1] === b[1]; }
+  function vrParts(pair, T) {
+    var L = (T.devotions || {}).litany || {}, lit = state.devotion === "litany", lead = { role: "leader", label: T.who.leader, text: ov(pair[0]) },
+      peop = { role: "people", label: T.who.people, text: ov(pair[1]) };
+    if (same(pair, T.r.openLips)) { lead.tone = peop.tone = "open"; lead.arg = true; peop.arg = false; }
+    else if (same(pair, T.r.makeSpeed)) { lead.tone = peop.tone = "speed"; lead.arg = true; peop.arg = false; }
+    else if (T.r.praise && same(pair, T.r.praise)) { lead.tone = "praise"; peop.tone = "speed"; peop.arg = false; }
+    else if (lit && (L.invocations || []).some(function (q) { return same(q, pair); })) { lead.tone = peop.tone = "litany"; lead.arg = "invocation"; peop.arg = "people"; }
+    else if (lit && [L.spare, L.sonOfGod, L.christHear].concat(L.lamb || []).some(function (q) { return same(q, pair); })) { lead.tone = peop.tone = "litany"; lead.arg = "petition"; peop.arg = "people"; }
+    else { lead.tone = peop.tone = "suffrage"; }
+    return [lead, peop].filter(function (x) { return x.text; });
+  }
+  function chantBlock(b, T) {
+    var P = GD_CHANT.placeholder;
+    switch (b.type) {
+      case "vr": return P(b.pairs.reduce(function (a, pair) { return a.concat(vrParts(pair, T)); }, []));
+      case "kyrie": return P(b.lines.map(function (l, i) { return { role: i === 1 ? "people" : "leader", label: i === 1 ? T.who.people : T.who.leader, text: ov(l), tone: "kyrie", arg: i === b.lines.length - 1 }; }));
+      case "litany": return '<div class="litany ch-litany">' + b.petitions.map(function (pt) {
+        return P([{ role: "leader", label: T.who.leader, text: ov(pt), tone: "litany", arg: "petition" }, { role: "people", label: T.who.people, text: ov(b.response), tone: "litany", arg: "people" }]);
+      }).join("") + "</div>";
+      case "people": return P([{ role: "people", label: null, text: ov(b.text), tone: b.text === T.r.alleluia ? "praise" : "gloria" }]);
+    }
+    return "";
+  }
+  function chantBar() {
+    var c = GD_CHANT.settings;
+    return '<div class="ch-bar" role="group" aria-label="Ezgi ayarları"><span class="ch-bar__t">Ezgili okuma</span>' +
+      '<label title="Notaların hangi sesle çalınacağı">Ses rengi: insan sesi <input type="range" min="0" max="100" value="' + c.mix + '" data-ch="mix" aria-label="Ses rengi: insan sesi ile org arasında"> org</label>' +
+      '<span class="ch-pitch" title="Ezginin yüksekliği">Perde <button type="button" class="btn small ghost" data-ch-pitch="-1" aria-label="Ezgiyi yarım ses alçalt">−</button><b>' + (c.pitch > 0 ? "+" : "") + c.pitch + '</b><button type="button" class="btn small ghost" data-ch-pitch="1" aria-label="Ezgiyi yarım ses yükselt">+</button></span>' +
+      '<label title="Ezginin çabukluğu">Hız: yavaş <input type="range" min="70" max="130" value="' + c.speed + '" data-ch="speed" aria-label="Hız: yavaştan çabuğa"> çabuk</label>' +
+      '<details class="ch-help"><summary>Bu düğmeler ne işe yarar?</summary><p><b>Ses rengi</b>: notaların neyle çalındığı — sola doğru söz söylemeyen bir insan sesi (“aaa”), sağa doğru kilise orgu. Sözleri siz söylersiniz; ses size perdeyi ve ritmi verir.</p><p><b>Perde</b>: bütün ezgiyi yarım ses yarım ses alçaltır ya da yükseltir; sesinize rahat gelen yere getirin.</p><p><b>Hız</b>: ezginin ne kadar ağır ya da çabuk çalınacağı.</p><p>Ezgiler: John Merbecke, <i>The Booke of Common Praier Noted</i> (1550) ve Büyük Litani için geleneksel İngiliz Litani ezgisi. Notalar metnin kendisinden hesaplanır; metin değişirse ezgi de onunla değişir.</p></details></div>';
+  }
   function block(b, T) {
+    if (chanting && chantable(b)) return chantBlock(b, T);
     switch (b.type) {
       case "h2": return heading(b.text);
       case "h3": return el("h3", "", b.text);
@@ -219,14 +259,15 @@
     root.classList.toggle("editing", state.editing);
     root.dataset.view = state.view;
     $("#homeView").hidden = state.view !== "home"; $("#officeView").hidden = state.view !== "office";
-    $("#chantView").hidden = !state.chant; $("#office").hidden = state.chant; $("#chantBtn").setAttribute("aria-pressed", String(state.chant));
+    chanting = !!state.chant && !state.editing && typeof GD_CHANT !== "undefined";
+    $("#chantBtn").setAttribute("aria-pressed", String(chanting));
     root.style.setProperty("--main-font-size", state.size + "px");
     $("#bookName").textContent = BOOK[state.reg] + (EDIT ? " · Geliştirici" : "") + (typeof GD_RELEASE !== "undefined" && /-deneme/.test(GD_RELEASE.version) ? " · Deneme" : "");
     $("#dateBtn").textContent = fmtDate(state.dn);
     $("#today").hidden = state.dn === todayDN();
     $("#officeName").textContent = built.title;
     var oi = GD_ORN.svg(isDev ? GD_DEVOTIONS.ICON[built.real] || "rosette" : GD_ORN.office[state.office], "orn"); $("#flL").innerHTML = oi; $("#flR").innerHTML = oi;
-    $(".office-tabs").hidden = isDev; $("#chantBtn").hidden = isDev; root.classList.toggle("is-devotion", isDev);
+    $(".office-tabs").hidden = isDev; $("#chantBtn").hidden = !built.blocks.some(chantable) || state.editing; root.classList.toggle("is-devotion", isDev);
     $("#devControls").hidden = !isDev; if (isDev) $("#devControls").innerHTML = devControls(built);
 
     $("#dayTitle").textContent = m.title;
@@ -241,7 +282,9 @@
     $$(".office-tab").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.office === state.office)); $(".t", b).textContent = T.officeShort[b.dataset.office]; });
     $$(".reg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.reg === state.reg)); });
     sources = []; originals = []; shownCollect = null;
-    $("#office").innerHTML = built.blocks.map(function (b) { return block(b, T); }).join("") + sourceList(T);
+    if (typeof GD_CHANT !== "undefined") GD_CHANT.reset();
+    $("#office").innerHTML = (chanting ? chantBar() : "") + built.blocks.map(function (b) { return block(b, T); }).join("") + sourceList(T);
+    if (chanting) GD_CHANT.mount($("#office"));
     $("#footSource").textContent = SOURCE[state.reg];
     if (!$("#footAbout").innerHTML) $("#footAbout").innerHTML = aboutHTML(false);
     var src = sourcesFor(null).map(function (r) { return r.name; });
@@ -892,13 +935,25 @@
   $("#mapCity").addEventListener("click", askCity);
   $("#mapShare").addEventListener("change", function () { save("share", this.checked); presence(); drawMap(); });
 
-  /* ---------- sung office (coming soon) ---------- */
+  /* ---------- chant view: the sung parts with their notes, everything else as usual ---------- */
+  GD_CHANT_SETTINGS();
+  function GD_CHANT_SETTINGS() { if (typeof GD_CHANT !== "undefined") GD_CHANT.setSettings(load("chant", {})); }
   function setChant(on) {
     state.chant = on; render();
-    if (on) { var o = $("#chantOrn"); if (o && !o.innerHTML) o.innerHTML = GD_ORN.svg("lyre", "orn"); guide("chant"); $("#chantView").scrollIntoView({ block: "start", behavior: "smooth" }); }
+    if (on) { guide("chant"); var first = $("#office .ch-block"); if (first && first.getBoundingClientRect().top > window.innerHeight) first.scrollIntoView({ block: "center", behavior: "smooth" }); }
   }
   $("#chantBtn").addEventListener("click", function () { setChant(!state.chant); });
-  $("#chantBack").addEventListener("click", function () { setChant(false); });
+  $("#office").addEventListener("click", function (e) {
+    if (typeof GD_CHANT === "undefined") return;
+    if (GD_CHANT.onClick(e, $("#office"))) return;
+    var pb = e.target.closest("[data-ch-pitch]");
+    if (pb) { var c = GD_CHANT.settings, v = Math.max(-9, Math.min(7, c.pitch + (+pb.dataset.chPitch))); GD_CHANT.setSettings({ pitch: v }); save("chant", GD_CHANT.settings); pb.parentNode.querySelector("b").textContent = (v > 0 ? "+" : "") + v; }
+  });
+  $("#office").addEventListener("input", function (e) {
+    var k = e.target.dataset && e.target.dataset.ch; if (!k || typeof GD_CHANT === "undefined") return;
+    var o = {}; o[k] = e.target.value; GD_CHANT.setSettings(o); save("chant", GD_CHANT.settings);
+  });
+  if (typeof ResizeObserver !== "undefined") { var chW = 0; new ResizeObserver(function (en) { var w = Math.round(en[0].contentRect.width); if (chanting && w !== chW && typeof GD_CHANT !== "undefined") GD_CHANT.redraw($("#office")); chW = w; }).observe($("#office")); }
 
   /* ---------- settings for home, map and guide ---------- */
   $("#optHomeStart").addEventListener("change", function () { save("homeStart", this.checked); });
@@ -1183,7 +1238,7 @@
   $("#goHome").addEventListener("click", function () { showView("home"); });
   $("#dateBtn").addEventListener("click", openCalendar);
   $("#openCalendar").addEventListener("click", openCalendar);
-  $$(".office-tab").forEach(function (b) { b.addEventListener("click", function () { state.office = b.dataset.office; state.devotion = null; state.chant = false; render(); startPrayTimer(); }); });
+  $$(".office-tab").forEach(function (b) { b.addEventListener("click", function () { state.office = b.dataset.office; state.devotion = null; render(); startPrayTimer(); }); });
   $$(".reg button").forEach(function (b) { b.addEventListener("click", function () { state.reg = b.dataset.reg; save("reg", state.reg); render(); }); });
   document.addEventListener("keydown", function (e) {
     var mod = e.ctrlKey || e.metaKey;

@@ -46,6 +46,7 @@ Building: `node tools/build-www.js [www|electron] [user|developer]`, `node tools
 - **Edit mode:** change any text in the app itself (see *Editing texts*).
 - Arrow keys ← / → move between days.
 - **Share the day's collect:** *Bugünün duasını paylaş* under the feast line on the home page, and a small icon (a cream prayer card with a crimson cross and a gilded arrow, in the emblems' stained-glass colours) beside the *Günün Duası* heading in Morning and Evening Prayer. A card is drawn on the device each time from the text as it is then — the chosen form, text updates and edits included — in the look of the office page (crimson-and-gold frame, chalice roundel, gothic drop cap, liturgical colour, the app's name). A preview opens first; *Paylaş* hands it to the phone's share menu (any app). Where there is no share menu (the Windows app, some browsers) the picture is saved and copied, ready to paste. Only the collect is shared, never Bible text.
+- **Chant view (ezgili okuma):** the music note beside the day's name turns it on. Sung parts appear on a red four-line staff with square notes above the syllables, each with a play button (a wordless voice and/or organ gives the pitch and rhythm; tone colour, pitch and speed can be set); every other text stays as usual. Tones: John Merbecke, *The Booke of Common Praier Noted* (1550, from Andrew Dunning's CC0 transcription) for the versicles and responses, Gloria Patri, Praise ye the Lord / Alleluia, Kyrie and suffrages; the traditional English Litany chant (The Hymnal 1982, S 67, public domain) for the Great Litany. Nothing is stored as fixed notes: `js/chant.js` splits the current text into Turkish syllables, finds the word stress and applies each tone's rule, so edits and text updates are sung too. Hidden in edit mode.
 - **The screen stays on** while an office or devotion is open (Android: the app keeps the screen awake; browsers and the Windows app: the Wake Lock API). Leaving the office lets the screen sleep again.
 
 ## Design
@@ -195,6 +196,7 @@ iOS works the same way with `npx cap add ios` on a Mac with Xcode. When you chan
 - Design: after dailyoffice2019.com (MIT). Fonts: Libre Caslon Text (SIL OFL, `fonts/OFL.txt`), Grenze Gotisch for drop caps (SIL OFL, `fonts/OFL-GrenzeGotisch.txt`). Logo, wallpaper and cursor images supplied by the project.
 - Bible links: bible.com versions 2308 (KKDEU) and 2028 (KMEYA).
 - PDF reading: pdf.js 3.11 (Apache 2.0, `lib/pdfjs-LICENSE.txt`).
+- Chant: John Merbecke, *The Booke of Common Praier Noted* (1550), transcription by Andrew Dunning (CC0, github.com/sarum-chant/bcp-noted); The Great Litany, The Hymnal 1982 S 67 (© 1927 Wallace Goodrich, public domain).
 - MyBible / e-Sword / MySword reading: sql.js 1.13 (MIT, `lib/sqljs-LICENSE.txt`); its WebAssembly part is kept as text in `lib/sql-wasm-bin.js` so nothing has to be fetched.
 
 ## Please review

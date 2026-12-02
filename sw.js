@@ -1,5 +1,5 @@
 /* Offline cache. Raise VERSION after changing any file so phones fetch the new copy. */
-var VERSION = "gunluk-dua-3.5.2-gelistirme.4";
+var VERSION = "gunluk-dua-3.5.2-gelistirme.5";
 var FILES = [
   "./",
   "app.css",
@@ -47,6 +47,7 @@ var FILES = [
   "lib/sql-wasm.js",
   "lib/sql-wasm-bin.js",
   "js/share-card.js",
+  "js/chant.js",
   "js/cal1662.js",
   "js/cal1979.js",
   "js/office-modern.js",

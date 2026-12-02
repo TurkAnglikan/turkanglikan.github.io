@@ -132,17 +132,11 @@
 
   <header class="office-title">
     <div class="office-title__name"><span class="flourish" id="flL" aria-hidden="true"></span><span id="officeName"></span><span class="flourish" id="flR" aria-hidden="true"></span></div>
-    <p class="office-title__feast"><span class="swatch" id="swatch"></span><span id="dayTitle"></span><button type="button" class="chant-btn" id="chantBtn" aria-pressed="false" aria-label="Ezgili okuma" title="Ezgili okuma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.2l10-2v12.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="6.6" cy="17.6" rx="2.9" ry="2.2" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.9" ry="2.2" fill="currentColor"/><path d="M9 8.6l10-2" stroke="currentColor" stroke-width="1.8"/></svg></button></p>
+    <p class="office-title__feast"><span class="swatch" id="swatch"></span><span id="dayTitle"></span><button type="button" class="chant-btn" id="chantBtn" aria-pressed="false" aria-label="Ezgili okuma: söylenen bölümlerin notalarını göster" title="Ezgili okuma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.2l10-2v12.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="6.6" cy="17.6" rx="2.9" ry="2.2" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.9" ry="2.2" fill="currentColor"/><path d="M9 8.6l10-2" stroke="currentColor" stroke-width="1.8"/></svg></button></p>
     <p class="office-title__comm" id="dayComm" hidden></p>
     <p class="office-title__meta" id="dayMeta"></p>
   </header>
 
-  <section class="chant" id="chantView" hidden>
-    <div class="chant-orn" id="chantOrn" aria-hidden="true"></div>
-    <p class="chant-soon">Yakında…</p>
-    <p class="chant-sub">Bu bölümde dualar ezgili okunabilecek: notaları ve bir çalarıyla birlikte. Türkçe metne en uygun okuma biçimi üzerinde çalışılıyor.</p>
-    <div class="row-btns"><button type="button" class="btn" id="chantBack">Metne dön</button></div>
-  </section>
   <div class="dev-controls" id="devControls" hidden></div>
   <article class="book" id="office"></article>
 
@@ -310,6 +304,7 @@
 <script src="js/import-pdf.js"></script>
 <script src="js/import-modules.js"></script>
 <script src="js/share-card.js"></script>
+<script src="js/chant.js"></script>
 <!--EDIT--><script src="js/apply-overrides.js"></script><!--/EDIT-->
 <script src="js/office-modern.js"></script>
 <script src="js/office-traditional.js"></script>

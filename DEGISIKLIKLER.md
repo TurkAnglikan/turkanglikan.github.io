@@ -8,6 +8,27 @@ What changed in each version. Developer versions (`-gelistirme.N`) reach the dev
 version together when the owner says so. The newest section goes at the top; the GitHub release notes are taken from this
 file automatically.
 
+## 3.5.2-gelistirme.5
+
+- **Ezgili okuma:** başlıktaki nota simgesi artık ezgi görünümünü açıp kapatır. Söylenen bölümler — başlangıç niyazları,
+  Gloria Patri, "Rab'be hamdedin" / Halleluya, Kyrie, niyazlar ve öteki okuyan–cemaat bölümleri, Büyük Litani — notalarıyla
+  ve her birinin kendi "Çal" düğmesiyle gösterilir; öteki metinler her zamanki gibi kalır. Dua saatlerinde ve sesli bölümü
+  olan özel dualarda (Litani, aile duaları, vefat edenler için, Angelus) vardır.
+- **Notalar metinden hesaplanır:** hece ve vurgu kurallarıyla; metin değişirse (düzenleme, metin güncellemesi, çağdaş ya
+  da geleneksel biçim) ezgi de onunla değişir. Ezgiler: John Merbecke, *The Booke of Common Praier Noted* (1550);
+  Büyük Litani için Hymnal 1982'deki geleneksel İngiliz Litani ezgisi (S 67, kamu malı). Okunan uzun satırlarda okuma
+  notası bir kez yazılır, sözler altında akar.
+- **Ayarlar:** ses rengi (insan sesi ↔ org), perde (yarım ses adımlarla), hız; açıklamasıyla birlikte. Düzenleme modunda
+  ezgi görünümü kapanır.
+
+- **Chant view:** the music note now turns the chant view on and off. Sung parts — opening versicles, Gloria Patri,
+  "Praise ye the Lord" / Alleluia, Kyrie, suffrages and other versicles and responses, the Great Litany — appear with
+  their notes and a play button each; all other texts stay as they are. In the offices and in devotions with sung parts.
+- **Notes are worked out from the text** by syllable and stress rules, so the music follows any change (edits, text
+  updates, either form). Tones: Merbecke (1550); for the Litany the traditional English Litany chant as in The Hymnal 1982
+  (S 67, public domain). Long recited lines show the reciting note once with the words running on beneath it.
+- **Controls:** tone colour (voice ↔ organ), pitch (semitone steps), speed, with an explanation. Off in edit mode.
+
 ## 3.5.2-gelistirme.4
 
 - **Paylaşma simgesi yenilendi:** artık vitray süslemeleriyle aynı renklerde — koyu kurşun çizgili krem bir dua kartı,
