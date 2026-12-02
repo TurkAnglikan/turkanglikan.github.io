@@ -59,7 +59,7 @@ The whole app follows the stained-glass windows of the wallpaper: crimson, gold,
 
 ## Uploading Bible texts
 
-Settings → **Çeviri yükle…** → drag files in or click to choose (several files at once is fine, e.g. one USFM file per book). The app detects the format, shows how many books and verses it found, and asks for a name and a role. Supported formats:
+Settings → **Çeviri yükle…** → drag files in or click to choose (several files at once is fine, e.g. one USFM file per book). The app detects the format and shows a report — Old and New Testament books found and missing, chapters that may be incomplete, a sample verse — then asks for a name and a role. If nothing is found it shows the file's first lines and what it looks for. Books missing from the chosen translation are read from another translation in the library (never one chosen for the other form), otherwise shown as links. Supported formats:
 
 | Format | Notes |
 |---|---|
@@ -69,8 +69,9 @@ Settings → **Çeviri yükle…** → drag files in or click to choose (several
 | Zefania XML | Common in free Bible software. |
 | JSON | This app's own format `{meta:{name}, books:{GEN:{"1":{"1":"…"}}}}`, verse lists `[{book, chapter, verse, text}]`, nested `{Genesis:{"1":["…"]}}`, and getBible-style files. |
 | CSV / TSV | Columns book, chapter, verse, text (header optional; Turkish headers kitap, bölüm, ayet, metin work too). |
-| Plain text (`.txt`, UTF-8) | One entry per line, any mix of: a verse `Yaratılış 1:1 Başlangıçta…`; a passage `Matta 6:9–13 Ey göklerde olan…` (several verses without numbers); a whole chapter `Mezmur 95 Gelin, RAB'be…`. Passages and chapters are shown whole wherever a reading starts within them; psalms and canticles given this way are set in half-lines at each new capitalised line. Separate verses give the most exact readings. |
-| PDF | Any PDF with selectable text in the plain-text layout above. Scanned PDFs (pictures of pages) can’t be read. |
+| Plain text (`.txt`) | Either one entry per line — a verse `Yaratılış 1:1 Başlangıçta…`, a passage `Matta 6:9–13 Ey göklerde olan…` (several verses without numbers) or a whole chapter `Mezmur 95 Gelin, RAB'be…` — **or** laid out like a printed Bible: a book title line (`YARATILIŞ`, `MATTA İNCİLİ`, `Pavlus'un Romalılar'a Mektubu`), chapter headings (`1. Bölüm`, `BÖLÜM 1`, `Bap 1`, `Chapter 1`, `Yaratılış 1` or a lone number) and verse numbers at line starts or inside paragraphs (`1 Başlangıçta … 2 Yer boştu…`, also `1.`, `(1)`, `[1]`, glued `2Yer`). Numbers count as verse numbers only when they continue the sequence; short section headings are dropped. UTF-8 or the old Turkish Windows encoding (detected). |
+| Word (`.docx`), web page (`.html`) | Turned into lines and read like plain text. |
+| PDF | Any PDF with selectable text, in either plain-text layout (raised verse numbers and large chapter numbers are handled). Scanned PDFs (pictures of pages) can't be read; the app says so and suggests what to do. |
 
 Book names can be in KKDEU, 1941 or English form, abbreviations, USFM codes or 1–66 numbers. Translations are stored on the device (IndexedDB) and can be renamed or deleted.
 
