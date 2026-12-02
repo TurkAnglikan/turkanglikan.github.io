@@ -1,7 +1,7 @@
 {
   "name": "gunluk-dua",
   "productName": "Günlük Dua",
-  "version": "3.5.2-gelistirme.2",
+  "version": "3.5.2-gelistirme.3",
   "description": "Anglikan günlük dualar — çağdaş ve geleneksel Türkçe",
   "main": "main.js",
   "license": "MIT"

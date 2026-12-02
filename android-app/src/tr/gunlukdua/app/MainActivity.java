@@ -5,6 +5,8 @@ import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Base64;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -194,17 +196,58 @@ public class MainActivity extends Activity {
     }
 
     /* ---------- functions the page may call ---------- */
-    /** User edition: only says which platform this is; nothing can be written. */
+    /** Both editions: platform, keeping the screen on while praying, sharing the day's collect card. Nothing is written
+     *  outside the app's own cache. */
     class BasicBridge {
         @JavascriptInterface
         public String platform() { return "android"; }
+
+        /** The screen stays on while an office or devotion is open. */
+        @JavascriptInterface
+        public void keepAwake(final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
+
+        /** Shares a picture (the day's collect card, PNG as base64) through the phone's share menu. */
+        @JavascriptInterface
+        public String shareImage(String base64, String name, final String text) {
+            try {
+                final String file = name.replaceAll("[^A-Za-z0-9._-]", "_");
+                File dir = new File(getCacheDir(), "share");
+                dir.mkdirs();
+                File[] old = dir.listFiles();
+                if (old != null) for (File f : old) f.delete();
+                OutputStream out = new FileOutputStream(new File(dir, file));
+                out.write(Base64.decode(base64, Base64.DEFAULT));
+                out.close();
+                final Uri uri = Uri.parse("content://" + getPackageName() + ".share/" + file);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("image/png");
+                        i.putExtra(Intent.EXTRA_STREAM, uri);
+                        if (text != null && text.length() > 0) i.putExtra(Intent.EXTRA_TEXT, text);
+                        i.setClipData(ClipData.newRawUri("", uri));
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        try { startActivity(Intent.createChooser(i, "Paylaş")); } catch (Exception e) { /* no app to share with */ }
+                    }
+                });
+                return "ok";
+            } catch (Exception e) {
+                return String.valueOf(e.getMessage());
+            }
+        }
     }
 
     // EDIT-BEGIN (developer edition only; removed from the user build)
-    class Bridge {
-        @JavascriptInterface
-        public String platform() { return "android"; }
-
+    class Bridge extends BasicBridge {
         /** Writes one text file (modern.js or traditional.js) after backing up the current one. */
         @JavascriptInterface
         public String writeContent(String name, String text) {

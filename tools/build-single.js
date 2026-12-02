@@ -1,4 +1,4 @@
-/* Builds one self-contained HTML file: styles, fonts, pictures, scripts, data and pdf.js inside.
+/* Builds one self-contained HTML file: styles, fonts, pictures, scripts, data, pdf.js and sql.js inside.
  * Open it by double-clicking; nothing else is needed.
  *   node tools/build-single.js [user|developer]   → out/GunlukDua-<v>.html  or  out/GunlukDua-Gelistirici-<v>.html */
 const fs = require("fs"), path = require("path"), cp = require("child_process");
@@ -15,7 +15,7 @@ html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', "")
   .replace('src="img/logo.png"', 'src="data:image/png;base64,' + rd("img/logo.png").toString("base64") + '"')
   .replace('<link rel="stylesheet" href="app.css">', () => "<style>\n" + css + "\n</style>")
   .replace(/<script src="([^"]+)"><\/script>/g, (_, src) => "<script>/* " + src + " */\n" + js(rd(src)) + "\n</script>");
-const libs = ["lib/pdf.worker.min.js", "lib/pdf.min.js"].map((f) => '<script type="text/x-gd-lib" data-src="' + f + '">' + js(rd(f)) + "</script>").join("\n");
+const libs = ["lib/pdf.worker.min.js", "lib/pdf.min.js", "lib/sql-wasm.js", "lib/sql-wasm-bin.js"].map((f) => '<script type="text/x-gd-lib" data-src="' + f + '">' + js(rd(f)) + "</script>").join("\n");
 html = html.replace("</body>", libs + "\n</body>");
 const version = require(path.join(top, "package.json")).version;
 fs.mkdirSync(path.join(top, "out"), { recursive: true });

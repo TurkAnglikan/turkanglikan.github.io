@@ -624,3 +624,24 @@ a.btn { text-decoration: none; }
 .cal__meta { font-family: var(--font-ui); font-size: .8em; color: var(--ink-soft); }
 .cal__go { display: flex; flex-direction: column; align-items: center; gap: .3em; margin-top: .5em !important; }
 .cal__go span { font-family: var(--font-ui); font-size: .72em; color: var(--ink-faint); }
+
+/* ═════ 3.5.2: sharing the day's collect (icon: a small prayer card with an arrow leaving it) ═════ */
+.home-share { margin: .5em 0 0; text-align: center; }
+.share-link { display: inline-flex; align-items: center; gap: .4em; padding: .25em .6em; border: 0; background: none; color: var(--ink-soft);
+  font: inherit; font-size: .88em; border-radius: var(--radius); }
+.share-link:hover, .share-link:focus-visible { color: var(--accent); background: var(--accent-wash); }
+.share-link .share-ic { width: 1.25em; height: 1.25em; color: var(--accent); }
+.book .collect-head { display: flex; align-items: center; gap: .5em; }
+.book .collect-head h3 { flex: 1; }
+.book .collect-head::before { content: ""; flex: none; width: 2.1em; }   /* keeps the heading centred beside the icon */
+.editing .book .collect-head::before { display: none; }
+.share-btn { flex: none; display: inline-grid; place-items: center; width: 2.1em; height: 2.1em; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--ink-faint); font-size: .95rem; }
+.share-btn:hover, .share-btn:focus-visible { color: var(--accent); background: var(--accent-wash); }
+.share-btn .share-ic { width: 1.25em; height: 1.25em; }
+.editing .share-btn, .editing .home-share { display: none; }
+#shareGo .share-ic { width: 1.1em; height: 1.1em; vertical-align: -.2em; margin-right: .2em; }
+.share-preview { display: grid; place-items: center; min-height: 12rem; background: var(--paper-sunken); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-3); }
+.share-preview img { display: block; max-width: 100%; max-height: 60vh; width: auto; height: auto; box-shadow: var(--shadow); }
+.share-wait { color: var(--ink-faint); font-size: var(--text-sm); }
+@media print { .share-btn, .home-share { display: none !important; } }

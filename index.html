@@ -64,6 +64,7 @@
     <h1 class="home-title"><span class="flourish" aria-hidden="true" id="hflL"></span><span>Günlük Dua</span><span class="flourish" aria-hidden="true" id="hflR"></span></h1>
     <p class="home-date" id="homeDate"></p>
     <p class="office-title__feast"><span class="swatch"></span><span id="homeFeast"></span></p>
+    <p class="home-share"><button type="button" class="share-link" id="homeShare"><svg class="share-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="5" width="11" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 9v6M7.5 11h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 4h6v6M20 4l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bugünün duasını paylaş</span></button></p>
   </header>
 
   <section class="home-ask" id="mapAsk" hidden>
@@ -245,11 +246,21 @@
 </div>
 
 <!-- Upload a translation -->
+<!-- The day's collect as a card to share -->
+<div class="sheet" id="shareSheet" hidden>
+  <div class="sheet__panel share-panel" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="sheet__head"><h2 id="shareTitle">Günün duasını paylaş</h2><button type="button" class="day-line__step" data-close aria-label="Kapat">×</button></div>
+    <div class="share-preview" id="sharePreview"><span class="share-wait">Kart hazırlanıyor…</span></div>
+    <p class="sheet__intro" id="shareMsg" role="status"></p>
+    <div class="sheet__actions"><button type="button" class="btn ghost" data-close>Vazgeç</button><button type="button" class="btn" id="shareGo" disabled><svg class="share-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="5" width="11" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 9v6M7.5 11h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 4h6v6M20 4l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Paylaş</button></div>
+  </div>
+</div>
+
 <div class="sheet" id="uploadSheet" hidden>
   <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="upTitle">
     <div class="sheet__head"><h2 id="upTitle">Çeviri yükle</h2><button type="button" class="day-line__step" data-close aria-label="Kapat">×</button></div>
     <label class="drop" id="drop">
-      <input type="file" id="upFiles" multiple accept=".json,.usfm,.sfm,.usx,.xml,.osis,.csv,.tsv,.txt,.text,.md,.docx,.html,.htm,.pdf,application/pdf" hidden>
+      <input type="file" id="upFiles" multiple accept=".json,.usfm,.sfm,.usx,.xml,.osis,.csv,.tsv,.txt,.text,.md,.docx,.html,.htm,.pdf,application/pdf,.sqlite3,.SQLite3,.bblx,.bbli,.mybible,.zip" hidden>
       <span class="drop__big">Dosyaları buraya sürükleyin ya da seçmek için dokunun</span>
       <span class="drop__small">Birden çok dosya seçebilirsiniz: aynı çevirinin parçaları (ör. her kitap ayrı dosya, ya da Eski ve Yeni Antlaşma ayrı dosyalar) tek çeviri olarak birleştirilir. Dosyalar yalnız bu cihazda okunur, hiçbir yere gönderilmez.</span>
     </label>
@@ -257,6 +268,7 @@
       <summary>Hangi dosyalar okunur?</summary>
       <ul>
         <li><b>Hazır Kutsal Kitap dosyaları</b> (en güvenilir yol): USFM, OSIS, Zefania XML, USX ya da JSON. Kutsal Kitap sitelerinden indirilen dosyalar genellikle bu biçimlerdedir.</li>
+        <li><b>Başka Kutsal Kitap programlarının çevirileri:</b> MyBible (telefonda; dosya adı “….SQLite3” ile biter), e-Sword (bilgisayarda; “.bblx”) ve MySword (“.bbl.mybible”). Bu programlar için indirdiğiniz bir çeviriyi olduğu gibi seçin; zip içindeyse zip'i seçmeniz de yeter. Ücretli ya da kilitli modüllerin metni şifreli olduğu için okunamaz.</li>
         <li><b>Metin, Word ve web sayfası</b> (.txt, .docx, .html): kitap adları, bölüm başlıkları ve ayet numaraları bulunsun, yeter. Ayet numaraları satır başında ya da paragrafın içinde olabilir:
           <pre>YARATILIŞ
 1. Bölüm
@@ -296,6 +308,8 @@
 <script src="js/scripture.js"></script>
 <script src="js/bible-import.js"></script>
 <script src="js/import-pdf.js"></script>
+<script src="js/import-modules.js"></script>
+<script src="js/share-card.js"></script>
 <!--EDIT--><script src="js/apply-overrides.js"></script><!--/EDIT-->
 <script src="js/office-modern.js"></script>
 <script src="js/office-traditional.js"></script>

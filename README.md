@@ -45,6 +45,8 @@ Building: `node tools/build-www.js [www|electron] [user|developer]`, `node tools
 - **Bible library:** upload translations and choose which one is used for modern readings, traditional readings and traditional deuterocanonical readings. Without a translation, each office lists its passages at the bottom with links.
 - **Edit mode:** change any text in the app itself (see *Editing texts*).
 - Arrow keys ← / → move between days.
+- **Share the day's collect:** *Bugünün duasını paylaş* under the feast line on the home page, and a small icon (a prayer card with an arrow) beside the *Günün Duası* heading in Morning and Evening Prayer. A card is drawn on the device each time from the text as it is then — the chosen form, text updates and edits included — in the look of the office page (crimson-and-gold frame, chalice roundel, gothic drop cap, liturgical colour, the app's name). A preview opens first; *Paylaş* hands it to the phone's share menu (any app). Where there is no share menu (the Windows app, some browsers) the picture is saved and copied, ready to paste. Only the collect is shared, never Bible text.
+- **The screen stays on** while an office or devotion is open (Android: the app keeps the screen awake; browsers and the Windows app: the Wake Lock API). Leaving the office lets the screen sleep again.
 
 ## Design
 
@@ -71,6 +73,7 @@ Settings → **Çeviri yükle…** → drag files in or click to choose (several
 | CSV / TSV | Columns book, chapter, verse, text (header optional; Turkish headers kitap, bölüm, ayet, metin work too). |
 | Plain text (`.txt`) | Either one entry per line — a verse `Yaratılış 1:1 Başlangıçta…`, a passage `Matta 6:9–13 Ey göklerde olan…` (several verses without numbers) or a whole chapter `Mezmur 95 Gelin, RAB'be…` — **or** laid out like a printed Bible: a book title line (`YARATILIŞ`, `MATTA İNCİLİ`, `Pavlus'un Romalılar'a Mektubu`), chapter headings (`1. Bölüm`, `BÖLÜM 1`, `Bap 1`, `Chapter 1`, `Yaratılış 1` or a lone number) and verse numbers at line starts or inside paragraphs (`1 Başlangıçta … 2 Yer boştu…`, also `1.`, `(1)`, `[1]`, glued `2Yer`). Numbers count as verse numbers only when they continue the sequence; short section headings are dropped. UTF-8 or the old Turkish Windows encoding (detected). |
 | Word (`.docx`), web page (`.html`) | Turned into lines and read like plain text. |
+| MyBible, e-Sword, MySword | Translations made for these Bible programs: MyBible (`….SQLite3`, also zipped), e-Sword (`.bblx`, `.bbli`) and MySword (`.bbl.mybible`). They are small SQLite databases, read on the device with sql.js (loaded only when such a file is chosen). Strong's numbers, notes and formatting are removed. Paid or locked modules keep their text encrypted and can't be read; commentaries and dictionaries are recognised and refused with an explanation. |
 | PDF | Any PDF with selectable text, in either plain-text layout (raised verse numbers and large chapter numbers are handled). Scanned PDFs (pictures of pages) can't be read; the app says so and suggests what to do. |
 
 Book names can be in KKDEU, 1941 or English form, abbreviations, USFM codes or 1–66 numbers. Translations are stored on the device (IndexedDB) and can be renamed or deleted.
@@ -188,6 +191,7 @@ iOS works the same way with `npx cap add ios` on a Mac with Xcode. When you chan
 - Design: after dailyoffice2019.com (MIT). Fonts: Libre Caslon Text (SIL OFL, `fonts/OFL.txt`), Grenze Gotisch for drop caps (SIL OFL, `fonts/OFL-GrenzeGotisch.txt`). Logo, wallpaper and cursor images supplied by the project.
 - Bible links: bible.com versions 2308 (KKDEU) and 2028 (KMEYA).
 - PDF reading: pdf.js 3.11 (Apache 2.0, `lib/pdfjs-LICENSE.txt`).
+- MyBible / e-Sword / MySword reading: sql.js 1.13 (MIT, `lib/sqljs-LICENSE.txt`); its WebAssembly part is kept as text in `lib/sql-wasm-bin.js` so nothing has to be fetched.
 
 ## Please review
 

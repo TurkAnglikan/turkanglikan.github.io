@@ -170,6 +170,9 @@
     if (b.alt) h += '<p class="rubric">' + esc(T.rub.altReading) + " " + refLink(b.alt, S.label(b.alt, reg)) + "</p>";
     return h + "</section>";
   }
+  var SHARE_ICON = '<svg class="share-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="5" width="11" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 9v6M7.5 11h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 4h6v6M20 4l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SHARE_BTN = '<button type="button" class="share-btn" data-share-collect aria-label="Günün duasını paylaş" title="Günün duasını paylaş">' + SHARE_ICON + "</button>";
+  var shownCollect = null;
   function block(b, T) {
     switch (b.type) {
       case "h2": return heading(b.text);
@@ -182,7 +185,12 @@
       case "litany": return '<div class="litany">' + b.petitions.map(function (p) { return row(T.who.leader, p) + row(T.who.people, b.response, true); }).join("") + "</div>";
       case "lines": var dropL = b.lines.length >= 3 && b.lines.join(" ").length >= 90;
         return (b.title ? el("h3", "", b.title) : "") + '<div class="lines' + (b.people ? " people" : "") + (dropL && !state.editing ? " with-drop" : "") + '">' + b.lines.map(function (l, i) { return i === 0 && dropL ? elDrop("span", "", l) : el("span", "", l); }).join("") + "</div>";
-      case "prayer": return (b.title ? el("h3", "", b.title) : "") + (b.note ? el("p", "note", b.note) : "") + (b.text.length >= 90 ? elDrop("p", "", b.text) : el("p", "", b.text));
+      case "prayer":
+        if (b.title && T.sec.collectOfDay && b.title.indexOf(T.sec.collectOfDay) === 0) {
+          shownCollect = { text: b.text, title: b.title };
+          return '<div class="collect-head">' + el("h3", "", b.title) + SHARE_BTN + "</div>" + (b.note ? el("p", "note", b.note) : "") + (b.text.length >= 90 ? elDrop("p", "", b.text) : el("p", "", b.text));
+        }
+        return (b.title ? el("h3", "", b.title) : "") + (b.note ? el("p", "note", b.note) : "") + (b.text.length >= 90 ? elDrop("p", "", b.text) : el("p", "", b.text));
       case "antiphon": return '<p class="antiphon"><span class="tag">' + esc(T.rub.antiphon || "Nakarat") + "</span>" + el("span", "", b.text) + "</p>";
       case "scripture": return scripture(b, T);
       case "rosary": return rosaryHTML(b, T);
@@ -232,7 +240,7 @@
     $("#dayMeta").textContent = meta.filter(Boolean).join(" · ");
     $$(".office-tab").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.office === state.office)); $(".t", b).textContent = T.officeShort[b.dataset.office]; });
     $$(".reg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.reg === state.reg)); });
-    sources = []; originals = [];
+    sources = []; originals = []; shownCollect = null;
     $("#office").innerHTML = built.blocks.map(function (b) { return block(b, T); }).join("") + sourceList(T);
     $("#footSource").textContent = SOURCE[state.reg];
     if (!$("#footAbout").innerHTML) $("#footAbout").innerHTML = aboutHTML(false);
@@ -244,7 +252,66 @@
     if (state.view === "home") renderHome();
     if (!$("#calendarSheet").hidden) drawCalendar();
     if (!$("#findbar").hidden && $("#findInput").value) find($("#findInput").value, 0);
+    keepAwake(state.view === "office");
   }
+
+  /* ---------- sharing the day's collect as a card (js/share-card.js) ----------
+   * The card is drawn anew each time from the text as it is now: the chosen form, text updates and edits included. */
+  function collectFor(dn) {
+    var T = GD_TEXTS[state.reg], r = OFFICE[state.reg].build("morning", dn, {}), bl = (r && r.blocks) || [];
+    for (var i = 0; i < bl.length; i++) if (bl[i].type === "prayer" && bl[i].title && bl[i].title.indexOf(T.sec.collectOfDay) === 0) return { text: bl[i].text, title: bl[i].title };
+    return null;
+  }
+  var shareBlob = null, shareName = "", shareCaption = "";
+  function openShare(c, dn) {
+    if (!c || typeof GD_SHARE === "undefined") { toast("Bu gün için paylaşılacak bir dua bulunamadı.", 4000); return; }
+    var T = GD_TEXTS[state.reg], m = OFFICE[state.reg].meta(dn), cut = c.title.indexOf(" — "), day = cut > 0 ? c.title.slice(cut + 3) : m.title;
+    var isToday = dn === todayDN(), ymd = GD_CAL79.ymd(dn);
+    $("#shareTitle").textContent = isToday ? "Bugünün duasını paylaş" : "Günün duasını paylaş";
+    $("#sharePreview").innerHTML = '<span class="share-wait">Kart hazırlanıyor…</span>'; $("#shareMsg").textContent = ""; $("#shareGo").disabled = true;
+    shareBlob = null; show("#shareSheet");
+    shareName = "gunun-duasi-" + ymd.y + "-" + ("0" + ymd.m).slice(-2) + "-" + ("0" + ymd.d).slice(-2) + ".png";
+    shareCaption = T.sec.collectOfDay + " — " + day + " · " + fmtDate(dn) + "\nGünlük Dua · https://turkanglikan.github.io/";
+    GD_SHARE.card({ text: ov(c.text), label: T.sec.collectOfDay, day: day, form: state.reg === "traditional" ? "Geleneksel" : "Çağdaş", color: m.color }).then(function (blob) {
+      shareBlob = blob;
+      var img = new Image(); img.alt = T.sec.collectOfDay + " — " + day; img.src = URL.createObjectURL(blob);
+      $("#sharePreview").innerHTML = ""; $("#sharePreview").appendChild(img);
+      $("#shareGo").disabled = false;
+      guide("share");
+    }).catch(function (e) { $("#sharePreview").innerHTML = ""; $("#shareMsg").textContent = "Kart hazırlanamadı: " + e.message; });
+  }
+  $("#homeShare").addEventListener("click", function () { openShare(collectFor(todayDN()), todayDN()); });
+  $("#office").addEventListener("click", function (e) {
+    if (!e.target.closest("[data-share-collect]")) return;
+    openShare(shownCollect || collectFor(state.dn), state.dn);
+  });
+  $("#shareGo").addEventListener("click", function () {
+    if (!shareBlob) return;
+    GD_SHARE.share(shareBlob, shareName, shareCaption).then(function (how) {
+      if (how === "shared") hide("#shareSheet");
+      else if (how === "saved+copied") $("#shareMsg").textContent = "Kart resim olarak kaydedildi ve panoya kopyalandı; istediğiniz uygulamaya yapıştırabilirsiniz.";
+      else if (how === "saved") $("#shareMsg").textContent = "Kart resim olarak kaydedildi (İndirilenler klasörü). İstediğiniz uygulamadan gönderebilirsiniz.";
+    }).catch(function (e) { $("#shareMsg").textContent = "Paylaşılamadı: " + e.message; });
+  });
+
+  /* ---------- the screen stays on while an office or devotion is open ---------- */
+  var wakeLock = null, wantAwake = false;
+  function androidAwake() { return typeof gdAndroid !== "undefined" && typeof gdAndroid.keepAwake === "function"; }
+  function requestWake() {
+    if (!("wakeLock" in navigator)) return;
+    navigator.wakeLock.request("screen").then(function (l) {
+      if (!wantAwake) { l.release().catch(function () { }); return; }
+      wakeLock = l; l.addEventListener("release", function () { if (wakeLock === l) wakeLock = null; });
+    }).catch(function () { });
+  }
+  function keepAwake(on) {
+    if (on === wantAwake) return;
+    wantAwake = on;
+    if (androidAwake()) { try { gdAndroid.keepAwake(on); } catch (e) { } return; }
+    if (on) requestWake(); else if (wakeLock) { wakeLock.release().catch(function () { }); wakeLock = null; }
+  }
+  // the browser lets go of the lock when the app is hidden; take it again on return
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && wantAwake && !wakeLock && !androidAwake()) requestWake(); });
 
   /* ---------- edit mode (developer edition only) ---------- */
   function setEditing(on) { if (!EDIT) return; state.editing = on; $("#editbar").hidden = !on; render(); }
@@ -620,6 +687,19 @@
     var files = Array.prototype.slice.call(list || []); if (!files.length) return;
     var box = $("#upResult"); box.hidden = false; box.className = "up-result"; box.textContent = files.length + " dosya okunuyor…";
     pending = null; $("#upSave").disabled = true;
+    // MyBible / e-Sword / MySword files (SQLite databases, possibly zipped): recognised by name or by their first bytes.
+    Promise.all(files.map(function (f) { return f.slice(0, 16).arrayBuffer().catch(function () { return new ArrayBuffer(0); }); })).then(function (heads) {
+      var mod = typeof GD_MODULES !== "undefined" && files.filter(function (f, i) { return GD_MODULES.looksLike(f.name, heads[i]); })[0];
+      if (mod) readModule(mod, box); else readFiles(files, box);
+    });
+  }
+  function readModule(f, box) {
+    box.textContent = f.name + " okunuyor…";
+    f.arrayBuffer().then(function (buf) { return GD_MODULES.read(buf, f.name); }).then(function (r) {
+      showPending({ name: r.name, format: r.format + " biçimi", books: r.books, stats: r.stats }, f.name.replace(/\.(zip|sqlite3?|bblx|bbli|mybible|bbl)$/ig, ""));
+    }).catch(function (e) { box.className = "up-result is-error"; box.innerHTML = "<b>Bu dosya okunamadı.</b> " + esc(e.message); });
+  }
+  function readFiles(files, box) {
     var pdfs = files.filter(function (f) { return /\.pdf$/i.test(f.name) || f.type === "application/pdf"; });
     if (pdfs.length) {
       // PDF: read on this device with pdf.js (an Ali Ufkî Bey edition gives two translations).
