@@ -8,6 +8,46 @@ What changed in each version. Developer versions (`-gelistirme.N`) reach the dev
 version together when the owner says so. The newest section goes at the top; the GitHub release notes are taken from this
 file automatically.
 
+## 3.5.3
+
+- **Yeni ana sayfa:** en üstte büyük Günlük Dua amblemi ve adı; altında bugünün adını taşıyan vitray bir kutu — günün
+  liturjik renginde cam, mevsime göre değişen bir madalyon (Advent'te mum, Noel'de yıldız, Paskalya'da zambak,
+  Pentekost'ta güvercin…), renk ve dönem etiketleri; kutuya dokununca takvim açılır. "Bugünün duasını paylaş" hemen
+  altında. Sonra dört dua tek çerçevede ve "Dua et" düğmeli tek bir kart; kesintisiz gün sayısı tek satırda (açıklaması
+  dokununca açılır); şehir sorusu küçük bir kart olarak aşağıda; "Hakkında · telif bildirimi" katlı.
+- **Cranmer kutunun rengini anlatıyor:** renk ya da nedeni değiştiğinde (ör. Advent'in ilk günü, bir şehit bayramı) bir
+  kez kendiliğinden; kutudaki madalyona ya da renk etiketine dokununca her zaman. Açıklamalar takvimin kendi renk
+  kurallarına dayanır; küçük anmaların dönemin rengini değiştirmediğini de söyler, azizler hakkındaki anlatımıyla çelişmez.
+- **Haftanın günü bir kez:** ana sayfada, dua sayfasının başlığında ve takvimde gün adı haftanın gününü tekrar etmez.
+- **Yeni amblem ve simgeler:** Canterbury haçının ortasındaki Türk bayrağı büyüdü ve belirginleşti (yıldız hilalin
+  ağzında, doğru oranlarla), çevresinde altın bir rüzgâr gülü ve üstünde küçük bir haç. Uygulama simgesi, üst çubuktaki
+  logo ve site simgesi de yenilendi.
+- **Dua haritası:** "Yakınlaştır" artık bütün Türkiye'yi ayrıntılı kıyı ve sınırlarla gösterir (Türkiye'den ya da yakınından
+  dua ediyorsanız).
+- **Ezgideki cızırtı giderildi:** ses artık çalarken canlı üretilmiyor; parça önceden bir kayıt gibi hazırlanıp çalınıyor.
+- **Telefonda daha ferah dua sayfaları:** dua başlığın hemen altında başlar; okuyan/cemaat yerine ℣ ve ℟; bölüm
+  başlıkları tek satır; telefonda varsayılan yazı boyutu 19 (kendi seçtiğiniz boyut değişmez); sayfalar yaklaşık beşte
+  bir daha kısa.
+
+- **New home page:** a large Günlük Dua emblem and name at the top; under it a stained-glass box with today's name — glass
+  in the day's liturgical colour, a roundel that changes with the season (candle in Advent, star at Christmas, lily at
+  Easter, dove at Pentecost…), colour and season tags; tapping it opens the calendar. "Share today's collect" right below.
+  Then the four prayers in one frame and a single card with a "Dua et" button; the streak on one line (explanation on
+  tap); the city question as a small card lower down; "About · copyright notice" folded.
+- **Cranmer explains the box's colour:** once by himself whenever the colour or its reason changes (e.g. the first day of
+  Advent, a martyr's feast), and whenever the roundel or a colour tag is tapped. The explanations follow the calendar's own
+  colour rules and note that lesser commemorations keep the season's colour, so they never contradict his words on saints.
+- **The weekday only once:** on the home page, the prayer-page header and the calendar the day's name no longer repeats
+  the weekday.
+- **New emblem and icons:** the Turkish flag at the centre of the Canterbury cross is larger and clearly visible (star in
+  the crescent's mouth, correct proportions), set in a gold compass rose with a small cross. App icon, header logo and
+  site icon renewed.
+- **Prayer map:** "Yakınlaştır" now shows the whole of Turkey with detailed coasts and borders (when you pray in or near
+  Turkey).
+- **Chant crackling fixed:** sound is no longer synthesised while playing; each piece is prepared like a recording first.
+- **Roomier prayer pages on phones:** prayers start right under the header; ℣ and ℟ instead of speaker words; section
+  headings on one line; default text size 19 on phones (a size you chose is kept); pages about a fifth shorter.
+
 ## 3.5.3-gelistirme.2
 
 - **Yeni ana sayfa (dailyoffice.online düzeninde):** en üstte büyük Günlük Dua amblemi ve adı; altında yana kaydırılan
