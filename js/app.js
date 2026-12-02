@@ -860,14 +860,17 @@
     $("#homeBook").textContent = "Ortak Dua Kitabı’na göre sabah, öğle, akşam ve gece duaları";
     $("#homeGreet").textContent = greeting() + (load("city", null) ? " · " + load("city", null).name : "");
     var se = typeof GD_DEVOTIONS !== "undefined" ? GD_DEVOTIONS.season(state.reg, dn) : null;
-    $("#todayDate").textContent = fmtDate(dn);
+    var tdy = GD_CAL79.ymd(dn); $("#todayDate").textContent = GD_NAMES.weekdays[tdy.dow] + ", " + tdy.d + " " + GD_NAMES.months[tdy.m - 1];
     $("#todayTitle").textContent = shortTitle(m.title);
     $("#todaySub").textContent = m.commemoration || "";
     $("#todaySub").hidden = !m.commemoration;
-    $("#todayMeta").textContent = [COLOR_NAME[m.color] || "", SEASON_NAME[se] || "", RANK_NAME[m.rank] || ""].filter(Boolean).join(" · ");
+    $("#todayMeta").innerHTML = [esc(COLOR_NAME[m.color] || ""), esc(SEASON_NAME[se] || ""), m.rank === "major" ? esc(RANK_NAME.major) : ""].filter(Boolean).map(function (t) { return "<span>" + t + "</span>"; }).join("");
     $("#todayCard").style.setProperty("--day", "var(--season-" + m.color + ")");
-    $("#todayCard").classList.toggle("is-feast", m.rank === "major");
-    if (!$("#todayOrn").innerHTML) $("#todayOrn").innerHTML = GD_ORN.svg("star8", "orn");
+    $("#todayCard").classList.toggle("is-feast", m.rank === "major"); $("#todayCard").dataset.color = m.color;
+    // the roundel follows the season: Advent candle, Christmas star, Lent cross, Easter lily, Pentecost dove …
+    var ic = m.rank === "major" && m.color === "red" && se !== "pentecost" ? "crown" : ({ advent: "candle", christmas: "star8", epiphany: "crown", pre: "scroll", lent: "crossNimbus", holyweek: "cross",
+      easter: "lily", pentecost: "dove", ordinary: "fish" })[se] || (m.color === "purple" ? "candle" : m.color === "white" ? "lily" : "fish");
+    if ($("#todayOrn").dataset.ic !== ic) { $("#todayOrn").innerHTML = GD_ORN.svg(ic, "orn"); $("#todayOrn").dataset.ic = ic; }
     var pick = state.pick || now;
     $("#nowKind").textContent = isToday && pick === now ? "Şimdi" : "Seçtiğiniz dua";
     $("#homeFeast").textContent = OFFICE_NAME[pick];
