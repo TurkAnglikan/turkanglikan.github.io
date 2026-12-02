@@ -167,7 +167,7 @@
       <span><i class="lg lg--minor"></i>Küçük bayram / anma</span>
       <span><i class="lg lg--major"></i>Büyük bayram</span>
     </div>
-    <p class="cal__hover" id="calHover" aria-live="polite"></p>
+    <div class="cal__info" id="calInfo" aria-live="polite"></div>
     <div class="sheet__actions">
       <button type="button" class="btn" id="calToday">Bugün</button>
       <button type="button" class="btn ghost" data-close>Kapat</button>
@@ -249,10 +249,24 @@
   <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="upTitle">
     <div class="sheet__head"><h2 id="upTitle">Çeviri yükle</h2><button type="button" class="day-line__step" data-close aria-label="Kapat">×</button></div>
     <label class="drop" id="drop">
-      <input type="file" id="upFiles" multiple accept=".json,.usfm,.sfm,.usx,.xml,.osis,.csv,.tsv,.txt,.pdf,application/pdf" hidden>
-      <span class="drop__big">Dosyaları buraya sürükleyin ya da seçmek için tıklayın</span>
-      <span class="drop__small">PDF · JSON · USFM (her kitap ayrı dosya olabilir) · USX · OSIS · Zefania XML · CSV/TSV (kitap, bölüm, ayet, metin) · düz metin ("Yaratılış 1:1 …")</span>
+      <input type="file" id="upFiles" multiple accept=".json,.usfm,.sfm,.usx,.xml,.osis,.csv,.tsv,.txt,.text,.md,.docx,.html,.htm,.pdf,application/pdf" hidden>
+      <span class="drop__big">Dosyaları buraya sürükleyin ya da seçmek için dokunun</span>
+      <span class="drop__small">Birden çok dosya seçebilirsiniz: aynı çevirinin parçaları (ör. her kitap ayrı dosya, ya da Eski ve Yeni Antlaşma ayrı dosyalar) tek çeviri olarak birleştirilir. Dosyalar yalnız bu cihazda okunur, hiçbir yere gönderilmez.</span>
     </label>
+    <details class="up-help">
+      <summary>Hangi dosyalar okunur?</summary>
+      <ul>
+        <li><b>Hazır Kutsal Kitap dosyaları</b> (en güvenilir yol): USFM, OSIS, Zefania XML, USX ya da JSON. Kutsal Kitap sitelerinden indirilen dosyalar genellikle bu biçimlerdedir.</li>
+        <li><b>Metin, Word ve web sayfası</b> (.txt, .docx, .html): kitap adları, bölüm başlıkları ve ayet numaraları bulunsun, yeter. Ayet numaraları satır başında ya da paragrafın içinde olabilir:
+          <pre>YARATILIŞ
+1. Bölüm
+1 Başlangıçta Tanrı göğü ve yeri yarattı. 2 Yer boştu…</pre>
+          Her satırda bir ayet de olur: <i>Yaratılış 1:1 Başlangıçta…</i></li>
+        <li><b>PDF:</b> metni seçilip kopyalanabilen PDF'ler okunur. Taranmış PDF'ler, yani sayfa fotoğraflarından oluşanlar okunamaz; onların metni önce bir yazı tanıma (OCR) programıyla çıkarılmalıdır.</li>
+        <li><b>Tablo</b> (.csv, .tsv; Excel'de “CSV olarak kaydet”): sütunlar sırasıyla kitap, bölüm, ayet, metin.</li>
+      </ul>
+      <p>Kitap adları Türkçe (Yaratılış, Tekvin, Matta…), İngilizce (Genesis, Matthew…) ya da kısaltma (Yar, Gen, GEN) olabilir. Bir çeviride bulunmayan kitaplar için kitaplıktaki başka bir çeviri kullanılır; hiçbirinde yoksa okuma bağlantı olarak gösterilir.</p>
+    </details>
     <div id="upResult" class="up-result" hidden></div>
     <label class="field">Çevirinin adı <input type="text" id="upName" placeholder="ör. KKDEU, Kitabı Mukaddes 1941"></label>
     <fieldset class="field">

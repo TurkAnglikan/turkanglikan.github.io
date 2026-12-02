@@ -49,7 +49,7 @@ var GD_CRANMER = (function () {
     importBible: "Okumaların metni ekranda görünsün istersen: Ayarlar → “Çeviri yükle…”. Elindeki Kutsal Kitap dosyasını seç (PDF, USFM, JSON, düz metin…); uygulama okur ve bu cihazda saklar. Sonra hangi okumalarda kullanılacağını seçersin. Çeviriyi ben veremem, telif hakları var; ama yüklemene yardım ederim!",
     upload: "Dosyanı buraya sürükle ya da dokunup seç. Düz metin dosyasında her satır “Yaratılış 1:1 Başlangıçta…” gibi olmalı. Sonra “Kullanım” bölümünden çağdaş ya da geleneksel okumaları seç ve Kaydet.",
     chant: "Burası ezgili okuma bölümü olacak, şimdilik hazırlanıyor. Bir zamanlar Kral Henry'ye “her heceye bir nota” olsun diye yazmıştım; Türkçe dualara en çok hangi ezginin yakışacağını zamanla göreceğiz.",
-    calendar: "Takvimde renkler bayramları gösterir. Bir güne dokunursan o günün dualarına gidersin. 1549'da benim takvimim kâğıttı ve hep kaybolurdu; seninki kaybolmaz.",
+    calendar: "Takvimde renkler bayramları gösterir. Bir güne dokunursan altta o günün adını ve rengini görürsün; yeniden dokunursan dualarına gidersin. 1549'da benim takvimim kâğıttı ve hep kaybolurdu; seninki kaybolmaz.",
     settings: "Ayarlar'da yazı boyutunu, renkleri ve Kutsal Kitap çevirini seçebilirsin. Beni de buradan kapatabilirsin… ama umarım kapatmazsın.",
     streak: "Bugünkü duan kaydedildi. Ne güzel! Yarın da gel, seriyi sürdürelim."
   };
@@ -139,7 +139,7 @@ var GD_CRANMER = (function () {
       "Gizemler kutucuğunu işaretlersen her büyük boncukta Kutsal Kitap'tan bir sahne düşünürüz.",
       "Başlığa dokunursan Anglikan tesbihinin ne olduğunu anlatırım."],
     chant: ["Ezgili okuma bölümü hazırlanıyor. Metne dönmek için “Metne dön” düğmesine bas."],
-    calendar: ["Nasıl yardımcı olabilirim? Bir güne dokunursan o günün dualarına gidersin; renkler bayramları gösterir."],
+    calendar: ["Nasıl yardımcı olabilirim? Bir güne bir kez dokun, altta ne günü olduğunu göstereyim; yeniden dokunursan dualarını açarım.", "Renkler bayramları gösterir: düz gün, küçük bayram ya da anma, büyük bayram. Alttaki çizgi günün liturjik rengidir."],
     settings: ["Nasıl yardımcı olabilirim? Bir bölümün başlığına bakman yeter; her ayarın altında ne işe yaradığı yazıyor.",
       "Yazı boyutu, renkler ve Kutsal Kitap çevirileri burada. Beni de buradan kapatabilirsin… ama umarım kapatmazsın."]
   };

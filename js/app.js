@@ -105,11 +105,16 @@
   function row(label, text, people) {
     return '<div class="row' + (people ? " people" : "") + '"><span class="left">' + esc(label) + "</span>" + el("span", "right", text) + "</div>";
   }
+  /* The translations to read a book from: the one chosen for this form first, then — for books it lacks —
+     any other translation in the library, except those chosen for the other form. */
   function sourcesFor(book) {
     var lib = function (id) { return id && library[id] ? library[id] : null; };
-    if (state.reg === "modern") return [lib(state.roles.modern)].filter(Boolean);
-    if (book && book.deutero) return [lib(state.roles.deutero), lib(state.roles.traditional)].filter(Boolean);
-    return [lib(state.roles.traditional)].filter(Boolean);
+    var first = state.reg === "modern" ? [lib(state.roles.modern)]
+      : book && book.deutero ? [lib(state.roles.deutero), lib(state.roles.traditional)] : [lib(state.roles.traditional)];
+    first = first.filter(Boolean);
+    var other = state.reg === "modern" ? [state.roles.traditional, state.roles.deutero] : [state.roles.modern];
+    var rest = Object.keys(library).filter(function (id) { return other.indexOf(id) < 0 && !first.some(function (x) { return x.id === id; }); }).map(lib);
+    return first.concat(rest.filter(function (x) { return x && book && x.books && x.books[book.usfm]; }));
   }
   function lookup(ref) {
     var parts = GD_SCRIPTURE.parseAll(ref), all = [];
@@ -471,8 +476,20 @@
   $("#findClose").addEventListener("click", closeFind);
 
   /* ---------- calendar ---------- */
-  var calMonth = null;
-  function openCalendar() { var t = GD_CAL79.ymd(state.dn); calMonth = { y: t.y, m: t.m }; drawCalendar(); show("#calendarSheet"); guide("calendar"); }
+  var calMonth = null, calPick = null;
+  var COLOR_NAME = { white: "Beyaz", red: "Kırmızı", green: "Yeşil", purple: "Mor", violet: "Mor", rose: "Pembe", black: "Siyah", blue: "Mavi", gold: "Altın" };
+  var SEASON_NAME = { advent: "Advent", christmas: "Noel", epiphany: "Epifani", pre: "Büyük Perhizden önceki haftalar", lent: "Büyük Perhiz", holyweek: "Kutsal Hafta", easter: "Paskalya dönemi", pentecost: "Pentekost", ordinary: "Olağan dönem" };
+  var RANK_NAME = { major: "Büyük bayram", minor: "Küçük bayram / anma" };
+  function openCalendar() { var t = GD_CAL79.ymd(state.dn); calMonth = { y: t.y, m: t.m }; calPick = state.dn; drawCalendar(); show("#calendarSheet"); guide("calendar"); }
+  /* A tapped day is shown here first; tapping it again (or the button) opens its prayers. */
+  function calInfo(n) {
+    var m = OFFICE[state.reg].meta(n), se = typeof GD_DEVOTIONS !== "undefined" ? GD_DEVOTIONS.season(state.reg, n) : null;
+    var bits = [COLOR_NAME[m.color] ? "Renk: " + COLOR_NAME[m.color] : "", SEASON_NAME[se] || "", RANK_NAME[m.rank] || ""].filter(Boolean);
+    $("#calInfo").innerHTML = '<p class="cal__date">' + esc(fmtDate(n)) + (n === todayDN() ? " · bugün" : "") + "</p>" +
+      '<p class="cal__name"><span class="cal__dot" style="background:var(--season-' + esc(m.color) + ')"></span>' + esc(m.title + (m.commemoration ? " — " + m.commemoration : "") + (m.fast ? " — " + m.fast : "")) + "</p>" +
+      (bits.length ? '<p class="cal__meta">' + esc(bits.join(" · ")) + "</p>" : "") +
+      '<p class="cal__go"><button type="button" class="btn" id="calGo">Bu günün dualarını aç</button><span>Açmak için güne yeniden de dokunabilirsiniz.</span></p>';
+  }
   function drawCalendar() {
     var y = calMonth.y, mo = calMonth.m, first = GD_CAL79.dn(y, mo, 1), days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
     var lead = (GD_CAL79.ymd(first).dow + 6) % 7, today = todayDN(), O = OFFICE[state.reg], h = "";
@@ -483,15 +500,23 @@
     for (var d = 1; d <= days; d++) {
       var n = first + d - 1, m = O.meta(n), dow = (lead + d - 1) % 7 === 6;
       var tip = m.title + (m.commemoration ? " — " + m.commemoration : "") + (m.fast ? " — " + m.fast : "");
-      var cls = "cal__day rank-" + m.rank + (dow ? " is-sunday" : "") + (n === today ? " is-today" : "") + (n === state.dn ? " is-selected" : "");
+      var cls = "cal__day rank-" + m.rank + (dow ? " is-sunday" : "") + (n === today ? " is-today" : "") + (n === state.dn ? " is-selected" : "") + (n === calPick && n !== state.dn ? " is-picked" : "");
       h += '<button type="button" class="' + cls + '" data-dn="' + n + '" title="' + esc(tip) + '" aria-label="' + esc(d + " " + GD_NAMES.months[mo - 1] + ": " + tip) + '">' + d +
         '<span class="cal__bar" style="background:var(--season-' + m.color + ')"></span></button>';
     }
     $("#calGrid").innerHTML = h;
-    var cur = O.meta(state.dn); $("#calHover").textContent = cur.title + (cur.commemoration ? " — " + cur.commemoration : "");
+    calInfo(calPick || state.dn);
   }
-  $("#calGrid").addEventListener("click", function (e) { var b = e.target.closest("[data-dn]"); if (b) { state.view = "office"; go(+b.dataset.dn); hide("#calendarSheet"); } });
-  ["mouseover", "focusin"].forEach(function (ev) { $("#calGrid").addEventListener(ev, function (e) { var b = e.target.closest("[data-dn]"); if (b) $("#calHover").textContent = b.title; }); });
+  function calOpen(n) { state.view = "office"; hide("#calendarSheet"); go(n); }
+  $("#calGrid").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-dn]"); if (!b) return;
+    var n = +b.dataset.dn;
+    if (n === calPick) { calOpen(n); return; }
+    calPick = n; drawCalendar();
+    var again = $('#calGrid [data-dn="' + n + '"]'); if (again) again.focus();
+  });
+  $("#calGrid").addEventListener("dblclick", function (e) { var b = e.target.closest("[data-dn]"); if (b) calOpen(+b.dataset.dn); });
+  $("#calInfo").addEventListener("click", function (e) { if (e.target.closest("#calGo")) calOpen(calPick || state.dn); });
   $("#calPrev").addEventListener("click", function () { if (--calMonth.m < 1) { calMonth.m = 12; calMonth.y--; } drawCalendar(); });
   $("#calNext").addEventListener("click", function () { if (++calMonth.m > 12) { calMonth.m = 1; calMonth.y++; } drawCalendar(); });
   $("#calToday").addEventListener("click", function () { state.view = "office"; go(todayDN()); hide("#calendarSheet"); });
@@ -572,12 +597,24 @@
     pending = r;
     if (!$("#upName").value) $("#upName").value = r.name || fallbackName;
     box.className = "up-result";
-    box.innerHTML = "<b>" + esc(r.format) + "</b> tanındı: " + r.stats.books + " kitap, " + (r.stats.passages ? (r.stats.verses - r.stats.passages).toLocaleString("tr") + " tek ayet ve " + r.stats.passages + " bölüm/parça" : r.stats.verses.toLocaleString("tr") + " ayet") +
-      (r.stats.deutero ? " (" + r.stats.deutero + " deuterokanonik kitap)" : "") + "." +
+    var sv = GD_IMPORT.survey(r.books, state.reg), list = function (a) { return a.length > 8 ? a.slice(0, 8).join(", ") + " ve " + (a.length - 8) + " kitap daha" : a.join(", "); };
+    box.innerHTML = "<b>Okundu.</b> Biçim: " + esc(r.format.replace(/ biçimi$/, "")) + ". " + r.stats.books + " kitap, " + (r.stats.passages ? (r.stats.verses - r.stats.passages).toLocaleString("tr") + " tek ayet ve " + r.stats.passages + " bölüm/parça" : r.stats.verses.toLocaleString("tr") + " ayet") + "." +
+      '<ul class="up-sum"><li>Eski Antlaşma: ' + sv.ot.length + " / 39 kitap" + (sv.ot.length && sv.missOT.length ? " (eksik: " + esc(list(sv.missOT)) + ")" : "") + "</li>" +
+      "<li>Yeni Antlaşma: " + sv.nt.length + " / 27 kitap" + (sv.nt.length && sv.missNT.length ? " (eksik: " + esc(list(sv.missNT)) + ")" : "") + "</li>" +
+      (sv.dc.length ? "<li>Deuterokanonik kitaplar: " + sv.dc.length + "</li>" : "") + "</ul>" +
+      (!sv.ot.length || !sv.nt.length ? '<p class="up-note">Bu çeviride ' + (!sv.ot.length ? "Eski Antlaşma (Mezmurlar dahil)" : "Yeni Antlaşma") + " yok. O okumalar kitaplıktaki başka bir çeviriden alınır; hiçbirinde yoksa bağlantı olarak gösterilir.</p>" : "") +
+      (sv.gaps.length ? '<p class="up-note">Eksik ayetleri olabilecek bölümler: ' + esc(sv.gaps.slice(0, 6).join(", ")) + (sv.gaps.length > 6 ? " …" : "") + ".</p>" : "") +
+      (sv.sample ? '<p class="up-sample"><b>Örnek — ' + esc(sv.sample.ref) + ":</b> " + esc(sv.sample.text.length > 180 ? sv.sample.text.slice(0, 180) + "…" : sv.sample.text) + "</p>" : "") +
       (r.extra || []).map(function (x) { return "<br>Ayrıca: <b>" + esc(x.name) + "</b> — " + x.stats.books + " kitap, " + x.stats.verses.toLocaleString("tr") + " ayet. Bu da kitaplığa eklenecek; Ayarlar’dan seçebilirsiniz."; }).join("");
     var role = r.role !== undefined ? r.role : (r.stats.deutero && r.stats.deutero === r.stats.books ? "deutero" : null);
     if (role !== null) $$('input[name="upRole"]').forEach(function (x) { x.checked = x.value === role; });
     $("#upSave").disabled = false;
+  }
+  /* When nothing was found: show what the file begins with and what the reader looks for. */
+  function notFoundHelp(sample) {
+    var first = String(sample || "").replace(/<[^>]+>/g, " ").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 5);
+    return (first.length ? "<p>Dosyanın ilk satırları:</p><pre class=\"up-pre\">" + esc(first.join("\n").slice(0, 400)) + "</pre>" : "") +
+      "<p>Okuyabilmek için dosyada şunlar bulunmalı: kitap adları (ör. <i>Yaratılış</i>, <i>Matta</i>), bölüm başlıkları ya da numaraları, ve ayet numaraları. “Hangi dosyalar okunur?” bölümündeki örneğe bakın.</p>";
   }
   function handleFiles(list) {
     var files = Array.prototype.slice.call(list || []); if (!files.length) return;
@@ -589,15 +626,21 @@
       pdfs[0].arrayBuffer().then(function (buf) {
         return GD_PDF.read(buf, function (i, n) { box.textContent = "PDF okunuyor: sayfa " + i + " / " + n + "…"; });
       }).then(function (list) {
-        if (!list.length) { box.className = "up-result is-error"; box.textContent = "Bu PDF’de ayet bulunamadı. Metni seçilebilir (taranmış resim olmayan) bir PDF olmalı ve ayetler “Kitap bölüm:ayet metin” biçiminde olmalı."; return; }
+        if (!list.length) {
+          box.className = "up-result is-error";
+          box.innerHTML = list.scanned
+            ? "<b>Bu PDF taranmış sayfa resimlerinden oluşuyor.</b> İçinde seçilebilir metin olmadığı için okunamıyor. Yapabilecekleriniz:<ul><li>aynı çevirinin metin içeren bir PDF'ini, Word ya da metin dosyasını, veya USFM / OSIS / JSON sürümünü bulmak;</li><li>sayfaları bir yazı tanıma (OCR) programından geçirip çıkan metni .txt olarak yüklemek.</li></ul>"
+            : "<b>Bu PDF'de ayet bulunamadı.</b>" + notFoundHelp(list.sampleText);
+          return;
+        }
         var main = list[0]; main.extra = list.slice(1);
         showPending(main, pdfs[0].name.replace(/\.[^.]+$/, ""));
       }).catch(function (e) { box.className = "up-result is-error"; box.textContent = "PDF okunamadı: " + e.message; });
       return;
     }
-    Promise.all(files.map(function (f) { return f.text().then(function (t) { return { name: f.name, text: t }; }); })).then(function (texts) {
+    Promise.all(files.map(GD_IMPORT.fileText)).then(function (texts) {
       var r = GD_IMPORT.read(texts);
-      if (!r.stats.verses) { box.className = "up-result is-error"; box.textContent = "Bu dosyalarda ayet bulunamadı. Desteklenen biçimler aşağıda yazılıdır; dosyanın kitap, bölüm ve ayet bilgisini içerdiğinden emin olun."; return; }
+      if (!r.stats.verses) { box.className = "up-result is-error"; box.innerHTML = "<b>Bu dosyalarda ayet bulunamadı.</b>" + notFoundHelp(texts[0] && texts[0].text); return; }
       showPending({ name: r.meta.name, format: r.format + " biçimi", books: r.books, ranges: r.ranges, stats: r.stats }, files[0].name.replace(/\.[^.]+$/, ""));
     }).catch(function (e) { box.className = "up-result is-error"; box.textContent = "Dosya okunamadı: " + e.message; });
   }

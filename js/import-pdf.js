@@ -3,7 +3,9 @@
  * 1. Ali Ufkî Bey's deuterocanonical books, in the edition by Hakkı Bayraktar and Kadir Akın
  *    (hakikat.net, 2016/2017): each verse is printed twice — first Ali Bey's 1664-65 Ottoman text in
  *    Latin letters, then Kadir Akın's modern Turkish version. Both are read, as two separate translations.
- * 2. Any other PDF: the text is read line by line ("Yaratılış 1:1 …" style), as for plain-text files.
+ * 2. Any other PDF with selectable text: its lines go to the text readers (one verse per line, or a laid-out
+ *    Bible with book and chapter headings and verse numbers). Raised (superscript) verse numbers stay on their line.
+ * 3. A scanned PDF (pictures of pages, no text) cannot be read; this is reported plainly.
  *
  * Uses pdf.js (lib/pdf.min.js, Apache 2.0), loaded only when a PDF is chosen.
  */
@@ -33,18 +35,21 @@ var GD_PDF = (function () {
       function page(i) {
         if (i > n) { try { doc.destroy(); } catch (e) { } return out; }
         return doc.getPage(i).then(function (pg) { return pg.getTextContent(); }).then(function (tc) {
-          var paras = [], para = [], line = "", lastY = null;
+          var paras = [], para = [], line = "", lastY = null, lastH = 0, chars = 0;
           function endLine() { if (line.trim()) para.push(line.replace(/\s+/g, " ").trim()); line = ""; }
           function endPara() { endLine(); if (para.length) paras.push(para); para = []; }
           tc.items.forEach(function (it) {
-            var y = it.transform ? it.transform[5] : null;
-            if (lastY !== null && y !== null && Math.abs(y - lastY) > 3 && line.trim()) endLine();
+            var y = it.transform ? it.transform[5] : null, h = it.transform ? Math.abs(it.transform[3]) || it.height || 0 : 0;
+            chars += (it.str || "").replace(/\s/g, "").length;
+            // a new line only when the text moves down by more than half a line: raised verse numbers stay put
+            if (lastY !== null && y !== null && Math.abs(y - lastY) > Math.max(3, 0.6 * Math.min(h || lastH, lastH || h)) && line.trim()) endLine();
             if (it.str === "" && it.hasEOL) { if (!line.trim()) endPara(); else endLine(); lastY = null; return; }
-            line += it.str; lastY = y;
+            if (line && it.str && !/\s$/.test(line) && !/^\s/.test(it.str) && lastY !== null && y !== null && Math.abs(y - lastY) > 1) line += " ";
+            line += it.str; lastY = y; lastH = h || lastH;
             if (it.hasEOL) { endLine(); lastY = null; }
           });
           endPara();
-          out.push({ num: i, paras: paras });
+          out.push({ num: i, paras: paras, chars: chars });
           if (onProgress) onProgress(i, n);
           // let the page breathe between pages
           return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return page(i + 1); });
@@ -235,8 +240,14 @@ var GD_PDF = (function () {
         ];
       }
       var text = pgs.map(function (p) { return p.paras.map(function (l) { return l.join("\n"); }).join("\n"); }).join("\n");
-      var g = GD_IMPORT.read([{ name: "pdf.txt", text: text }]);
-      return g.stats.verses ? [{ name: g.meta.name || "", format: "PDF (" + g.format + ")", books: g.books, stats: g.stats }] : [];
+      var g = GD_IMPORT.read([{ name: "pdf.txt", text: text, pdf: true }]);
+      var res = g.stats.verses ? [{ name: g.meta.name || "", format: "PDF (" + g.format + ")", books: g.books, stats: g.stats }] : [];
+      // Pages with (almost) no text are pictures: a scanned book.
+      var empty = pgs.filter(function (p) { return p.chars < 40; }).length;
+      res.scanned = pgs.length > 0 && empty / pgs.length > 0.6;
+      res.pages = pgs.length;
+      res.sampleText = text.slice(0, 400);
+      return res;
     });
   }
   return { read: read, _pages: pages, _ufki: ufki };

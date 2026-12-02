@@ -39,7 +39,7 @@ Building: `node tools/build-www.js [www|electron] [user|developer]`, `node tools
 
 ## Features
 
-- **Calendar** (button in the header, or click the date): month view for the calendar of the selected form (1662 or 1979). Colours: plain = no feast, beige = lesser feast or commemoration (black-letter day), pink = principal feast or holy day (red-letter day). The bar under each date shows the liturgical colour. Hover or focus a day to see its name.
+- **Calendar** (button in the header, or click the date): month view for the calendar of the selected form (1662 or 1979). Colours: plain = no feast, beige = lesser feast or commemoration (black-letter day), pink = principal feast or holy day (red-letter day). The bar under each date shows the liturgical colour. Tap a day once to see its date, name, liturgical colour, season and rank below the calendar; tap it again (or press *Bu günün dualarını aç*, or double-click) to open its prayers.
 - **Settings (Aa):** light / sepia / dark theme; text size (slider or A− / A+); rubric colour black or red; one or two evening readings (modern).
 - **Ctrl+F** (or the Ara button) searches inside the current office, with a match count, ↑ / ↓ (or Enter / Shift+Enter) and Esc to close. **Ctrl+C / Ctrl+V / Ctrl+A** work everywhere, and right-click gives Copy / Paste in the desktop app.
 - **Bible library:** upload translations and choose which one is used for modern readings, traditional readings and traditional deuterocanonical readings. Without a translation, each office lists its passages at the bottom with links.
