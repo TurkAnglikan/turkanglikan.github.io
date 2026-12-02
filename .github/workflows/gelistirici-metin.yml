@@ -1,6 +1,7 @@
 # Developer edition, automatic update (runs ONLY in the private TurkAnglikan/gunluk-dua-gelistirici repository;
 # in the public repository it does nothing).
-# When new text files are uploaded to the "kaynak" branch ("Geliştirici deposuna gönder" in the app):
+# Runs on EVERY push to the "kaynak" branch (text changes from "Geliştirici deposuna gönder" in the app,
+# and program changes), so the developer edition is never behind:
 #   1. the texts are checked (all offices, every day 2025–2031) — if anything fails, nothing changes;
 #   2. the developer text update is written to the "guncelleme" branch, where every developer app
 #      (Windows, Android) finds it on its next start and saves the new texts;
@@ -10,7 +11,6 @@ name: Geliştirici metin güncellemesi
 on:
   push:
     branches: [kaynak]
-    paths: ["content/**"]
   workflow_dispatch:
 
 permissions:
