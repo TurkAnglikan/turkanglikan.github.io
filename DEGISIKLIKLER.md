@@ -8,6 +8,24 @@ What changed in each version. Developer versions (`-gelistirme.N`) reach the dev
 version together when the owner says so. The newest section goes at the top; the GitHub release notes are taken from this
 file automatically.
 
+## 3.5.8
+
+- **PDF çevirileri düzgün okunuyor:** iki sütunlu, ayet numaraları küçük harfle yazılmış PDF Kutsal Kitaplarda
+  (ör. Kadıköy Kilise Çevirisi) uygulama "tamamı okundu" dediği hâlde okumaların çoğu boş kalıyordu. Artık PDF'te
+  büyük harfle basılmış satırlar kitap başlığı, biraz büyük basılmış tek sayılar bölüm numarası olarak tanınıyor;
+  metindeki "Yakup", "Yahuda", "Dan" gibi adlar kitap başlığı, bölüm numaraları da ayet numarası sanılmıyor.
+  Kadıköy çevirisi şimdi 66 kitap ve 1.189 bölümün tamamıyla okunuyor. Bu çeviriyi daha önce yüklediyseniz,
+  Ayarlar › Kutsal Kitap'tan yeniden yükleyin.
+- Düz metin dosyalarında da kişi adları artık kolay kolay kitap başlığı sanılmıyor.
+
+- **PDF translations read properly:** in two-column PDF Bibles with small raised verse numbers (e.g. the Kadıköy
+  Church translation), the app said the whole book had been read, yet most readings were empty. Now lines printed in
+  large type are recognised as book headings and lone numbers printed a little larger as chapter numbers; names in the
+  text such as "Yakup", "Yahuda" or "Dan" no longer start books, and chapter numbers are no longer taken for verses.
+  The Kadıköy translation now reads in full: 66 books, all 1,189 chapters. If you loaded it before, load it again in
+  Settings › Bible.
+- In plain-text files too, people's names are no longer easily taken for book headings.
+
 ## 3.5.8-gelistirme.1
 
 - **PDF çevirileri düzgün okunuyor:** iki sütunlu, ayet numaraları küçük harfle yazılmış PDF Kutsal Kitaplarda
