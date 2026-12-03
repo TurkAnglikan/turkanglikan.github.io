@@ -53,7 +53,7 @@ GD_TEXTS.traditional = {
     amen: "Âmin.",
     gloria: "Baba'ya, Oğul'a ve Ruhulkudüs'e izzet olsun; ibtidada olduğu gibi, şimdi de ve daima, ebedlerden ebedlere. Âmin.",
     openLips: ["Ya Rab, dudaklarımızı aç.", "Ve ağzımız Senin hamdini bildirecektir."],
-    makeSpeed: ["Ey Allah, bizi kurtarmağa yetiş.", "Ya Rab, imdadımıza koş."],
+    makeSpeed: ["Ey Allah, bizi kurtarmaya yetiş.", "Ya Rab, imdadımıza koş."],
     praise: ["Rab'be hamdedin.", "Rab'bin ismine hamdolsun."],
     alleluia: "Hallelûya!",
     lordBe: ["Rab sizinle olsun.", "Ve sizin ruhunuzla."],
@@ -418,7 +418,7 @@ GD_TEXTS.traditional = {
 
     angelus: {
       rubric: "Angelus, Rab'bin beden alışını anan eski bir duadır. An'aneye göre kilise çanı çalınırken sabah, öğle ve akşam okunur. Paskalya mevsiminde yerine Regina Caeli okunur.",
-      v1: ["Rab'bin meleği Meryem'e beşaret getirdi,", "Ve Meryem Ruhulkudüs'ten gebe kaldı."],
+      v1: ["Rab'bin meleği Meryem'e müjde getirdi,", "Ve Meryem Ruhulkudüs'ten gebe kaldı."],
       v2: ["İşte, Rab'bin hizmetkârı,", "Bana senin sözüne göre olsun."],
       v3: ["Ve Kelâm beden oldu,", "Ve aramızda sakin oldu."],
       v4: ["Ey Allah'ın mukaddes Validesi, bizim için şefaat eyle,", "Ta ki, Mesih'in vaitlerine lâyık olalım."],
