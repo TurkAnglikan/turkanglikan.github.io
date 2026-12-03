@@ -35,9 +35,12 @@ var GD_PDF = (function () {
       function page(i) {
         if (i > n) { try { doc.destroy(); } catch (e) { } return out; }
         return doc.getPage(i).then(function (pg) { return pg.getTextContent(); }).then(function (tc) {
-          var paras = [], para = [], line = "", lastY = null, lastH = 0, chars = 0;
-          function endLine() { if (line.trim()) para.push(line.replace(/\s+/g, " ").trim()); line = ""; }
-          function endPara() { endLine(); if (para.length) paras.push(para); para = []; }
+          // Each line also keeps the height of its largest letters (para.hs; for a line of digits only, of its digits),
+          // so headings and chapter numbers set in a bigger type can be told apart. A big drop-cap number before the
+          // first verse does not make its line a heading.
+          var paras = [], para = [], hs = [], line = "", lineH = 0, lineD = 0, lastY = null, lastH = 0, chars = 0;
+          function endLine() { if (line.trim()) { para.push(line.replace(/\s+/g, " ").trim()); hs.push(lineH || lineD); } line = ""; lineH = 0; lineD = 0; }
+          function endPara() { endLine(); if (para.length) { para.hs = hs; paras.push(para); } para = []; hs = []; }
           tc.items.forEach(function (it) {
             var y = it.transform ? it.transform[5] : null, h = it.transform ? Math.abs(it.transform[3]) || it.height || 0 : 0;
             chars += (it.str || "").replace(/\s/g, "").length;
@@ -46,6 +49,8 @@ var GD_PDF = (function () {
             if (it.str === "" && it.hasEOL) { if (!line.trim()) endPara(); else endLine(); lastY = null; return; }
             if (line && it.str && !/\s$/.test(line) && !/^\s/.test(it.str) && lastY !== null && y !== null && Math.abs(y - lastY) > 1) line += " ";
             line += it.str; lastY = y; lastH = h || lastH;
+            if (/[A-Za-zÇĞİÖŞÜÂÎÛçğıöşüâîû]/.test(it.str || "")) { if (h > lineH) lineH = h; }
+            else if (/\d/.test(it.str || "") && h > lineD) lineD = h;
             if (it.hasEOL) { endLine(); lastY = null; }
           });
           endPara();
@@ -239,14 +244,27 @@ var GD_PDF = (function () {
           { name: "Ali Ufkî Bey — günümüz Türkçesi (K. Akın)", format: "PDF · Kadir Akın'ın günümüz Türkçesi uyarlaması", books: r.modern.books, stats: r.modern.stats, role: "" }
         ];
       }
-      var text = pgs.map(function (p) { return p.paras.map(function (l) { return l.join("\n"); }).join("\n"); }).join("\n");
+      // The body type is the height most of the text is set in. Lines in a much bigger type (half as big again)
+      // are headings: they are marked so only they can start a new book ("Yakup", "Dan" or "Biz de" inside the text cannot).
+      // Lone numbers in a bigger type are chapter numbers: marked so they are not taken for the next verse.
+      var size = {};
+      pgs.forEach(function (p) { p.paras.forEach(function (para) { para.forEach(function (l, k) { var h = Math.round(((para.hs || [])[k] || 0) * 2) / 2; size[h] = (size[h] || 0) + l.length; }); }); });
+      var body = +Object.keys(size).sort(function (a, z) { return size[z] - size[a]; })[0] || 0;
+      var text = pgs.map(function (p) { return p.paras.map(function (para) {
+        return para.map(function (l, k) {
+          var h = (para.hs || [])[k] || 0;
+          if (body && h >= body * 1.45 && /[A-Za-zÇĞİÖŞÜçğıöşü]/.test(l)) return "\u0001" + l;
+          if (body && h >= body * 1.08 && /^\d{1,3}$/.test(l)) return "\u0002" + l;     // a chapter number in bigger type
+          return l;
+        }).join("\n");
+      }).join("\n"); }).join("\n");
       var g = GD_IMPORT.read([{ name: "pdf.txt", text: text, pdf: true }]);
       var res = g.stats.verses ? [{ name: g.meta.name || "", format: "PDF (" + g.format + ")", books: g.books, stats: g.stats }] : [];
       // Pages with (almost) no text are pictures: a scanned book.
       var empty = pgs.filter(function (p) { return p.chars < 40; }).length;
       res.scanned = pgs.length > 0 && empty / pgs.length > 0.6;
       res.pages = pgs.length;
-      res.sampleText = text.slice(0, 400);
+      res.sampleText = text.slice(0, 400).replace(/[\u0001\u0002]/g, "");
       return res;
     });
   }

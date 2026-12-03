@@ -8,6 +8,28 @@ What changed in each version. Developer versions (`-gelistirme.N`) reach the dev
 version together when the owner says so. The newest section goes at the top; the GitHub release notes are taken from this
 file automatically.
 
+## 3.5.8-gelistirme.1
+
+- **PDF çevirileri düzgün okunuyor:** iki sütunlu, ayet numaraları küçük harfle yazılmış PDF Kutsal Kitaplarda
+  (ör. Kadıköy Kilise Çevirisi) uygulama "tamamı okundu" dediği hâlde okumaların çoğu boş kalıyordu: metindeki
+  "Yakup", "Yahuda", "Dan" gibi adlar ya da "de", "mi?" gibi sözcükler yeni kitap başlığı sanılıyor, bir bölüm son
+  ayetiyle bittiğinde yeni bölümün numarası da sonraki ayet sanılıyordu. Artık PDF'te büyük harfle basılmış satırlar
+  kitap başlığı, biraz büyük basılmış tek sayılar bölüm numarası olarak tanınıyor; yalnız bunlar kitap ve bölüm
+  başlatabiliyor. Kadıköy çevirisi şimdi 66 kitap, 1.189 bölümün tamamıyla okunuyor (ör. Markos 13:35-36,
+  2. Korintoslular 13:14). Bu çeviriyi daha önce yüklediyseniz, Ayarlar › Kutsal Kitap'tan yeniden yükleyin.
+- Düz metin dosyalarında da kişi adları artık kolay kolay kitap başlığı sanılmıyor: bir başlık kitabı ancak hemen
+  ardından ilk bölüm geliyorsa değiştirir.
+
+- **PDF translations read properly:** in two-column PDF Bibles with small raised verse numbers (e.g. the Kadıköy
+  Church translation), the app said the whole book had been read, yet most readings were empty: names in the text
+  such as "Yakup", "Yahuda" or "Dan", and words like "de" or "mi?", were taken for new book headings, and when a
+  chapter ended on its last verse the next chapter's number was taken for the next verse. Now lines printed in large
+  type in the PDF are recognised as book headings and lone numbers printed a little larger as chapter numbers; only
+  these can start a book or a chapter. The Kadıköy translation now reads in full: 66 books, all 1,189 chapters (e.g.
+  Mark 13:35-36, 2 Corinthians 13:14). If you loaded this translation before, load it again in Settings › Bible.
+- In plain-text files too, people's names are no longer easily taken for book headings: a heading changes the book
+  only when the first chapter follows right after it.
+
 ## 3.5.7
 
 - **Yeni Ayarlar sayfası:** ayarlar bölümlere ayrıldı (Görünüm, Dualar, Kutsal Kitap, Ana sayfa ve rehber,

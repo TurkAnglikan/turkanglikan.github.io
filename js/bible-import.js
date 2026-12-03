@@ -215,6 +215,13 @@ var GD_IMPORT = (function () {
   var RE_CH_HEAD = /^(?:(\d{1,3})\s*\.?\s*(?:bölüm|bolum|bap|bab|kısım|fasıl|fasil|chapter|kapitel|ch\.?)|(?:bölüm|bolum|bap|bab|kısım|fasıl|fasil|chapter|kapitel|ch\.?)\s*(\d{1,3}))\s*\.?$/i;
   function laidOut(text, out) {
     var lines = text.split(/\r?\n/).map(function (l) { return l.replace(/[\u00a0\t]+/g, " ").replace(/\s+/g, " ").trim(); }).filter(Boolean);
+    // A PDF marks the lines set in big type with \u0001. When it has such marks, only they may start a new book:
+    // names of people that are also book names ("Yakup", "Yahuda", "Dan") and short words ("de", "mi?") stay text.
+    // Lone numbers in a bigger type are marked \u0002: when there are such marks, they and only they are chapter numbers.
+    var big = lines.map(function (l) { return l.charAt(0) === "\u0001"; });
+    var marked = lines.filter(function (l, i) { return big[i] && resolveTitle(l.slice(1).trim()); }).length >= 3;
+    var chm = lines.map(function (l) { return l.charAt(0) === "\u0002"; }), chMarked = chm.filter(Boolean).length >= 10;
+    lines = lines.map(function (l) { return l.replace(/^[\u0001\u0002]\s*/, ""); });
     var book = null, ch = 0, v = 0, n = 0, pending = null, buf = "";
     function flush() { if (book && ch && v && buf.trim()) { put(out, book, ch, v, buf); n++; } buf = ""; }
     function newChapter(c) { flush(); ch = c; v = 0; pending = null; }
@@ -238,14 +245,32 @@ var GD_IMPORT = (function () {
     function verseOneAhead(i) {
       for (var k = i + 1; k < Math.min(lines.length, i + 4); k++) {
         var t = lines[k];
-        if (/^[\[(]?1(?:[\])]|[.:)])?\s+\S/.test(t)) return true;
+        if (/^[\[(]?1(?:[\])]|[.:)])?\s+\S/.test(t) || /^[\[(]?1[\])]?[.:)]?$/.test(t)) return true;   // "1 text", or "1" on its own line
         if (/^\d{1,3}$/.test(t) || (t.split(" ").length <= 7 && !/[.,;:!?…]$/.test(t))) continue;
         return false;
       }
       return false;
     }
+    // Without marks: a heading that changes the book must look like a title and be followed soon by the first chapter.
+    function chapterOneAhead(i) {
+      for (var k = i + 1; k < Math.min(lines.length, i + 5); k++) {
+        var t = lines[k], hm = t.match(RE_CH_HEAD);
+        if (/^[\[(]?1[\])]?\.?$/.test(t) || (hm && +(hm[1] || hm[2]) === 1) || /^[\[(]?1(?:[\])]|[.:)])?\s+\S/.test(t) || /^1\s*[:.]\s*1\b/.test(t)) return true;
+        if (t.split(" ").length <= 7 && !/[.,;:!?…]$/.test(t)) continue;
+        return false;
+      }
+      return false;
+    }
+    function headingOk(i, b) {
+      if (marked) return big[i];
+      var l = lines[i];
+      if (/[,;:?!]$/.test(l) || /^[a-zçğıöşü]/.test(l)) return false;
+      return !book || b === book || chapterOneAhead(i);
+    }
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i], next = lines[i + 1] || "", m, b;
+      // another title in big type (not a verse set large)
+      if (marked && big[i] && !resolveTitle(l) && !/^(.{2,40}?)\s+(\d{1,3})$/.test(l) && l.split(" ").length <= 8 && !/[,;:]$/.test(l) && !/^\d/.test(l)) continue;
       // "1:1 text" inside a known book
       if (book && (m = l.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})\s+(.+)$/)) && (+m[1] === ch || +m[1] === ch + 1 || !ch)) {
         if (+m[1] !== ch) newChapter(+m[1]); startVerse(+m[2]); feed(m[3]); continue;
@@ -253,14 +278,14 @@ var GD_IMPORT = (function () {
       // chapter heading
       if ((m = l.match(RE_CH_HEAD))) { if (book) newChapter(+(m[1] || m[2])); continue; }
       // "Book 3" — a chapter heading, or a running page header
-      if ((m = l.match(/^(.{2,40}?)\s+(\d{1,3})$/)) && (b = resolveTitle(m[1]))) {
+      if ((m = l.match(/^(.{2,40}?)\s+(\d{1,3})$/)) && (b = resolveTitle(m[1])) && (b === book || headingOk(i, b))) {
         var c = +m[2];
         if (b !== book) { flush(); book = b; ch = 0; v = 0; newChapter(c); }
         else if (c === ch + 1) pending = c;          // confirmed by the next verse 1
         continue;
       }
       // book heading
-      if (l.length <= 60 && !/\d/.test(l.replace(/^(?:[1-3]|I{1,3})\.?\s/, "")) && (b = resolveTitle(l))) {
+      if (l.length <= 60 && !/\d/.test(l.replace(/^(?:[1-3]|I{1,3})\.?\s/, "")) && (b = resolveTitle(l)) && headingOk(i, b)) {
         if (b !== book) { flush(); book = b; ch = 0; v = 0; pending = null; }
         continue;
       }
@@ -268,6 +293,8 @@ var GD_IMPORT = (function () {
       // lone number: a chapter number, a verse number on its own line, or a page number
       if ((m = l.match(/^[\[(]?(\d{1,3})[\])]?\.?$/))) {
         var num = +m[1];
+        if (chMarked && chm[i]) { newChapter(num); continue; }
+        if (chMarked) { if (ch && v && num > v && num <= v + 3) startVerse(num); continue; }   // a verse number, or a page number
         if (ch && num === ch + 1 && verseOneAhead(i)) { newChapter(num); continue; }
         if (ch && v && num > v && num <= v + 3) { startVerse(num); continue; }
         if (!ch) { newChapter(num); continue; }
@@ -279,9 +306,9 @@ var GD_IMPORT = (function () {
       if (l.split(" ").length <= 7 && !/[.,;:!?…]$/.test(l) && startsWithVerse(next) && !startsWithVerse(l) && (v || /^[\[(]?1\b/.test(next))) continue;
       // verse 1 again with no heading: a new chapter has begun
       var sm = l.match(/^[\[(]?(\d{1,3})[\])]?[.:)]?\s*(?=\S)/);
-      if (sm && +sm[1] === 1 && v > 1 && !pending) newChapter(ch + 1);
+      if (sm && +sm[1] === 1 && v > 1 && !pending && !chMarked) newChapter(ch + 1);
       // a large chapter number printed at the start of the first line of a chapter ("2 Gök ile yer…")
-      if (sm && +sm[1] === ch + 1 && v > 1 && !isNext(+sm[1])) { newChapter(ch + 1); startVerse(1); feed(l.slice(sm[0].length)); continue; }
+      if (sm && +sm[1] === ch + 1 && v > 1 && !isNext(+sm[1]) && !chMarked) { newChapter(ch + 1); startVerse(1); feed(l.slice(sm[0].length)); continue; }
       // text right after a chapter number with no verse number: that is verse 1
       if (pending && !startsWithVerse(l)) { newChapter(pending); startVerse(1); feed(l); continue; }
       if (!v && !startsWithVerse(l)) { startVerse(1); feed(l); continue; }
