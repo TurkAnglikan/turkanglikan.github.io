@@ -764,14 +764,23 @@
   }
   /* Settings pages: on wide screens the list sits beside the open section; on phones the list comes first. */
   var setPane = "";
+  /* glass roundels for the settings list and headings, as elsewhere in the book */
+  var SET_ICON = { look: "sun", prayer: "candle", bible: "book", home: "lamp", upd: "sunrise", edit: "scroll" };
+  function dressSettings() {
+    if ($("#setNav").dataset.dressed) return; $("#setNav").dataset.dressed = "1";
+    $$(".set-nav__i").forEach(function (b) { var ic = b.querySelector("svg"); if (ic) ic.outerHTML = GD_ORN.svg(SET_ICON[b.dataset.pane] || "rosette", "orn set-nav__orn"); });
+    $$(".set-pane").forEach(function (p) { var t = p.querySelector(".set-pane__t"); if (t) t.insertAdjacentHTML("afterbegin", GD_ORN.svg(SET_ICON[p.dataset.pane] || "rosette", "orn set-pane__orn")); });
+    var h = $("#dispTitle"); h.insertAdjacentHTML("beforebegin", GD_ORN.svg("rosette", "orn set-head__orn")); h.insertAdjacentHTML("afterend", GD_ORN.svg("rosette", "orn set-head__orn"));
+  }
   function openPane(k) {
+    dressSettings();
     setPane = k || ""; var body = $("#setBody"), wide = window.matchMedia("(min-width: 760px)").matches;
     if (!setPane && wide) setPane = "look";
     body.dataset.open = setPane;
     $$(".set-pane").forEach(function (p) { p.hidden = p.dataset.pane !== setPane; });
     $$(".set-nav__i").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.pane === setPane)); });
     $("#setBack").hidden = wide || !setPane;
-    $("#dispTitle").textContent = !wide && setPane ? ($('.set-pane[data-pane="' + setPane + '"] .set-pane__t') || {}).textContent || "Ayarlar" : "Ayarlar";
+    $("#dispTitle").textContent = !wide && setPane ? ($('.set-nav__i[data-pane="' + setPane + '"] b') || {}).textContent || "Ayarlar" : "Ayarlar";
     var sc = $(".settings__body"); if (sc) sc.scrollTop = 0; var pn = $("#displaySheet .sheet__panel"); if (pn) pn.scrollTop = 0;
   }
   $("#openDisplay").addEventListener("click", function () { settingsUI(); openPane(""); show("#displaySheet"); guide("settings"); });

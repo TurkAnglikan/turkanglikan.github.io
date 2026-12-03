@@ -911,3 +911,62 @@ body::before { display: none !important; }
   .settings__body:not([data-open=""]) .set-pane__t { display: none; }
 }
 #sizeVal { white-space: nowrap; }
+
+/* ═════ settings in the book's own dress: the prayer page's red-and-gold frame, glass roundels, red-and-gold controls ═════ */
+.sheet__panel.settings { position: relative; background: var(--paper); border: 0; border-radius: 3px; padding: 1.1rem 1.4rem 0; box-shadow: 0 10px 40px rgb(0 0 0 / .4); }
+.sheet__panel.settings::before, .sheet__panel.settings::after { content: ""; position: absolute; pointer-events: none; z-index: 2; }
+.sheet__panel.settings::before { inset: 0; border: 7px solid var(--glass-red); border-radius: 3px; box-shadow: inset 0 0 0 1px var(--glass-lead), 0 0 0 1px var(--glass-lead); }
+.sheet__panel.settings::after { inset: 2.2px; border: 2.4px dashed var(--glass-gold); border-radius: 2px; }
+.settings .sheet__head { justify-content: center; gap: .6rem; padding: .35rem 0 .6rem; margin-bottom: .6rem; border-bottom: 1px solid color-mix(in srgb, var(--glass-gold) 45%, var(--rule)); position: relative; }
+.settings .sheet__head h2 { font-family: var(--font-book); letter-spacing: .22em; color: var(--ink); }
+.settings .sheet__head [data-close] { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.settings .sheet__head .set-back { position: absolute; left: 0; top: 50%; transform: translateY(-50%); color: var(--glass-red); }
+.set-head__orn { width: 1.7rem; height: 1.7rem; flex: none; }
+/* the list of sections */
+.settings .set-nav { gap: 0; }
+.settings .set-nav__i { gap: .8rem; padding: .7rem .75rem; border: 0; border-bottom: 1px dashed color-mix(in srgb, var(--glass-gold) 55%, transparent); border-radius: 0; background: none; box-shadow: none; }
+.settings .set-nav__i:last-child { border-bottom: 0; }
+.settings .set-nav__i:hover { background: color-mix(in srgb, var(--glass-gold) 8%, transparent); }
+.set-nav__orn { width: 2.2rem; height: 2.2rem; flex: none; }
+.settings .set-nav__i b { font-size: 1.04em; }
+.settings .set-nav__i small { font-family: var(--font-book); font-style: italic; font-size: .8em; color: var(--ink-soft); }
+.settings .set-nav__i[aria-current="true"] { background: var(--glass-red); border-radius: 4px; border-bottom-color: transparent; box-shadow: inset 0 0 0 2px var(--glass-gold), inset 0 0 0 3px var(--glass-lead); }
+.settings .set-nav__i[aria-current="true"] b, .settings .set-nav__i[aria-current="true"] small { color: #fbf3e0; }
+.settings .set-nav__i::after { color: var(--glass-gold); }
+@media (min-width: 760px) { .settings__body .set-nav { border-right: 1px solid color-mix(in srgb, var(--glass-gold) 45%, var(--rule)); } }
+/* a section */
+.settings .set-pane__t { display: flex; align-items: center; gap: .55rem; font-size: 1.32em; padding-bottom: .45rem; margin-bottom: .55rem; border-bottom: 3px double color-mix(in srgb, var(--glass-gold) 70%, transparent); }
+.set-pane__orn { width: 1.9rem; height: 1.9rem; flex: none; }
+.settings .sheet__intro { font-family: var(--font-book); font-style: italic; font-size: .92em; color: var(--ink-soft); }
+.settings .set { border-bottom: 1px solid color-mix(in srgb, var(--glass-gold) 30%, var(--rule)); }
+.settings .set__label { font-family: var(--font-book); font-size: 1em; color: var(--ink); }
+.settings .sheet__sub { font-family: var(--font-book); font-weight: 600; font-size: 1.05em; margin: 1.2rem 0 .3rem; color: var(--ink); }
+/* controls: red glass with a gold edge, like the "Dua et" button */
+.settings .seg { border-color: color-mix(in srgb, var(--glass-gold) 55%, var(--rule)); }
+.settings .seg button[aria-pressed="true"] { background: var(--glass-red); color: #fff; box-shadow: inset 0 0 0 2px var(--glass-gold), inset 0 0 0 3px var(--glass-lead); }
+.settings input[type=range], .settings input[type=checkbox] { accent-color: var(--glass-red); }
+.settings .btn:not(.ghost) { background: var(--glass-red); color: #fff; font-family: var(--font-book); font-weight: 600; letter-spacing: .03em;
+  box-shadow: inset 0 0 0 2px var(--glass-gold), inset 0 0 0 3px var(--glass-lead), 0 1px 3px rgb(0 0 0 / .2); }
+.settings .btn.ghost { border-color: color-mix(in srgb, var(--glass-gold) 60%, var(--rule)); color: var(--ink); font-family: var(--font-book); }
+.settings .btn.ghost:hover { background: color-mix(in srgb, var(--glass-gold) 10%, transparent); }
+/* the live sample: a small page */
+.settings .set-preview { position: relative; border: 0; border-radius: 2px; padding: 1.1rem 1.4rem 1.2rem; }
+.settings .set-preview::before { content: ""; position: absolute; inset: 0; border: 4px solid var(--glass-red); box-shadow: inset 0 0 0 1px var(--glass-lead); pointer-events: none; }
+.settings .set-preview::after { content: ""; position: absolute; inset: 1.4px; border: 1.6px dashed var(--glass-gold); pointer-events: none; }
+/* the translations table */
+.settings .tr-table { border: 0; border-radius: 3px; box-shadow: 0 0 0 1px var(--glass-lead), 0 0 0 3px var(--glass-gold), 0 0 0 4px var(--glass-lead); margin: 1rem 4px .7rem; }
+.settings .tr-row { border-top: 1px dashed color-mix(in srgb, var(--glass-gold) 50%, transparent); }
+.settings .tr-row--head { background: var(--glass-red); color: #fbf3e0; border-top: 0; font-family: var(--font-book); letter-spacing: .14em; }
+.settings .tr-row--main { background: color-mix(in srgb, var(--glass-gold) 13%, var(--paper)); }
+.settings .tr-sec small { font-family: var(--font-book); font-style: italic; font-size: .76em; }
+.settings .tr-cell select, .settings .tr-quick select { border-color: color-mix(in srgb, var(--glass-gold) 55%, var(--rule)); font-family: var(--font-book); }
+.settings .tr-cov { font-family: var(--font-book); font-style: italic; font-size: .74em; }
+/* translation cards: parchment with a red margin, like a bookmark */
+.settings .library .tr-card { border: 1px solid color-mix(in srgb, var(--glass-gold) 50%, var(--rule)); border-left: 5px solid var(--glass-red); border-radius: 2px 4px 4px 2px; background: color-mix(in srgb, var(--glass-gold) 5%, var(--paper)); }
+.settings .tr-card__h small, .settings .tr-card__use { font-family: var(--font-book); font-style: italic; }
+.settings .cov { font-family: var(--font-book); font-size: .76em; }
+.settings .cov__bar { height: .5rem; background: color-mix(in srgb, var(--glass-gold) 18%, var(--paper)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glass-gold) 60%, transparent); }
+@media (max-width: 759px) { .sheet__panel.settings { padding: .9rem 1rem 0; } }
+.settings .sheet__head h2 { flex: none !important; margin: 0; }
+.settings .sheet__head [data-close] { z-index: 3; }
+@media (max-width: 759px) { .settings .sheet__head:has(.set-back:not([hidden])) .set-head__orn { display: none; } .settings .sheet__head h2 { letter-spacing: .16em; } }
