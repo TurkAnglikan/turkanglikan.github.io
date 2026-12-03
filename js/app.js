@@ -59,7 +59,7 @@
   function autoOffice() { var h = new Date().getHours(); return h >= 4 && h < 11 ? "morning" : h >= 11 && h < 15 ? "midday" : h >= 15 && h < 20 ? "evening" : "compline"; }
   var state = {
     dn: todayDN(), office: autoOffice(), reg: load("reg", "traditional"), theme: load("theme", "light"), size: load("size", window.matchMedia && matchMedia("(max-width: 560px)").matches ? 19 : 21),
-    rubrics: load("rubrics", "black"), twoEvening: load("twoEvening", true), roles: load("roles", { modern: "", traditional: "", deutero: "" }), trans: null, editing: false,
+    rubrics: load("rubrics", "black"), twoEvening: load("twoEvening", true), roles: load("roles", { modern: "", traditional: "", deutero: "" }), trans: null, trFill: load("trFill", true), editing: false,
     view: load("homeStart", true) ? "home" : "office", chant: false, pick: null,
     devotion: null, devName: "", devPart: null, devDay: null, devPsalm: null, rosPos: 0, devOpen: false, mystSet: null
   };
@@ -144,6 +144,7 @@
     var first = [lib(preferredFor(book, kind)), lib(t.main)].filter(function (x, i, a) { return x && a.indexOf(x) === i; });
     var other = [o.main].concat(TR_SECS.map(function (k) { return o[k]; })).filter(function (id) { return id && TR_SECS.every(function (k) { return t[k] !== id; }) && t.main !== id; });
     var rest = Object.keys(library).filter(function (id) { return other.indexOf(id) < 0 && !first.some(function (x) { return x.id === id; }); }).map(lib);
+    if (!state.trFill) return first.slice(0, 1);   // "Bağlantı göster": only the translation chosen for this section
     return first.concat(rest.filter(function (x) { return x && book && x.books && x.books[book.usfm]; }));
   }
   var lookupUsed = null;   // which translation served the last lookup, and whether it was the preferred one
@@ -199,6 +200,8 @@
       });
       h += "</div>";
       if (fellBack && !state.editing) h += '<p class="tr-note">Bu okuma <b>' + esc(fellBack.used) + "</b> çevirisinden; seçtiğiniz <b>" + esc(fellBack.want) + "</b> çevirisinde bu bölüm yok.</p>";
+    } else if (!state.trFill && parts[0] && parts[0].book && library[preferredFor(parts[0].book, b.kind)] && !state.editing) {
+      h += '<p class="tr-note tr-note--link">Seçtiğiniz <b>' + esc(library[preferredFor(parts[0].book, b.kind)].name) + "</b> çevirisinde bu okuma yok. " + refLink(b.ref, lbl + " metnini aç ↗") + "</p>";
     } else if (reg === "traditional" && parts.some(function (p) { return p.book && p.book.deutero; })) {
       h += el("p", "rubric", T.rub.deuteroMissing.replace("{bible}", T.bibleLabel));
     }
@@ -723,6 +726,8 @@
       if (k === "main") c.textContent = cv.have + " kitap";
     });
     $("#trBoth").innerHTML = opts("— seçin —");
+    $$("#trFillSeg button").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.fill === "1") === !!state.trFill)); });
+    if ($("#editCountShort") && $("#editCount")) $("#editCountShort").textContent = $("#editCount").textContent;
     $("#library").innerHTML = ids.length ? ids.map(function (id) {
       var r = library[id], bars = [["Eski Antlaşma", "otAll"], ["Yeni Antlaşma", "ntAll"], ["Deuterokanonik", "deutero"]].map(function (x) {
         var cv = coverage(r, x[1]), pc = Math.round(100 * cv.have / cv.all);
@@ -781,13 +786,14 @@
     $$(".set-nav__i").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.pane === setPane)); });
     $("#setBack").hidden = wide || !setPane;
     $("#dispTitle").textContent = !wide && setPane ? ($('.set-nav__i[data-pane="' + setPane + '"] b') || {}).textContent || "Ayarlar" : "Ayarlar";
-    var sc = $(".settings__body"); if (sc) sc.scrollTop = 0; var pn = $("#displaySheet .sheet__panel"); if (pn) pn.scrollTop = 0;
+    var sc = $("#setBody"); if (sc) sc.scrollTop = 0; var pn = $("#displaySheet .sheet__panel"); if (pn) pn.scrollTop = 0;
   }
   $("#openDisplay").addEventListener("click", function () { settingsUI(); openPane(""); show("#displaySheet"); guide("settings"); });
   $("#setNav").addEventListener("click", function (e) { var b = e.target.closest("[data-pane]"); if (b) openPane(b.dataset.pane); });
   $("#setBack").addEventListener("click", function () { openPane(""); });
   window.addEventListener("resize", function () { if (!$("#displaySheet").hidden) openPane(setPane); });
   $$("#trTable select").forEach(function (sel) { sel.addEventListener("change", function () { state.trans[sel.dataset.reg][sel.dataset.sec] = sel.value; saveTrans(); render(); settingsUI(); }); });
+  $$("#trFillSeg button").forEach(function (b) { b.addEventListener("click", function () { state.trFill = b.dataset.fill === "1"; save("trFill", state.trFill); render(); settingsUI(); }); });
   $("#trBothGo").addEventListener("click", function () {
     var id = $("#trBoth").value; if (!id) return;
     ["modern", "traditional"].forEach(function (r) { state.trans[r].main = id; TR_SECS.forEach(function (k) { state.trans[r][k] = ""; }); });
