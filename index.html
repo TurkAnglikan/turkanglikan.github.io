@@ -191,33 +191,59 @@
 
 <!-- Settings -->
 <div class="sheet" id="displaySheet" hidden>
-  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="dispTitle">
-    <div class="sheet__head"><h2 id="dispTitle">Ayarlar</h2><button type="button" class="day-line__step" data-close aria-label="Kapat">×</button></div>
+  <div class="sheet__panel settings" role="dialog" aria-modal="true" aria-labelledby="dispTitle">
+    <div class="sheet__head"><button type="button" class="set-back" id="setBack" aria-label="Ayarlar listesine dön" hidden>‹</button><h2 id="dispTitle">Ayarlar</h2><button type="button" class="day-line__step" data-close aria-label="Kapat">×</button></div>
+    <div class="settings__body" id="setBody">
+    <nav class="set-nav" id="setNav" aria-label="Ayar bölümleri">
+      <button type="button" class="set-nav__i" data-pane="look"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg><span><b>Görünüm</b><small data-sum="look"></small></span></button>
+      <button type="button" class="set-nav__i" data-pane="prayer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3c-1.2 2.6-4 5-4 9a4 4 0 0 0 8 0c0-4-2.8-6.4-4-9z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 20h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>Dualar</b><small data-sum="prayer"></small></span></button>
+      <button type="button" class="set-nav__i" data-pane="bible"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 8v6M8.5 10.3h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>Kutsal Kitap</b><small data-sum="bible"></small></span></button>
+      <button type="button" class="set-nav__i" data-pane="home"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span><b>Ana sayfa ve rehber</b><small data-sum="home"></small></span></button>
+      <button type="button" class="set-nav__i" data-pane="upd"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5V8h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Güncellemeler</b><small data-sum="upd"></small></span></button>
+<!--EDIT-->
+      <button type="button" class="set-nav__i" data-pane="edit"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 19l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L9 18z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span><b>Metinleri düzenle</b><small data-sum="edit"></small></span></button>
+<!--/EDIT-->
+    </nav>
+    <div class="set-panes">
+    <section class="set-pane" data-pane="look" aria-labelledby="paneLook">
+      <h3 class="set-pane__t" id="paneLook">Görünüm</h3>
+      <p class="sheet__intro">Renk teması, yazı boyutu ve yönergelerin rengi. Değişiklikler hemen aşağıdaki örnekte ve bütün uygulamada görünür.</p>
     <div class="set"><span class="set__label">Renk teması</span>
       <div class="seg" id="themeSeg"><button type="button" data-theme="light">Açık</button><button type="button" data-theme="sepia">Sepya</button><button type="button" data-theme="dark">Koyu</button></div></div>
     <div class="set"><span class="set__label">Yazı boyutu <b id="sizeVal"></b></span>
       <div class="sizer"><button type="button" class="btn small ghost" id="sizeDown" aria-label="Küçült">A−</button><input type="range" id="sizeRange" min="15" max="34" step="1" aria-label="Yazı boyutu"><button type="button" class="btn small ghost" id="sizeUp" aria-label="Büyüt">A+</button></div></div>
     <div class="set"><span class="set__label">Yönerge rengi</span>
       <div class="seg" id="rubricSeg"><button type="button" data-rubrics="black">Siyah</button><button type="button" data-rubrics="red">Kırmızı</button></div></div>
+      <div class="set-preview book" id="setPreview" aria-label="Örnek metin"></div>
+      <div class="set-pane__foot"><button type="button" class="btn small ghost" data-reset="look">Görünümü varsayılana döndür</button></div>
+    </section>
+    <section class="set-pane" data-pane="prayer" aria-labelledby="panePrayer">
+      <h3 class="set-pane__t" id="panePrayer">Dualar</h3>
+      <p class="sheet__intro">Duaların nasıl kurulacağına ilişkin seçenekler.</p>
     <div class="set" id="twoEveningRow"><label class="set__label" for="twoEvening">Akşam duasında iki okuma (çağdaş)</label><input type="checkbox" id="twoEvening"></div>
 
-    <h3 class="sheet__section">Kutsal Kitap çevirileri</h3>
-    <p class="sheet__intro">Okumaların uygulamanın içinde görünmesi için bir çeviri yükleyin ve aşağıda hangi bölümde kullanılacağını seçin. Seçili çeviri yoksa okumalar sayfanın sonunda bağlantı olarak listelenir.</p>
-    <div class="roles">
-      <label>Çağdaş okumalar <select data-role="modern"></select></label>
-      <label>Geleneksel okumalar <select data-role="traditional"></select></label>
-      <label>Geleneksel — deuterokanonik kitaplar <select data-role="deutero"></select></label>
-    </div>
-    <ul class="library" id="library"></ul>
-    <button type="button" class="btn" id="openUpload">Çeviri yükle…</button>
-
-    <h3 class="sheet__section">Ana sayfa, harita ve rehber</h3>
+      <div class="set"><span class="set__label">Okuyan ve topluluk satırları<small class="set__help">Bütün ekranlarda ℣ (okuyan) ve ℟ (topluluk) işaretleriyle gösterilir.</small></span><span class="set__fixed">℣ · ℟</span></div>
+      <div class="set-pane__foot"><button type="button" class="btn small ghost" data-reset="prayer">Varsayılana döndür</button></div>
+    </section>
+    <section class="set-pane" data-pane="bible" aria-labelledby="paneBible">
+      <h3 class="set-pane__t" id="paneBible">Kutsal Kitap çevirileri</h3>
+      <p class="sheet__intro">Her bölüm için hangi çevirinin okunacağını seçin. “Ana çeviri” seçili bölümler o biçimin ana çevirisini kullanır. Seçilen çeviride bir kitap yoksa okuma bir sonraki uygun çeviriden gelir ve okumanın altında bunu belirten kısa bir not görünür. Hiç çeviri yoksa okumalar bağlantı olarak gösterilir.</p>
+      <div class="tr-table" id="trTable" role="table" aria-label="Bölümlere göre çeviriler"><div class="tr-row tr-row--head" role="row"><span role="columnheader">Bölüm</span><span role="columnheader">Çağdaş</span><span role="columnheader">Geleneksel</span></div><div class="tr-row tr-row--main" role="row"><span class="tr-sec" role="rowheader"><b>Ana çeviri</b><small>Aşağıda “Ana çeviri” seçili bölümlerin hepsi</small></span><span class="tr-cell" role="cell"><select data-reg="modern" data-sec="main" aria-label="Ana çeviri — Çağdaş"></select><small class="tr-cov" data-cov="modern-main"></small></span><span class="tr-cell" role="cell"><select data-reg="traditional" data-sec="main" aria-label="Ana çeviri — Geleneksel"></select><small class="tr-cov" data-cov="traditional-main"></small></span></div><div class="tr-row" role="row"><span class="tr-sec" role="rowheader"><b>Mezmurlar</b><small>Sabah ve akşam mezmurları</small></span><span class="tr-cell" role="cell"><select data-reg="modern" data-sec="psalms" aria-label="Mezmurlar — Çağdaş"></select><small class="tr-cov" data-cov="modern-psalms"></small></span><span class="tr-cell" role="cell"><select data-reg="traditional" data-sec="psalms" aria-label="Mezmurlar — Geleneksel"></select><small class="tr-cov" data-cov="traditional-psalms"></small></span></div><div class="tr-row" role="row"><span class="tr-sec" role="rowheader"><b>Kantikalar</b><small>Benedictus, Magnificat, Nunc dimittis…</small></span><span class="tr-cell" role="cell"><select data-reg="modern" data-sec="canticles" aria-label="Kantikalar — Çağdaş"></select><small class="tr-cov" data-cov="modern-canticles"></small></span><span class="tr-cell" role="cell"><select data-reg="traditional" data-sec="canticles" aria-label="Kantikalar — Geleneksel"></select><small class="tr-cov" data-cov="traditional-canticles"></small></span></div><div class="tr-row" role="row"><span class="tr-sec" role="rowheader"><b>Eski Antlaşma</b><small>Mezmurlar dışında, Yaratılış’tan Malaki’ye</small></span><span class="tr-cell" role="cell"><select data-reg="modern" data-sec="ot" aria-label="Eski Antlaşma — Çağdaş"></select><small class="tr-cov" data-cov="modern-ot"></small></span><span class="tr-cell" role="cell"><select data-reg="traditional" data-sec="ot" aria-label="Eski Antlaşma — Geleneksel"></select><small class="tr-cov" data-cov="traditional-ot"></small></span></div><div class="tr-row" role="row"><span class="tr-sec" role="rowheader"><b>Deuterokanonik kitaplar</b><small>Tobit, Bilgelik, Sirak, Makabeler…</small></span><span class="tr-cell" role="cell"><select data-reg="modern" data-sec="deutero" aria-label="Deuterokanonik kitaplar — Çağdaş"></select><small class="tr-cov" data-cov="modern-deutero"></small></span><span class="tr-cell" role="cell"><select data-reg="traditional" data-sec="deutero" aria-label="Deuterokanonik kitaplar — Geleneksel"></select><small class="tr-cov" data-cov="traditional-deutero"></small></span></div><div class="tr-row" role="row"><span class="tr-sec" role="rowheader"><b>İnciller</b><small>Matta, Markos, Luka, Yuhanna</small></span><span class="tr-cell" role="cell"><select data-reg="modern" data-sec="gospels" aria-label="İnciller — Çağdaş"></select><small class="tr-cov" data-cov="modern-gospels"></small></span><span class="tr-cell" role="cell"><select data-reg="traditional" data-sec="gospels" aria-label="İnciller — Geleneksel"></select><small class="tr-cov" data-cov="traditional-gospels"></small></span></div><div class="tr-row" role="row"><span class="tr-sec" role="rowheader"><b>Yeni Antlaşma’nın geri kalanı</b><small>Elçilerin İşleri’nden Vahiy’e</small></span><span class="tr-cell" role="cell"><select data-reg="modern" data-sec="nt" aria-label="Yeni Antlaşma’nın geri kalanı — Çağdaş"></select><small class="tr-cov" data-cov="modern-nt"></small></span><span class="tr-cell" role="cell"><select data-reg="traditional" data-sec="nt" aria-label="Yeni Antlaşma’nın geri kalanı — Geleneksel"></select><small class="tr-cov" data-cov="traditional-nt"></small></span></div></div>
+      <div class="tr-quick"><label>İki biçimde de aynı çeviri <select id="trBoth"></select></label><button type="button" class="btn small" id="trBothGo">Uygula</button></div>
+      <h4 class="sheet__sub">Yüklü çeviriler</h4>
+      <ul class="library" id="library"></ul>
+      <div class="row-btns"><button type="button" class="btn" id="openUpload">Çeviri yükle…</button><button type="button" class="btn small ghost" data-reset="bible">Bölüm seçimlerini sıfırla</button></div>
+    </section>
+    <section class="set-pane" data-pane="home" aria-labelledby="paneHome">
+      <h3 class="set-pane__t" id="paneHome">Ana sayfa ve rehber</h3>
     <div class="set"><label class="set__label" for="optHomeStart">Uygulama ana sayfayla açılsın</label><input type="checkbox" id="optHomeStart"></div>
     <div class="set"><label class="set__label" for="optShare">Dua haritasında görüneyim <small id="optCity"></small></label><input type="checkbox" id="optShare"></div>
     <div class="set"><label class="set__label" for="optCranmer">Rehber: Thomas Cranmer</label><input type="checkbox" id="optCranmer"></div>
     <div class="row-btns"><button type="button" class="btn ghost" id="optCityChange">Şehri değiştir</button><button type="button" class="btn ghost" id="optCityClear">Şehri sil</button><button type="button" class="btn ghost" id="optTips">İpuçlarını baştan göster</button></div>
 
-    <h3 class="sheet__section">Güncellemeler</h3>
+    </section>
+    <section class="set-pane" data-pane="upd" aria-labelledby="paneUpd">
+      <h3 class="set-pane__t" id="paneUpd">Güncellemeler</h3>
     <p class="sheet__intro" id="updInfo"></p>
     <div class="row-btns">
       <button type="button" class="btn" id="updCheck">Güncellemeleri denetle</button>
@@ -225,8 +251,11 @@
     </div>
     <p class="sheet__intro" id="updMsg" role="status"></p>
 
+    </section>
 <!--EDIT-->
-    <h3 class="sheet__section">Metinleri düzenle</h3>
+    <section class="set-pane" data-pane="edit" aria-labelledby="paneEdit">
+      <h3 class="set-pane__t" id="paneEdit">Metinleri düzenle</h3>
+
     <p class="sheet__intro">Düzenleme modunda duanın herhangi bir metnine tıklayıp değiştirebilirsiniz. Değişiklikler önce bu cihazda, ayrı olarak saklanır (<b id="editCount">0</b> değişiklik). <b>Kalıcı yap</b> onları uygulamanın metin dosyalarına (<code>content/modern.js</code>, <code>content/traditional.js</code>) yazar; böylece uygulamanın kopyasını alan herkes yeni metni görür.</p>
     <p class="sheet__intro" id="permanentHint"></p>
     <div class="row-btns">
@@ -254,7 +283,12 @@
     <p class="sheet__intro">Bu sürüm bütün güncellemelerini — hem yeni metinleri hem yeni program sürümlerini — yalnız sizin görebildiğiniz gizli <b>gunluk-dua-gelistirici</b> deposundan alır; herkese açık depodaki kullanıcı güncellemeleri ona gelmez. Bunun için her cihazda bir kez, yalnız okuma izni olan bir GitHub anahtarı girin: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a> → <i>Repository access: Only select repositories → gunluk-dua-gelistirici</i> → <i>Permissions: Contents → Read-only</i>. Anahtar yalnız bu cihazda saklanır.</p>
     <div class="row-btns"><input type="password" id="ghToken" class="dev-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="ghTokenSave">Kaydet</button><button type="button" class="btn ghost" id="ghTokenClear">Sil</button></div>
     <p class="sheet__intro" id="ghTokenMsg" role="status"></p>
+
+    </section>
 <!--/EDIT-->
+
+      </div>
+    </div>
   </div>
 </div>
 

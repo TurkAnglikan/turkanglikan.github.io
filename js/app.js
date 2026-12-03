@@ -59,7 +59,7 @@
   function autoOffice() { var h = new Date().getHours(); return h >= 4 && h < 11 ? "morning" : h >= 11 && h < 15 ? "midday" : h >= 15 && h < 20 ? "evening" : "compline"; }
   var state = {
     dn: todayDN(), office: autoOffice(), reg: load("reg", "traditional"), theme: load("theme", "light"), size: load("size", window.matchMedia && matchMedia("(max-width: 560px)").matches ? 19 : 21),
-    rubrics: load("rubrics", "black"), twoEvening: load("twoEvening", true), roles: load("roles", { modern: "", traditional: "", deutero: "" }), editing: false,
+    rubrics: load("rubrics", "black"), twoEvening: load("twoEvening", true), roles: load("roles", { modern: "", traditional: "", deutero: "" }), trans: null, editing: false,
     view: load("homeStart", true) ? "home" : "office", chant: false, pick: null,
     devotion: null, devName: "", devPart: null, devDay: null, devPsalm: null, rosPos: 0, devOpen: false, mystSet: null
   };
@@ -114,22 +114,49 @@
   }
   /* The translations to read a book from: the one chosen for this form first, then — for books it lacks —
      any other translation in the library, except those chosen for the other form. */
-  function sourcesFor(book) {
-    var lib = function (id) { return id && library[id] ? library[id] : null; };
-    var first = state.reg === "modern" ? [lib(state.roles.modern)]
-      : book && book.deutero ? [lib(state.roles.deutero), lib(state.roles.traditional)] : [lib(state.roles.traditional)];
-    first = first.filter(Boolean);
-    var other = state.reg === "modern" ? [state.roles.traditional, state.roles.deutero] : [state.roles.modern];
+  /* Translations per section (3.5.7): for each form a main translation and, per section, either "" (= the main one)
+     or a translation of its own. Older installs had three roles (modern, traditional, deutero); they carry over. */
+  var TR_SECS = ["psalms", "canticles", "ot", "deutero", "gospels", "nt"], GOSPELS = { MAT: 1, MRK: 1, LUK: 1, JHN: 1 };
+  function loadTrans() {
+    var t = load("trans", null), R = state.roles || {};
+    if (!t) { t = { modern: { main: R.modern || "" }, traditional: { main: R.traditional || "", deutero: R.deutero || "" } }; }
+    ["modern", "traditional"].forEach(function (r) { t[r] = t[r] || {}; t[r].main = t[r].main || ""; TR_SECS.forEach(function (k) { t[r][k] = t[r][k] || ""; }); });
+    return t;
+  }
+  state.trans = loadTrans();
+  function saveTrans() { save("trans", state.trans); }
+  function secOf(book, kind) {
+    if (kind === "psalm" || (book && book.usfm === "PSA")) return "psalms";
+    if (kind === "canticle") return "canticles";
+    if (!book) return "ot";
+    if (book.deutero) return "deutero";
+    if (GOSPELS[book.usfm]) return "gospels";
+    return book.index <= 39 ? "ot" : "nt";
+  }
+  function preferredFor(book, kind, reg) {
+    var t = state.trans[reg || state.reg], sec = secOf(book, kind);
+    return t[sec] || t.main || "";
+  }
+  /* The translations to read a book from: the one chosen for this section first, then the form's main translation,
+     then — for books those lack — any other translation in the library, except those chosen for the other form. */
+  function sourcesFor(book, kind) {
+    var lib = function (id) { return id && library[id] ? library[id] : null; }, t = state.trans[state.reg], o = state.trans[state.reg === "modern" ? "traditional" : "modern"];
+    var first = [lib(preferredFor(book, kind)), lib(t.main)].filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    var other = [o.main].concat(TR_SECS.map(function (k) { return o[k]; })).filter(function (id) { return id && TR_SECS.every(function (k) { return t[k] !== id; }) && t.main !== id; });
     var rest = Object.keys(library).filter(function (id) { return other.indexOf(id) < 0 && !first.some(function (x) { return x.id === id; }); }).map(lib);
     return first.concat(rest.filter(function (x) { return x && book && x.books && x.books[book.usfm]; }));
   }
-  function lookup(ref) {
+  var lookupUsed = null;   // which translation served the last lookup, and whether it was the preferred one
+  function lookup(ref, kind) {
     var parts = GD_SCRIPTURE.parseAll(ref), all = [];
+    lookupUsed = null;
     for (var i = 0; i < parts.length; i++) {
-      var p = parts[i], got = null, src = sourcesFor(p.book);
+      var p = parts[i], got = null, src = sourcesFor(p.book, kind), used = null;
       if (!p.book) return null;
-      for (var j = 0; j < src.length && !got; j++) got = GD_SCRIPTURE.lookupPart(p, src[j]);
+      for (var j = 0; j < src.length && !got; j++) { got = GD_SCRIPTURE.lookupPart(p, src[j]); if (got) used = src[j]; }
       if (!got) return null;
+      var want = preferredFor(p.book, kind);
+      if (!lookupUsed && want && library[want] && used.id !== want) lookupUsed = { used: used.name, want: library[want].name };
       all = all.concat(got);
     }
     return all.length ? all : null;
@@ -146,7 +173,7 @@
     return '<a class="ref" href="' + esc(l.url) + '" target="_blank" rel="noopener" title="' + esc(l.label) + ' — metni aç">' + esc(text) + "</a>";
   }
   function scripture(b, T) {
-    var S = GD_SCRIPTURE, reg = state.reg, lbl = S.label(b.ref, reg), parts = S.parseAll(b.ref), verses = lookup(b.ref);
+    var S = GD_SCRIPTURE, reg = state.reg, lbl = S.label(b.ref, reg), parts = S.parseAll(b.ref), verses = lookup(b.ref, b.kind), fellBack = lookupUsed;
     if (!verses) sources.push(b.ref);
     var h = '<section class="scripture">';
     if (b.kind === "psalm") h += state.editing ? el("h3", "", lbl) : "<h3>" + refLink(b.ref, lbl) + "</h3>";
@@ -171,6 +198,7 @@
         h += poetry ? '<span class="vl' + (i === 0 && drop ? " has-drop" : "") + '">' + num + body + "</span>" : num + body + " ";
       });
       h += "</div>";
+      if (fellBack && !state.editing) h += '<p class="tr-note">Bu okuma <b>' + esc(fellBack.used) + "</b> çevirisinden; seçtiğiniz <b>" + esc(fellBack.want) + "</b> çevirisinde bu bölüm yok.</p>";
     } else if (reg === "traditional" && parts.some(function (p) { return p.book && p.book.deutero; })) {
       h += el("p", "rubric", T.rub.deuteroMissing.replace("{bible}", T.bibleLabel));
     }
@@ -682,18 +710,87 @@
     }
     /*/EDIT*/
     var ids = Object.keys(library).sort(function (a, b) { return library[a].name.localeCompare(library[b].name, "tr"); });
-    $$(".roles select").forEach(function (s) {
-      var role = s.dataset.role;
-      s.innerHTML = '<option value="">— yok (bağlantı göster) —</option>' + ids.map(function (id) { return '<option value="' + esc(id) + '">' + esc(library[id].name) + "</option>"; }).join("");
-      s.value = library[state.roles[role]] ? state.roles[role] : "";
+    var opts = function (first) { return '<option value="">' + first + "</option>" + ids.map(function (id) { return '<option value="' + esc(id) + '">' + esc(library[id].name) + "</option>"; }).join(""); };
+    $$("#trTable select").forEach(function (sel) {
+      var r = sel.dataset.reg, k = sel.dataset.sec, v = state.trans[r][k];
+      sel.innerHTML = opts(k === "main" ? "— yok (bağlantı göster) —" : "Ana çeviri");
+      sel.value = library[v] ? v : "";
+      var id = k === "main" ? sel.value : sel.value || state.trans[r].main, c = $('[data-cov="' + r + "-" + k + '"]');
+      if (!id || !library[id]) { c.textContent = k === "main" ? "" : "—"; c.className = "tr-cov"; return; }
+      var cv = coverage(library[id], k === "main" ? null : k);
+      c.textContent = cv.have === cv.all ? "✓ tam" : cv.have ? cv.have + "/" + cv.all + " kitap" : "bu bölüm yok";
+      c.className = "tr-cov " + (cv.have === cv.all ? "is-full" : cv.have ? "is-part" : "is-none");
+      if (k === "main") c.textContent = cv.have + " kitap";
     });
+    $("#trBoth").innerHTML = opts("— seçin —");
     $("#library").innerHTML = ids.length ? ids.map(function (id) {
-      var r = library[id];
-      return "<li><span><b>" + esc(r.name) + "</b><small>" + esc(r.format || "") + " · " + r.stats.books + " kitap · " + (r.stats.passages ? (r.stats.verses - r.stats.passages).toLocaleString("tr") + " ayet, " + r.stats.passages + " parça" : r.stats.verses.toLocaleString("tr") + " ayet") + "</small></span>" +
-        '<span><button type="button" class="btn small ghost" data-rename="' + esc(id) + '">Adını değiştir</button> <button type="button" class="btn small ghost" data-delete="' + esc(id) + '">Sil</button></span></li>';
-    }).join("") : '<li class="empty">Henüz çeviri yüklenmedi.</li>';
+      var r = library[id], bars = [["Eski Antlaşma", "otAll"], ["Yeni Antlaşma", "ntAll"], ["Deuterokanonik", "deutero"]].map(function (x) {
+        var cv = coverage(r, x[1]), pc = Math.round(100 * cv.have / cv.all);
+        return '<span class="cov"><span class="cov__l">' + x[0] + '</span><span class="cov__bar"><i style="width:' + pc + '%"></i></span><span class="cov__n">' + cv.have + "/" + cv.all + "</span></span>";
+      }).join("");
+      var uses = [];
+      ["modern", "traditional"].forEach(function (rg) { var t = state.trans[rg]; if (t.main === id) uses.push((rg === "modern" ? "Çağdaş" : "Geleneksel") + " ana çeviri"); TR_SECS.forEach(function (k) { if (t[k] === id) uses.push((rg === "modern" ? "Çağdaş" : "Geleneksel") + " · " + SEC_NAME[k]); }); });
+      return '<li class="tr-card"><div class="tr-card__h"><b>' + esc(r.name) + "</b><small>" + esc(r.format || "") + " · " + r.stats.books + " kitap · " + r.stats.verses.toLocaleString("tr") + " ayet" + (r.copyright ? " · " + esc(r.copyright) : "") + "</small></div>" +
+        '<div class="tr-card__cov">' + bars + "</div>" + (uses.length ? '<p class="tr-card__use">Kullanıldığı yerler: ' + esc(uses.join(", ")) + "</p>" : '<p class="tr-card__use">Şu an hiçbir bölümde kullanılmıyor.</p>') +
+        '<div class="tr-card__sample" data-sample-for="' + esc(id) + '" hidden></div>' +
+        '<div class="tr-card__b"><button type="button" class="btn small ghost" data-sample="' + esc(id) + '">Örnek göster</button><button type="button" class="btn small ghost" data-rename="' + esc(id) + '">Adını değiştir</button><button type="button" class="btn small ghost" data-delete="' + esc(id) + '">Sil</button></div></li>';
+    }).join("") : '<li class="empty">Henüz çeviri yüklenmedi. Okumaların uygulamanın içinde görünmesi için bir çeviri yükleyin.</li>';
+    // summaries in the section list
+    var n = ids.length, sum = {
+      look: { light: "Açık", sepia: "Sepya", dark: "Koyu" }[state.theme] + " tema · " + state.size + " px · yönergeler " + (state.rubrics === "red" ? "kırmızı" : "siyah"),
+      prayer: state.twoEvening ? "Akşamda iki okuma" : "Akşamda bir okuma",
+      bible: n ? n + " çeviri yüklü" + (state.trans.modern.main && library[state.trans.modern.main] ? " · Çağdaş: " + library[state.trans.modern.main].name : "") : "Çeviri yüklenmedi",
+      home: (load("homeStart", true) ? "Ana sayfayla açılır" : "Duayla açılır") + " · Cranmer " + (typeof GD_CRANMER !== "undefined" && GD_CRANMER.isEnabled() ? "açık" : "kapalı"),
+      upd: "Sürüm " + (typeof GD_RELEASE !== "undefined" ? GD_RELEASE.version : ""), edit: "Düzenleme modu " + (state.editing ? "açık" : "kapalı")
+    };
+    $$("[data-sum]").forEach(function (el) { el.textContent = sum[el.dataset.sum] || ""; });
+    // a live sample of the prayer text in the chosen look
+    var T = GD_TEXTS[state.reg];
+    $("#setPreview").innerHTML = '<p class="rubric">' + esc("Okuyan başlar, topluluk karşılık verir:") + "</p>" +
+      row(T.who.leader, state.reg === "modern" ? "Ya Rab, dudaklarımı aç," : "Ya Rab, dudaklarımızı aç,") + row(T.who.people, state.reg === "modern" ? "ağzım senin övgünü duyuracak." : "ve ağzımız senin hamdini ilân edecektir.", true) +
+      '<p class="set-preview__c"><span class="drop">R</span>ab, bu gün de bizi esirgeyen ve yol gösteren, sevgin ve lütfunla bize ışık ol; Rabbimiz İsa Mesih aracılığıyla. Âmin.</p>';
   }
-  $("#openDisplay").addEventListener("click", function () { settingsUI(); show("#displaySheet"); guide("settings"); });
+  var SEC_NAME = { psalms: "Mezmurlar", canticles: "Kantikalar", ot: "Eski Antlaşma", deutero: "Deuterokanonik", gospels: "İnciller", nt: "Yeni Antlaşma" };
+  /* How many of a section's books a translation has. */
+  var bookList = null;
+  function coverage(rec, sec) {
+    if (!bookList) { var seen = {}; bookList = Object.keys(GD_NAMES.books).map(function (k) { return GD_NAMES.books[k]; }).filter(function (b) { if (seen[b.usfm]) return false; seen[b.usfm] = 1; return true; }); }
+    var want = bookList.filter(function (b) {
+      if (!sec) return !b.deutero; if (sec === "ntAll") return !b.deutero && b.index > 39; if (sec === "otAll") return !b.deutero && b.index <= 39;
+      if (sec === "psalms") return b.usfm === "PSA"; if (sec === "canticles") return b.usfm === "LUK";
+      return secOf(b) === sec;
+    });
+    return { all: want.length, have: want.filter(function (b) { return rec.books && rec.books[b.usfm]; }).length };
+  }
+  /* Settings pages: on wide screens the list sits beside the open section; on phones the list comes first. */
+  var setPane = "";
+  function openPane(k) {
+    setPane = k || ""; var body = $("#setBody"), wide = window.matchMedia("(min-width: 760px)").matches;
+    if (!setPane && wide) setPane = "look";
+    body.dataset.open = setPane;
+    $$(".set-pane").forEach(function (p) { p.hidden = p.dataset.pane !== setPane; });
+    $$(".set-nav__i").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.pane === setPane)); });
+    $("#setBack").hidden = wide || !setPane;
+    $("#dispTitle").textContent = !wide && setPane ? ($('.set-pane[data-pane="' + setPane + '"] .set-pane__t') || {}).textContent || "Ayarlar" : "Ayarlar";
+    var sc = $(".settings__body"); if (sc) sc.scrollTop = 0; var pn = $("#displaySheet .sheet__panel"); if (pn) pn.scrollTop = 0;
+  }
+  $("#openDisplay").addEventListener("click", function () { settingsUI(); openPane(""); show("#displaySheet"); guide("settings"); });
+  $("#setNav").addEventListener("click", function (e) { var b = e.target.closest("[data-pane]"); if (b) openPane(b.dataset.pane); });
+  $("#setBack").addEventListener("click", function () { openPane(""); });
+  window.addEventListener("resize", function () { if (!$("#displaySheet").hidden) openPane(setPane); });
+  $$("#trTable select").forEach(function (sel) { sel.addEventListener("change", function () { state.trans[sel.dataset.reg][sel.dataset.sec] = sel.value; saveTrans(); render(); settingsUI(); }); });
+  $("#trBothGo").addEventListener("click", function () {
+    var id = $("#trBoth").value; if (!id) return;
+    ["modern", "traditional"].forEach(function (r) { state.trans[r].main = id; TR_SECS.forEach(function (k) { state.trans[r][k] = ""; }); });
+    saveTrans(); render(); settingsUI(); toast("Her iki biçimde de bütün bölümler “" + library[id].name + "” çevirisini kullanıyor.", 3500);
+  });
+  $$("[data-reset]").forEach(function (b) { b.addEventListener("click", function () {
+    var k = b.dataset.reset;
+    if (k === "look") { state.theme = "light"; state.rubrics = "black"; state.size = window.matchMedia("(max-width: 560px)").matches ? 19 : 21; ["theme", "rubrics", "size"].forEach(function (x) { save(x, state[x]); }); }
+    if (k === "prayer") { state.twoEvening = true; save("twoEvening", true); }
+    if (k === "bible") { ["modern", "traditional"].forEach(function (r) { TR_SECS.forEach(function (s2) { state.trans[r][s2] = ""; }); }); saveTrans(); }
+    render(); settingsUI(); toast("Varsayılan ayarlara dönüldü.", 2500);
+  }); });
   $$("#themeSeg button").forEach(function (b) { b.addEventListener("click", function () { state.theme = b.dataset.theme; save("theme", state.theme); render(); }); });
   $$("#rubricSeg button").forEach(function (b) { b.addEventListener("click", function () { state.rubrics = b.dataset.rubrics; save("rubrics", state.rubrics); render(); }); });
   function setSize(v) { state.size = Math.max(15, Math.min(34, v)); save("size", state.size); render(); }
@@ -701,14 +798,22 @@
   $("#sizeDown").addEventListener("click", function () { setSize(state.size - 1); });
   $("#sizeUp").addEventListener("click", function () { setSize(state.size + 1); });
   $("#twoEvening").addEventListener("change", function () { state.twoEvening = this.checked; save("twoEvening", state.twoEvening); render(); });
-  $$(".roles select").forEach(function (s) { s.addEventListener("change", function () { state.roles[s.dataset.role] = s.value; save("roles", state.roles); render(); }); });
   $("#library").addEventListener("click", function (e) {
-    var del = e.target.closest("[data-delete]"), ren = e.target.closest("[data-rename]");
+    var del = e.target.closest("[data-delete]"), ren = e.target.closest("[data-rename]"), smp = e.target.closest("[data-sample]");
+    if (smp) {
+      var box = $('[data-sample-for="' + smp.dataset.sample + '"]'), rec = library[smp.dataset.sample];
+      if (!box.hidden) { box.hidden = true; smp.textContent = "Örnek göster"; return; }
+      box.innerHTML = [["Ps 23:1-3", "Mezmur 23:1-3"], ["John 3:16", "Yuhanna 3:16"]].map(function (x) {
+        var got = GD_SCRIPTURE.lookupPart(GD_SCRIPTURE.parseAll(x[0])[0], rec);
+        return "<p><b>" + x[1] + "</b> " + (got ? got.map(function (v) { return esc(v.text); }).join(" ") : "<i>Bu çeviride bu ayet yok.</i>") + "</p>";
+      }).join("");
+      box.hidden = false; smp.textContent = "Örneği gizle"; return;
+    }
     if (del) {
       var id = del.dataset.delete;
       if (del.dataset.confirm !== "1") { del.dataset.confirm = "1"; del.textContent = "Silinsin mi?"; return; }
       delete library[id]; db.del(id).catch(function () { });
-      Object.keys(state.roles).forEach(function (r) { if (state.roles[r] === id) state.roles[r] = ""; }); save("roles", state.roles); render();
+      ["modern", "traditional"].forEach(function (r) { ["main"].concat(TR_SECS).forEach(function (k) { if (state.trans[r][k] === id) state.trans[r][k] = ""; }); }); saveTrans(); render(); settingsUI();
     }
     if (ren) {
       var li = ren.closest("li"), rid = ren.dataset.rename, input = document.createElement("input");
@@ -802,7 +907,9 @@
       library[rec.id] = rec;
       db.put(rec).catch(function () { $("#upResult").textContent = "Bu tarayıcı kalıcı saklamaya izin vermiyor; çeviri yalnız bu oturumda kullanılacak."; });
     });
-    if (role) { state.roles[role] = recs[0].id; save("roles", state.roles); }
+    if (role === "modern" || role === "traditional") state.trans[role].main = recs[0].id;
+    if (role === "deutero") state.trans.traditional.deutero = recs[0].id;
+    if (role) saveTrans();
     pending = null; hide("#uploadSheet"); render();
   });
 
