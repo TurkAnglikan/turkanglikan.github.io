@@ -883,7 +883,7 @@
     $("#todayTitle").textContent = shortTitle(m.title);
     $("#todaySub").textContent = m.commemoration || "";
     $("#todaySub").hidden = !m.commemoration;
-    $("#todayMeta").innerHTML = [esc(COLOR_NAME[m.color] || ""), esc(SEASON_NAME[se] || ""), m.rank === "major" ? esc(RANK_NAME.major) : ""].filter(Boolean).map(function (t) { return '<span title="Bu renk neden?">' + t + "</span>"; }).join("");
+    $("#todayMeta").innerHTML = [esc(m.color === "white" ? "Beyaz ve altın" : COLOR_NAME[m.color] || ""), esc(SEASON_NAME[se] || ""), m.rank === "major" ? esc(RANK_NAME.major) : ""].filter(Boolean).map(function (t) { return '<span title="Bu renk neden?">' + t + "</span>"; }).join("");
     $("#todayCard").style.setProperty("--day", "var(--season-" + m.color + ")");
     $("#todayCard").classList.toggle("is-feast", m.rank === "major"); $("#todayCard").dataset.color = m.color;
     // the roundel follows the season: Advent candle, Christmas star, Lent cross, Easter lily, Pentecost dove …
@@ -1300,21 +1300,22 @@
     advent: "Kutunun rengi mor, çünkü Advent'teyiz. Mor, Kral'ın gelişine hazırlanmanın ve tövbenin rengidir; umutla bekleme zamanı.",
     lent: "Kutunun rengi mor, çünkü Büyük Perhiz'deyiz. Mor tövbenin ve orucun rengidir; kırk gün boyunca kendimizi Paskalya'ya hazırlarız.",
     pre: "Kutunun rengi mor, çünkü Büyük Perhiz'e hazırlık haftalarındayız; tövbenin rengini şimdiden giyiyoruz.",
-    christmas: "Kutunun rengi beyaz, çünkü Noel dönemindeyiz. Beyaz sevincin ve ışığın rengidir: Söz insan oldu, karanlıkta ışık parladı.",
-    epiphanyDay: "Kutunun rengi beyaz, çünkü Epifani bayramındayız: Mesih'in ışığı uluslara göründü. Bayram sevinci beyazla kutlanır.",
-    easter: "Kutunun rengi beyaz, çünkü Paskalya dönemindeyiz. Beyaz boş mezarın, dirilişin ve sevincin rengidir; elli gün boyunca onu giyeriz.",
-    trinity: "Kutunun rengi beyaz, çünkü Üçlü Birlik bayramındayız: Baba, Oğul ve Kutsal Ruh'u kutlarız. Böyle bir bayram beyazdan başka renk istemez.",
+    christmas: "Kutu altın renginde, çünkü Noel dönemindeyiz ve bu dönemin rengi beyazdır. Beyaz ile altın sevincin ve ışığın renkleridir: Söz insan oldu, karanlıkta ışık parladı.",
+    epiphanyDay: "Kutu altın renginde, çünkü Epifani bayramındayız ve bayramın rengi beyazdır: Mesih'in ışığı uluslara göründü. Bayram sevinci beyaz ve altınla kutlanır.",
+    easter: "Kutu altın renginde, çünkü Paskalya dönemindeyiz ve bu dönemin rengi beyazdır. Beyaz ile altın boş mezarın, dirilişin ve sevincin renkleridir; elli gün boyunca onları giyeriz.",
+    trinity: "Kutu altın renginde, çünkü Üçlü Birlik bayramındayız ve bayramın rengi beyazdır: Baba, Oğul ve Kutsal Ruh'u kutlarız. Böyle bir bayram beyazdan ve altından başka renk istemez.",
     pentecost: "Kutunun rengi kırmızı, çünkü Pentekost'tayız. Kutsal Ruh elçilerin üzerine alev dilleri gibi indi; kırmızı o ateşin rengidir.",
     holyweek: "Kutunun rengi kırmızı, çünkü Kutsal Hafta'dayız. Kırmızı Rab'bin tutkusunun ve bizim için dökülen kanının rengidir.",
     goodfriday: "Kutunun rengi siyah, çünkü bugün Kutsal Cuma: Rab'bin ölümünün yasını tutarız. Kilise bu gün süslerini çıkarır.",
     ordinary: "Kutunun rengi yeşil, çünkü büyük bayramların dışındaki haftalardayız. Yeşil büyümenin rengidir: sabırla, gün gün imanda büyüme zamanı.",
     cross: "Kutunun rengi kırmızı, çünkü bugün Kutsal Haç günü: Rab'bin haç üzerinde bizim için döktüğü kanı anarız.",
     feastRed: "Kutunun rengi kırmızı, çünkü bugün bir bayram: %s. Kilise elçilerin, müjde yazarlarının ve şehitlerin bayramlarının çoğunu kırmızıyla kutlar: kırmızı, Mesih için dökülen kanın ve müjdeyi dünyaya taşıyan Kutsal Ruh ateşinin rengidir.",
-    feastWhite: "Kutunun rengi beyaz, çünkü bugün bir bayram: %s. Bayram günlerinde dönemin rengi bir günlüğüne kenara bırakılır; beyaz sevincin ve Rab'bin ışığının rengidir."
+    feastWhite: "Kutu altın renginde, çünkü bugün bir bayram: %s. Bayram günlerinde dönemin rengi bir günlüğüne kenara bırakılır ve beyaz giyilir; beyaz ile altın sevincin ve Rab'bin ışığının renkleridir."
   };
   function colourTalk(dn, auto) {
     var m = OFFICE[state.reg].meta(dn), why = m.colorWhy || "ordinary", key = why === "feast" ? (m.color === "red" ? "feastRed" : "feastWhite") : why;
     var t = (COLOUR_WHY[key] || "").replace("%s", shortTitle(m.title));
+    if (m.color === "white" || m.color === "gold") t += " Kilise büyük bayramlarda beyazın yerine altın da giyer; vitrayda beyaz günleri bu yüzden altın camla gösteriyorum.";
     if (!t) return false;
     if (m.commemoration && why !== "feast" && why !== "cross")
       t += " Bugün ayrıca " + m.commemoration + " anılıyor; ama küçük anmalar dönemin rengini değiştirmez. Azizi merak edersen duayı açınca başlıktaki gün adına dokun, anlatayım.";

@@ -8,6 +8,28 @@ What changed in each version. Developer versions (`-gelistirme.N`) reach the dev
 version together when the owner says so. The newest section goes at the top; the GitHub release notes are taken from this
 file automatically.
 
+## 3.5.6
+
+- **Duvar kâğıdı sahneleri düzeltildi:** Mesih'in Doğuşu'nda öküz ve eşek artık bütün (önceden yalnız başları vardı) ve
+  Meryem ahırın zemininde diz çöküyor; Çölde Kırk Gün'de kâse tutan melek yerine Mesih'i ayartmaya çalışan, taşları
+  uzatan şeytan var; Müjde'de havada duran kitap kürsüde açık duruyor; Müneccimler'de Meryem Çocuk'la armağanları
+  karşılıyor; Simeon kundaklı Çocuk'u tutuyor; Kudüs'e Giriş'te Mesih eşeğe oturuyor; Kireneli Simun haçı omzunda
+  taşıyor; Augustinus'u karşılayan kral yerde diz çöküyor; Göğe Yükseliş'teki başıboş bulut kaldırıldı; çobanın elinde
+  piskopos asası yerine çoban değneği var.
+- **Cranmer altın kutuyu doğru anlatıyor:** beyaz günlerde kutu altın camla gösterilir; Cranmer artık "beyaz" yerine kutunun
+  altın renginde olduğunu, günün liturjik renginin beyaz olduğunu ve Kilise'nin büyük bayramlarda altın da giydiğini
+  söylüyor. Kutudaki etiket "Beyaz ve altın".
+
+- **Wallpaper scenes corrected:** the ox and donkey in the Nativity now have whole bodies (before: heads only) and Mary
+  kneels on the stable floor; in the Forty Days in the Desert the angel with a chalice is replaced by the devil tempting
+  Christ with stones; in the Annunciation the floating book lies open on a lectern; Mary with the Child receives the
+  Magi; Simeon holds the swaddled Child; Christ sits on the donkey at the Entry into Jerusalem; Simon of Cyrene carries
+  the cross on his shoulder; the king receiving Augustine kneels on the ground; a stray cloud in the Ascension is gone;
+  the shepherd holds a crook, not a bishop's crozier.
+- **Cranmer describes the gold box correctly:** on white days the box is gold glass; Cranmer now says the box is gold,
+  that the day's liturgical colour is white and that the Church also wears gold on great feasts. The box tag reads
+  "Beyaz ve altın".
+
 ## 3.5.5
 
 - **Takvimden gün seçme:** takvimde bir güne dokununca "Bu günün dualarını aç"ın yanında yeni bir düğme var: **"Bu güne
