@@ -52,6 +52,10 @@
 
   /* ---------- state ---------- */
   function todayDN() { var d = new Date(); return GD_CAL79.dn(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+  /* The app's day: today, or a day chosen in the calendar with "Bu güne geç" (until "Bugün" is pressed). */
+  var appDN = null;
+  function curDN() { return appDN != null ? appDN : todayDN(); }
+  function setAppDay(n) { appDN = n == null || n === todayDN() ? null : n; }
   function autoOffice() { var h = new Date().getHours(); return h >= 4 && h < 11 ? "morning" : h >= 11 && h < 15 ? "midday" : h >= 15 && h < 20 ? "evening" : "compline"; }
   var state = {
     dn: todayDN(), office: autoOffice(), reg: load("reg", "traditional"), theme: load("theme", "light"), size: load("size", window.matchMedia && matchMedia("(max-width: 560px)").matches ? 19 : 21),
@@ -328,7 +332,8 @@
       guide("share");
     }).catch(function (e) { $("#sharePreview").innerHTML = ""; $("#shareMsg").textContent = "Kart hazırlanamadı: " + e.message; });
   }
-  $("#homeShare").addEventListener("click", function () { openShare(collectFor(todayDN()), todayDN()); });
+  $("#homeShare").addEventListener("click", function () { openShare(collectFor(curDN()), curDN()); });
+  $("#backTodayBtn").addEventListener("click", function () { setAppDay(null); state.dn = todayDN(); state.pick = null; render(); });
   $("#office").addEventListener("click", function (e) {
     if (!e.target.closest("[data-share-collect]")) return;
     openShare(shownCollect || collectFor(state.dn), state.dn);
@@ -603,7 +608,9 @@
     $("#calInfo").innerHTML = '<p class="cal__date">' + esc(fmtDate(n)) + (n === todayDN() ? " · bugün" : "") + "</p>" +
       '<p class="cal__name"><span class="cal__dot" style="background:var(--season-' + esc(m.color) + ')"></span>' + esc(shortTitle(m.title) + (m.commemoration ? " — " + m.commemoration : "") + (m.fast ? " — " + m.fast : "")) + "</p>" +
       (bits.length ? '<p class="cal__meta">' + esc(bits.join(" · ")) + "</p>" : "") +
-      '<p class="cal__go"><button type="button" class="btn" id="calGo">Bu günün dualarını aç</button><span>Açmak için güne yeniden de dokunabilirsiniz.</span></p>';
+      '<p class="cal__go"><span class="cal__btns"><button type="button" class="btn" id="calGo">Bu günün dualarını aç</button>' +
+      (n === curDN() ? "" : '<button type="button" class="btn ghost" id="calSet">' + (n === todayDN() ? "Bugüne dön" : "Bu güne geç") + "</button>") + "</span>" +
+      "<span>Dualarını açmak için güne yeniden de dokunabilirsiniz. “" + (n === todayDN() ? "Bugüne dön" : "Bu güne geç") + "” uygulamanın gününü değiştirir: ana sayfa, renk ve pencereler o güne göre olur.</span></p>";
   }
   function drawCalendar() {
     var y = calMonth.y, mo = calMonth.m, first = GD_CAL79.dn(y, mo, 1), days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
@@ -631,10 +638,19 @@
     var again = $('#calGrid [data-dn="' + n + '"]'); if (again) again.focus();
   });
   $("#calGrid").addEventListener("dblclick", function (e) { var b = e.target.closest("[data-dn]"); if (b) calOpen(+b.dataset.dn); });
-  $("#calInfo").addEventListener("click", function (e) { if (e.target.closest("#calGo")) calOpen(calPick || state.dn); });
+  $("#calInfo").addEventListener("click", function (e) {
+    if (e.target.closest("#calGo")) { calOpen(calPick || state.dn); return; }
+    if (e.target.closest("#calSet")) {   // make the picked day the app's day, wherever the person is
+      var n = calPick || state.dn; setAppDay(n); state.dn = n; state.pick = null; hide("#calendarSheet"); render(); window.scrollTo(0, 0);
+      var t = GD_CAL79.ymd(n); toast(n === todayDN() ? "Bugüne dönüldü." : "Uygulama " + t.d + " " + GD_NAMES.months[t.m - 1] + " " + GD_NAMES.weekdays[t.dow] + " gününe geçti. Bugüne dönmek için takvimde “Bugün”e basın.", 4500);
+    }
+  });
   $("#calPrev").addEventListener("click", function () { if (--calMonth.m < 1) { calMonth.m = 12; calMonth.y--; } drawCalendar(); });
   $("#calNext").addEventListener("click", function () { if (++calMonth.m > 12) { calMonth.m = 1; calMonth.y++; } drawCalendar(); });
-  $("#calToday").addEventListener("click", function () { state.view = "office"; go(todayDN()); hide("#calendarSheet"); });
+  $("#calToday").addEventListener("click", function () {   // back to the real date: the app's day too
+    setAppDay(null); hide("#calendarSheet");
+    if (state.view === "home") { state.dn = todayDN(); render(); window.scrollTo(0, 0); } else { state.view = "office"; go(todayDN()); }
+  });
 
   /* ---------- sheets ---------- */
   function show(sel) { $(sel).hidden = false; var f = $(sel + " button"); if (f) f.focus(); }
@@ -798,7 +814,7 @@
     state.devotion = null;
     if (typeof GD_CRANMER !== "undefined") GD_CRANMER.clearQueue();
     state.view = v; state.chant = false;
-    if (office) { state.office = office; state.dn = todayDN(); }
+    if (office) { state.office = office; state.dn = curDN(); }
     if (v === "home") state.pick = null;
     render(); window.scrollTo(0, 0);
     if (v === "office") { startPrayTimer(); guide("office"); setTimeout(function () { guide("verses"); bibleHint(); }, 400); }
@@ -856,12 +872,14 @@
     return t;
   }
   function renderHome() {
-    var O = OFFICE[state.reg], today = todayDN(), dn = today, isToday = true,
+    var O = OFFICE[state.reg], today = todayDN(), dn = curDN(), isToday = dn === today,
       m = O.meta(dn), st = streak(), now = autoOffice(), done = isToday ? (st.log[dayKey()] || []) : (st.log[dnKey(dn)] || []);
     $("#homeBook").textContent = "Ortak Dua Kitabı’na göre sabah, öğle, akşam ve gece duaları";
     $("#homeGreet").textContent = greeting() + (load("city", null) ? " · " + load("city", null).name : "");
     var se = typeof GD_DEVOTIONS !== "undefined" ? GD_DEVOTIONS.season(state.reg, dn) : null;
-    var tdy = GD_CAL79.ymd(dn); $("#todayDate").textContent = GD_NAMES.weekdays[tdy.dow] + ", " + tdy.d + " " + GD_NAMES.months[tdy.m - 1];
+    var tdy = GD_CAL79.ymd(dn); $("#todayDate").textContent = (isToday ? "" : "Seçilen gün · ") + GD_NAMES.weekdays[tdy.dow] + ", " + tdy.d + " " + GD_NAMES.months[tdy.m - 1] + (isToday || tdy.y === GD_CAL79.ymd(today).y ? "" : " " + tdy.y);
+    $("#todayCard").classList.toggle("is-chosen", !isToday); $("#backToday").hidden = isToday;
+    $("#homeShare").querySelector("span").textContent = isToday ? "Bugünün duasını paylaş" : "Bu günün duasını paylaş";
     $("#todayTitle").textContent = shortTitle(m.title);
     $("#todaySub").textContent = m.commemoration || "";
     $("#todaySub").hidden = !m.commemoration;
@@ -876,7 +894,7 @@
     $("#nowKind").textContent = isToday && pick === now ? "Şimdi" : "Seçtiğiniz dua";
     $("#homeFeast").textContent = OFFICE_NAME[pick];
     var eve = (pick === "evening" || pick === "compline") && m.eveTitle;
-    $("#nowSub").textContent = eve ? m.eveTitle : done.indexOf(pick) >= 0 ? "Bugün okundu ✓" : OFFICE_HINT[pick];
+    $("#nowSub").textContent = eve ? m.eveTitle : done.indexOf(pick) >= 0 ? (isToday ? "Bugün okundu ✓" : "Okundu ✓") : OFFICE_HINT[pick];
     $("#nowCard").style.setProperty("--day", "var(--season-" + m.color + ")");
     $("#streakN").textContent = st.n;
     $("#streakTitle").textContent = st.n === 0 ? "Kesintisiz Dua" : st.today ? "Kesintisiz Dua · Bugünkü duanız kaydedildi" : "Kesintisiz Dua · Bugün dua ederseniz " + (st.n + 1) + " gün";
@@ -911,7 +929,7 @@
     var root = document.documentElement, vw = window.innerWidth, vh = window.innerHeight;
     var pg = state.view === "home" ? $("#homeView") : $("#officeView"), hd = $(".app-header");
     var H = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0, side = pg ? Math.max(0, pg.getBoundingClientRect().left) : 0, avail = vh - H;
-    var key = wallSeason(state.view === "office" && !state.devotion ? state.dn : todayDN());
+    var key = wallSeason(state.view === "office" && !state.devotion ? state.dn : curDN());
     if (key !== wallKey) {
       wallKey = key;
       ["l", "r", "t", "b"].forEach(function (k) { wall.querySelector(".wall__" + k).style.backgroundImage = 'url("img/wall-' + key + "-" + k + '.webp")'; });
@@ -937,14 +955,14 @@
   function homeGuide() {
     guide("welcome"); guide("home"); if (!$("#mapAsk").hidden) guide("city");
     // When the day box changes colour (or for a new reason), Cranmer says why once — after any first-visit tips.
-    var m = OFFICE[state.reg].meta(todayDN()), why = m.colorWhy === "feast" ? (m.color === "red" ? "feastRed" : "feastWhite") : m.colorWhy;
+    var m = OFFICE[state.reg].meta(curDN()), why = m.colorWhy === "feast" ? (m.color === "red" ? "feastRed" : "feastWhite") : m.colorWhy;
     if (load("colourSaid", "") !== state.reg + ":" + why + ":" + m.color)
-      setTimeout(function () { if (state.view === "home" && !(document.querySelector(".cr-bubble") && !document.querySelector(".cr-bubble").hidden)) colourTalk(todayDN(), true); }, 1600);
+      setTimeout(function () { if (state.view === "home" && !(document.querySelector(".cr-bubble") && !document.querySelector(".cr-bubble").hidden)) colourTalk(curDN(), true); }, 1600);
   }
   $("#prayNow").addEventListener("click", function () { var o = state.pick || autoOffice(); state.pick = null; showView("office", o); });
   $("#todayCard").addEventListener("click", function (e) {
-    if (e.target.closest("#todayOrn, .today-card__m span")) { colourTalk(todayDN()); return; }   // the roundel and the tags: Cranmer explains the colour
-    state.dn = todayDN(); openCalendar();
+    if (e.target.closest("#todayOrn, .today-card__m span")) { colourTalk(curDN()); return; }   // the roundel and the tags: Cranmer explains the colour
+    state.dn = curDN(); openCalendar();
   });
   $("#homeStreak").addEventListener("click", function () { var o = $("#streakMore").hidden; $("#streakMore").hidden = !o; this.setAttribute("aria-expanded", o); });
   $("#homeGrid").addEventListener("click", function (e) {
@@ -1098,7 +1116,7 @@
   function devSet(k, v) { try { localStorage.setItem("gd3.dev." + k, JSON.stringify(v)); } catch (e) { } }
   function familyPart() { var h = new Date().getHours(); return h < 11 ? "morning" : h < 16 ? "noon" : h < 20 ? "evening" : "night"; }
   function openDevotion(id) {
-    state.devotion = id; state.view = "office"; state.chant = false; state.dn = todayDN(); state.rosPos = 0;
+    state.devotion = id; state.view = "office"; state.chant = false; state.dn = curDN(); state.rosPos = 0;
     state.devPart = null; state.devDay = null; state.devPsalm = null;
     if (typeof GD_CRANMER !== "undefined") GD_CRANMER.clearQueue();
     render(); window.scrollTo(0, 0); startPrayTimer(); presence();
@@ -1109,7 +1127,7 @@
     var D = GD_TEXTS[state.reg].devotions;
     $("#devTitle").textContent = D.title; $("#devSub").textContent = D.sub;
     if (!$("#devIcon").innerHTML) $("#devIcon").innerHTML = GD_ORN.svg("book", "orn");
-    $("#devListIn").innerHTML = GD_DEVOTIONS.list(state.reg, todayDN()).map(function (d) {
+    $("#devListIn").innerHTML = GD_DEVOTIONS.list(state.reg, curDN()).map(function (d) {
       return '<button type="button" class="dev-item" data-dev="' + d.id + '">' + GD_ORN.svg(d.icon, "orn") + '<span class="dev-item__txt"><span class="dev-item__t">' + esc(d.name) +
         '</span><span class="dev-item__h">' + esc(d.hint) + (d.note ? ' · <b>' + esc(d.note) + "</b>" : "") + "</span></span></button>";
     }).join("");
@@ -1327,7 +1345,7 @@
   function go(n) { state.dn = n; render(); window.scrollTo(0, 0); }
   $("#prevDay").addEventListener("click", function () { go(state.dn - 1); });
   $("#nextDay").addEventListener("click", function () { go(state.dn + 1); });
-  $("#today").addEventListener("click", function () { go(todayDN()); });
+  $("#today").addEventListener("click", function () { setAppDay(null); go(todayDN()); });
   $("#home").addEventListener("click", function (e) { e.preventDefault(); showView("home"); });
   $("#goHome").addEventListener("click", function () { showView("home"); });
   $("#dateBtn").addEventListener("click", openCalendar);

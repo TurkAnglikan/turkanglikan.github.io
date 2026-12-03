@@ -828,3 +828,9 @@ body::before { display: none !important; }
 :root[data-wall="bands"][data-view="home"] .page { margin-top: calc(var(--wall-top, 0px) + .5rem); }
 :root[data-wall="bands"] .page { margin-bottom: calc(var(--wall-bottom, 0px) + .6rem); }
 @media print { .wall { display: none; } }
+
+/* 3.5.4+: a day chosen in the calendar */
+.cal__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: .5em; }
+.home-back { margin: .1em 0 0; text-align: center; }
+.home-back[hidden] { display: none; }
+.today-card.is-chosen::before { content: ""; position: absolute; inset: 3px; border: 2px solid var(--glass-goldL); border-radius: 7px; pointer-events: none; opacity: .7; }

@@ -8,6 +8,20 @@ What changed in each version. Developer versions (`-gelistirme.N`) reach the dev
 version together when the owner says so. The newest section goes at the top; the GitHub release notes are taken from this
 file automatically.
 
+## 3.5.5
+
+- **Takvimden gün seçme:** takvimde bir güne dokununca "Bu günün dualarını aç"ın yanında yeni bir düğme var: **"Bu güne
+  geç"**. Uygulamanın gününü o güne çevirir: ana sayfadaki gün kutusu (adı, rengi, madalyonu), "Dua et" ile açılan dualar,
+  paylaşılan dua, özel dualar, Cranmer'ın renk açıklaması ve duvar kâğıdındaki pencereler o güne göre olur. Kutunun
+  üstünde "Seçilen gün" yazar ve kutunun altında "Bugüne dön" bağlantısı çıkar. Takvimdeki **"Bugün"** düğmesi (ve dua
+  sayfasındaki "Bugüne dön") uygulamayı gerçek tarihe döndürür.
+
+- **Choosing a day in the calendar:** tapping a day in the calendar now shows a new button next to "Bu günün dualarını
+  aç": **"Bu güne geç"**. It makes that day the app's day: the day box on the home page (name, colour, roundel), the prayers
+  opened with "Dua et", the shared prayer, the devotions, Cranmer's colour explanation and the wallpaper windows all follow
+  it. The box says "Seçilen gün" and a "Bugüne dön" link appears under it. The calendar's **"Bugün"** button (and "Bugüne
+  dön" on prayer pages) returns the app to the real date.
+
 ## 3.5.4
 
 - **Mevsime göre duvar kâğıtları:** arka plandaki vitray pencereler artık liturjik döneme göre değişir: Advent, Noel,
