@@ -282,7 +282,7 @@
     var meta = [m.seasonName];
     if (state.reg === "modern" || state.office === "morning" || state.office === "evening") meta.push(m.sub);
     $("#dayMeta").textContent = meta.filter(Boolean).join(" · ");
-    $("#dayKey").textContent = "℣ " + T.who.leader.toLocaleLowerCase("tr-TR") + " · ℟ " + T.who.people.toLocaleLowerCase("tr-TR");
+    $("#dayKey").textContent = "℣ " + T.who.leader + " · ℟ " + T.who.people;
     $$(".office-tab").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.office === state.office)); $(".t", b).textContent = T.officeShort[b.dataset.office]; });
     $$(".reg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.reg === state.reg)); });
     sources = []; originals = []; shownCollect = null;
@@ -300,6 +300,7 @@
     if (!$("#calendarSheet").hidden) drawCalendar();
     if (!$("#findbar").hidden && $("#findInput").value) find($("#findInput").value, 0);
     keepAwake(state.view === "office");
+    placeWall();
   }
 
   /* ---------- sharing the day's collect as a card (js/share-card.js) ----------
@@ -878,7 +879,7 @@
     $("#nowSub").textContent = eve ? m.eveTitle : done.indexOf(pick) >= 0 ? "Bugün okundu ✓" : OFFICE_HINT[pick];
     $("#nowCard").style.setProperty("--day", "var(--season-" + m.color + ")");
     $("#streakN").textContent = st.n;
-    $("#streakTitle").textContent = st.n === 0 ? "kesintisiz dua" : st.today ? "kesintisiz dua · bugünkü duanız kaydedildi" : "kesintisiz dua · bugün dua ederseniz " + (st.n + 1) + " gün";
+    $("#streakTitle").textContent = st.n === 0 ? "Kesintisiz Dua" : st.today ? "Kesintisiz Dua · Bugünkü duanız kaydedildi" : "Kesintisiz Dua · Bugün dua ederseniz " + (st.n + 1) + " gün";
     $("#streakSub").textContent = (st.best > st.n ? "En uzun seriniz: " + st.best + " gün. " : "") +
       "Bir dua en az bir dakika açık kaldığında ya da sonuna kadar okunduğunda o gün sayılır; hiç okumadan bir gün geçerse seri sıfırdan başlar.";
     $("#homeGrid").innerHTML = ["morning", "midday", "evening", "compline"].map(function (o) {
@@ -897,6 +898,42 @@
     $("#mapBox").hidden = !city;
     drawMap();
   }
+  /* ---------- seasonal wallpaper: chosen by the day shown, placed where every window is fully visible ---------- */
+  var WALL = { col: [640, 1874], top: [1290, 564], bot: [1290, 856] }, wallKey = "";
+  function wallSeason(dn) {
+    var y = GD_CAL79.ymd(dn).y, E = GD_CAL79.easter(y);
+    if (dn >= E + 39 && dn <= E + 55) return "pentecost";   // Ascension Day to the end of Pentecost week
+    var se = typeof GD_DEVOTIONS !== "undefined" ? GD_DEVOTIONS.season(state.reg, dn) : "ordinary";
+    return { advent: "advent", christmas: "christmas", epiphany: "epiphany", pre: "lent", lent: "lent", holyweek: "holyweek", easter: "easter", pentecost: "pentecost" }[se] || "ordinary";
+  }
+  function placeWall() {
+    var wall = $("#wall"); if (!wall || !WALL) return;
+    var root = document.documentElement, vw = window.innerWidth, vh = window.innerHeight;
+    var pg = state.view === "home" ? $("#homeView") : $("#officeView"), hd = $(".app-header");
+    var H = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0, side = pg ? Math.max(0, pg.getBoundingClientRect().left) : 0, avail = vh - H;
+    var key = wallSeason(state.view === "office" && !state.devotion ? state.dn : todayDN());
+    if (key !== wallKey) {
+      wallKey = key;
+      ["l", "r", "t", "b"].forEach(function (k) { wall.querySelector(".wall__" + k).style.backgroundImage = 'url("img/wall-' + key + "-" + k + '.webp")'; });
+    }
+    var A = WALL.col[0] / WALL.col[1], h = Math.min(avail * .95, (side - 12) / A);
+    var mode = side >= 110 && h >= avail * .68 ? "sides" : "bands";
+    root.dataset.wall = mode; root.dataset.wallShape = vw > vh ? "wide" : "tall";
+    var put = function (el, x, y, w, hh) { el.style.left = x + "px"; el.style.top = y + "px"; el.style.width = w + "px"; el.style.height = hh + "px"; };
+    if (mode === "sides") {
+      var w = h * A, y = H + (avail - h) / 2;
+      put(wall.querySelector(".wall__l"), (side - w) / 2, y, w, h);
+      put(wall.querySelector(".wall__r"), vw - side + (side - w) / 2, y, w, h);
+    } else {
+      var st = Math.min(vw / WALL.top[0], vh * .24 / WALL.top[1]), tw = WALL.top[0] * st, th = WALL.top[1] * st;
+      var sb = Math.min(vw / WALL.bot[0], vh * .34 / WALL.bot[1]), bw = WALL.bot[0] * sb, bh = WALL.bot[1] * sb;
+      put(wall.querySelector(".wall__t"), (vw - tw) / 2, H, tw, th);
+      put(wall.querySelector(".wall__b"), (vw - bw) / 2, vh - bh, bw, bh);
+      root.style.setProperty("--wall-top", th.toFixed(1) + "px"); root.style.setProperty("--wall-bottom", bh.toFixed(1) + "px");
+    }
+  }
+  window.addEventListener("resize", placeWall);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeWall);
   function homeGuide() {
     guide("welcome"); guide("home"); if (!$("#mapAsk").hidden) guide("city");
     // When the day box changes colour (or for a new reason), Cranmer says why once — after any first-visit tips.

@@ -1,5 +1,5 @@
 /* Offline cache. Raise VERSION after changing any file so phones fetch the new copy. */
-var VERSION = "gunluk-dua-3.5.3";
+var VERSION = "gunluk-dua-3.5.4";
 var FILES = [
   "./",
   "app.css",
@@ -38,9 +38,12 @@ var FILES = [
   "img/amblem.webp",
   "img/cursor.png",
   "img/cursor@2x.png",
-  "img/wall-phone.webp",
-  "img/wall-tablet.webp",
-  "img/wall-wide.webp",
+  "img/wall-base-wide.webp",
+  "img/wall-base-tall.webp",
+  "img/wall-ordinary-l.webp",
+  "img/wall-ordinary-r.webp",
+  "img/wall-ordinary-t.webp",
+  "img/wall-ordinary-b.webp",
   "fonts/grenze-gotisch-latin-600-normal.woff2",
   "fonts/grenze-gotisch-latin-ext-600-normal.woff2",
   "lib/pdf.min.js",
@@ -63,5 +66,12 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) { return hit || fetch(e.request); }));
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
+    if (hit) return hit;
+    return fetch(e.request).then(function (res) {
+      // seasonal wallpapers: keep each one once it has been shown, so it is there offline next time
+      if (res.ok && /\/img\/wall-/.test(new URL(e.request.url).pathname)) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(e.request, copy); }); }
+      return res;
+    });
+  }));
 });

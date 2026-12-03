@@ -345,7 +345,7 @@ var GD_TEXTS = typeof GD_TEXTS !== "undefined" ? GD_TEXTS : {};
      * {N} = the name typed for "Vefat edenler için dua". */
     devotions: {
       title: "Özel Dualar ve İbadetler",
-      sub: "Litani, mezmurlar, Çarmıh Yolu, Angelus, tesbih ve daha fazlası",
+      sub: "Litani, Mezmurlar, Çarmıh Yolu, Angelus, Tesbih ve daha fazlası",
       names: { litany: "Büyük Litani", psalter: "Mezmurlar Takvimi", departed: "Vefat Edenler İçin Dua", stations: "Çarmıh Yolu",
         angelus: "Angelus (Rab'bin Meleği)", reginaCaeli: "Regina Caeli (Gök Kraliçesi)", rosary: "Anglikan Tesbihi", family: "Aile ve Bireysel Dualar" },
       hints: { litany: "1979 Ortak Dua Kitabı", psalter: "Ayın gününe göre sabah ve akşam", departed: "Ölenleri anmak için", stations: "Kutsal Yazılar'a göre 14 durak",

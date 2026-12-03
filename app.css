@@ -304,9 +304,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 
 /* Wallpaper: the window picture for the screen's shape (never behind the text) */
 body { background-color: var(--wall-bg); }
-body::before { -webkit-mask: none; mask: none; background: var(--wall-bg) url("img/wall-wide.webp") center center / cover no-repeat; }
-@media (orientation: portrait) { body::before { background-image: url("img/wall-tablet.webp"); } }
-@media (orientation: portrait) and (max-aspect-ratio: 5/8) { body::before { background-image: url("img/wall-phone.webp"); } }
+/* (the window picture itself is the .wall layer since 3.5.4, at the end of this file) */
 :root[data-theme="dark"] body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: rgb(0 0 0 / .28); }
 
 /* The page: framed like the windows — crimson band with gold quarries between dark leading, and a fine gold rule inside */
@@ -486,7 +484,6 @@ a.btn { text-decoration: none; }
 
 /* Phones: let the cathedral windows show above and beside the page */
 @media (max-width: 520px) and (orientation: portrait) {
-  body::before { background-position: center top; }
   .page { max-width: calc(100% - 1.5rem); margin-top: clamp(5rem, 30vh, 17rem); margin-bottom: 30vh; }
 }
 @media (max-width: 520px) { .home-title { font-size: 1.85em; } .home-title .flourish .orn { width: .7em; height: .7em; } .home h2.sec-h { font-size: .95em; } }
@@ -509,7 +506,7 @@ a.btn { text-decoration: none; }
 .dev-toggle__txt { flex: 1; display: flex; flex-direction: column; gap: .1em; min-width: 0; }
 .dev-toggle__t { font-family: "Grenze Gotisch", var(--font-book); font-weight: 600; font-size: 1.25em; line-height: 1.1; color: var(--glass-blue); }
 [data-theme="dark"] .dev-toggle__t { color: var(--glass-goldL); }
-.dev-toggle__s { font-family: var(--font-ui); font-size: .68em; color: var(--ink-faint); }
+.dev-toggle__s { font-family: var(--font-book); font-style: italic; font-size: .8em; color: var(--ink-soft); }
 .dev-toggle__chev { width: 1.3em; height: 1.3em; flex: none; color: var(--glass-red); transition: transform .3s ease; }
 .dev-wrap.is-open .dev-toggle__chev { transform: rotate(180deg); }
 .dev-list { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s ease; }
@@ -681,20 +678,20 @@ a.btn { text-decoration: none; }
 :root[data-theme="dark"] .ch-play { color: #e2808a; border-color: #e2808a; }
 
 /* ═════ 3.5.3: a roomier layout — more text at first glance on phones, clearer separation between the parts ═════ */
-.book .row .lm { display: none; }
-.office-title__key { display: none; }
+/* speakers: ℣ and ℟ in a narrow column instead of the words, on every screen (3.5.4) */
+.book .row { column-gap: .6em; }
+.book .row .left { flex: 0 0 1.15em; font-size: .95em; font-style: normal; color: var(--glass-red); text-align: center; }
+.book .row .lw { display: none; }
+.book .row .lm { display: inline; font-family: var(--font-book); }
+.book .row:not(:has(.lm)) .left { flex-basis: auto; }
+.book .row:not(:has(.lm)) .lw { display: inline; font-size: .7em; font-style: italic; color: var(--ink-soft); }
+.office-title__key { display: block; margin: .35em 0 0; font-size: .8em; color: var(--glass-red); letter-spacing: .02em; }
 .book p { margin: .55em 0; }
 .book .row { margin: .32em 0; }
 .book .rubric { margin: .8em 0 .5em; }
 .book h2 { padding-top: 2em; }
 @media (max-width: 560px) {
-  /* speakers: ℣ and ℟ in a narrow column instead of the words */
   .book .row { column-gap: .55em; }
-  .book .row .left { flex: 0 0 1.1em; font-size: .95em; font-style: normal; color: var(--glass-red); text-align: center; }
-  .book .row .lw { display: none; }
-  .book .row .lm { display: inline; font-family: var(--font-book); }
-  .book .row:not(:has(.lm)) .lw { display: inline; font-size: .7em; font-style: italic; color: var(--ink-soft); }
-  .office-title__key { display: block; margin: .35em 0 0; font-size: .8em; color: var(--glass-red); letter-spacing: .02em; }
   /* section headings: one line, smaller roundels, more air above */
   /* one emblem centred above the heading instead of one on each side, so the heading keeps to one line */
   .book h2.sec-h { flex-direction: column; gap: .3em; letter-spacing: .07em; font-size: 1em; padding-top: 2.2em; line-height: 1.3; }
@@ -749,11 +746,12 @@ a.btn { text-decoration: none; }
 .now-card__go:hover { filter: brightness(1.08); }
 @media (prefers-reduced-motion: no-preference) { .now-card__go.is-nudge { animation: nowNudge .45s ease; } }
 
-.streak-line { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5em; margin: var(--space-3) auto 0; padding: .3em .6em;
-  border: 0; background: none; color: var(--ink-soft); font-family: var(--font-ui); font-size: var(--text-sm); cursor: pointer; }
-.streak-line__n { color: #fff; background: var(--glass-red); border-radius: 1em; padding: .1em .7em; font-size: .92em; box-shadow: inset 0 0 0 1.5px var(--glass-gold); }
+.streak-line { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .55em; margin: var(--space-3) auto 0; padding: .3em .6em;
+  border: 0; background: none; color: var(--ink-soft); font-family: var(--font-book); font-size: .92em; font-style: italic; cursor: pointer; }
+.streak-line__n { font-style: normal; font-weight: 600; color: #fff; background: var(--glass-red); border-radius: 1em; padding: .12em .75em; font-size: .95em; letter-spacing: .02em;
+  box-shadow: inset 0 0 0 1.5px var(--glass-gold), inset 0 0 0 2.5px var(--glass-lead); }
 .streak-line:hover .streak-line__t { color: var(--accent); }
-.streak-more { max-width: 30rem; margin: .2em auto 0; text-align: center; font-family: var(--font-ui); font-size: var(--text-xs); color: var(--ink-faint); line-height: 1.5; }
+.streak-more { max-width: 30rem; margin: .2em auto 0; text-align: center; font-family: var(--font-book); font-style: italic; font-size: .82em; color: var(--ink-soft); line-height: 1.5; }
 .streak-more[hidden] { display: none; }
 
 .about-fold > summary { cursor: pointer; text-align: center; font-family: var(--font-ui); font-size: var(--text-sm); color: var(--ink-soft); list-style: none; padding: .4em; }
@@ -819,3 +817,14 @@ a.btn { text-decoration: none; }
 .today-card__cal { background: none; }
 .today-card__orn:hover { filter: brightness(1.12); }
 .today-card__m span { cursor: help; }
+
+/* ═════ 3.5.4: seasonal wallpapers. A fixed layer: the plain wall and nave, with the season's windows placed by app.js where
+   they are fully visible — beside the page when there is room ("sides"), above and below it otherwise ("bands"). ═════ */
+body::before { display: none !important; }
+.wall { position: fixed; inset: 0; z-index: -2; pointer-events: none; background: var(--wall-bg) url("img/wall-base-wide.webp") center / cover no-repeat; }
+:root[data-wall-shape="tall"] .wall { background-image: url("img/wall-base-tall.webp"); background-position: center top; }
+.wall i { position: absolute; display: none; background: center / 100% 100% no-repeat; filter: brightness(.86); }
+:root[data-wall="sides"] .wall__l, :root[data-wall="sides"] .wall__r, :root[data-wall="bands"] .wall__t, :root[data-wall="bands"] .wall__b { display: block; }
+:root[data-wall="bands"][data-view="home"] .page { margin-top: calc(var(--wall-top, 0px) + .5rem); }
+:root[data-wall="bands"] .page { margin-bottom: calc(var(--wall-bottom, 0px) + .6rem); }
+@media print { .wall { display: none; } }

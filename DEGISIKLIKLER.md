@@ -8,6 +8,38 @@ What changed in each version. Developer versions (`-gelistirme.N`) reach the dev
 version together when the owner says so. The newest section goes at the top; the GitHub release notes are taken from this
 file automatically.
 
+## 3.5.4
+
+- **Mevsime göre duvar kâğıtları:** arka plandaki vitray pencereler artık liturjik döneme göre değişir: Advent, Noel,
+  Epifani, Büyük Perhiz (perhizden önceki haftalar dahil), Kutsal Hafta, Paskalya, Göğe Yükseliş ve Pentekost, Olağan
+  dönem. Her dönemde iki sahne penceresi (ör. Müjde, Mesih'in Doğuşu, Müneccimler, Boş Mezar), Kutsal Kitap'tan ve
+  kilise tarihinden dört aziz, bir ayet levhası ve iki kandil arasında dönemin amblemi var. Olağan dönemde Anglikan
+  tarihinden sahneler (Augustinus Kent'te, 597; Ortak Dua Kitabı, 1549) ve Reform'dan önceki ve sonraki Anglikan
+  azizleri (Alban, Whitby'li Hilda, George Herbert, Samuel Ajayi Crowther). Pencereler gösterilen günün dönemine göre
+  seçilir.
+- **Pencereler hiçbir ekranda kesilmez:** uygulama boş yeri ölçer; geniş ekranlarda pencereler sayfanın iki yanına tam
+  sığacak boyutta yerleşir, telefon ve dik tabletlerde sayfanın üstüne (ana sayfa) ve altına (sayfanın sonunda) gelir.
+  Hiçbir pencere sayfanın arkasında kalmaz ya da ekranın kenarından taşmaz. Koyu temada resim yine karartılır.
+- **℣ ve ℟ her ekranda:** okuyan ve topluluk satırları bilgisayarda ve tablette de ℣ ve ℟ ile gösterilir; açıklaması
+  başlığın altında ("℣ Okuyan · ℟ Topluluk").
+- **Ana sayfa yazıları:** kesintisiz gün satırı ("3 Gün · Kesintisiz Dua") ve "Özel Dualar ve İbadetler"in altındaki
+  satır ("Litani, Mezmurlar, Haç Yolu, Angelus, Tesbih ve daha fazlası") büyük harfle başlıyor ve uygulamanın kitap
+  yazısıyla yazılıyor.
+
+- **Seasonal wallpapers:** the stained-glass windows behind the page now change with the liturgical season: Advent,
+  Christmas, Epiphany, Lent (with the pre-Lent weeks), Holy Week, Easter, Ascension and Pentecost, ordinary time. Each
+  season has two scene windows (e.g. the Annunciation, the Nativity, the Magi, the empty tomb), four saints from the Bible
+  and church history, a verse tablet and the season's emblem between two hanging lamps. Ordinary time shows Anglican
+  history (Augustine in Kent, 597; the Book of Common Prayer, 1549) and Anglican saints from before and after the
+  Reformation (Alban, Hilda of Whitby, George Herbert, Samuel Ajayi Crowther). The windows follow the day shown.
+- **No window is ever cut off:** the app measures the free space; on wide screens the windows sit fully beside the page
+  at a size that fits, on phones and portrait tablets above the page (home page) and below it (at the end of the page).
+  Nothing hides behind the page or runs off the screen. In dark theme the picture is still dimmed.
+- **℣ and ℟ on every screen:** leader and people lines show ℣ and ℟ on computers and tablets too, with the key under the
+  title ("℣ Okuyan · ℟ Topluluk").
+- **Home page wording:** the streak line ("3 Gün · Kesintisiz Dua") and the line under "Özel Dualar ve İbadetler" ("Litani,
+  Mezmurlar, Haç Yolu, Angelus, Tesbih ve daha fazlası") start with capitals and use the app's book type.
+
 ## 3.5.3
 
 - **Yeni ana sayfa:** en üstte büyük Günlük Dua amblemi ve adı; altında bugünün adını taşıyan vitray bir kutu — günün

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<div class="wall" id="wall" aria-hidden="true"><i class="wall__l"></i><i class="wall__r"></i><i class="wall__t"></i><i class="wall__b"></i></div>
 <header class="app-header">
   <div class="bar">
     <a class="wordmark" href="#" id="home" aria-label="Günlük Dua — ana sayfa">
@@ -90,7 +91,7 @@
       <button type="button" class="now-card__go" id="prayNow">Dua et</button>
     </div>
     <button type="button" class="streak-line" id="homeStreak" aria-expanded="false" aria-controls="streakMore">
-      <span class="streak-line__n"><b id="streakN">0</b> gün</span><span class="streak-line__t" id="streakTitle"></span>
+      <span class="streak-line__n"><b id="streakN">0</b> Gün</span><span class="streak-line__t" id="streakTitle"></span>
     </button>
     <p class="streak-more" id="streakMore" hidden><span id="streakSub"></span></p>
     <div class="dev-wrap">

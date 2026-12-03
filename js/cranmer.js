@@ -44,7 +44,7 @@ var GD_CRANMER = (function () {
     home: "Burası ana sayfa. Üstteki kutu bugünün adını ve liturjik rengini gösterir; dokunursan takvim açılır, içindeki madalyona dokunursan rengin anlamını anlatırım. Aşağıdan bir dua seç, sonra kırmızı “Dua et” düğmesine bas. Kaç gündür üst üste dua ettiğini de tutuyorum; kâtiplerim kadar titizim.",
     city: "Nereden dua ettiğini yazarsan seni dua haritasına eklerim. Yalnızca şehrin görünür; adın ya da tam konumun paylaşılmaz.",
     map: "Haritadaki kırmızı noktalar şu anda uygulaması açık olan kardeşlerin, altın nokta sensin. Benim zamanımda bunu öğrenmek için haftalarca mektup beklerdik!",
-    office: "Duanın içinde neye dokunursan anlatırım: başlıklar, kırmızı yönergeler, “Okuyan” ve “Topluluk” satırları… Okurken susarım, merak etme.",
+    office: "Duanın içinde neye dokunursan anlatırım: başlıklar, kırmızı yönergeler, ℣ (okuyan) ve ℟ (topluluk) ile başlayan satırlar… Okurken susarım, merak etme.",
     verses: "Altı noktalı ayet adlarına dokunursan metin açılır: telefonda YouVersion Kutsal Kitap uygulaması varsa onda, yoksa tarayıcıda.",
     importBible: "Okumaların metni ekranda görünsün istersen: Ayarlar → “Çeviri yükle…”. Elindeki Kutsal Kitap dosyasını seç (Word, PDF, metin dosyası, MyBible, e-Sword, USFM, JSON…); uygulama okur, ne bulduğunu gösterir ve bu cihazda saklar. Sonra hangi okumalarda kullanılacağını seçersin. Çeviriyi ben veremem, telif hakları var; ama yüklemene yardım ederim!",
     share: "Günün duası, bu sayfanın süslemeleriyle bir kart oldu. Metinde bir değişiklik olursa kart da onunla birlikte değişir; her seferinde yeniden hazırlanır. “Paylaş” deyince telefonun paylaşma menüsü açılır: WhatsApp, e-posta, ne istersen. Benim zamanımda bunun için matbaa gerekirdi.",

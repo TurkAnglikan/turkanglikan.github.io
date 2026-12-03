@@ -282,7 +282,7 @@ GD_TEXTS.traditional = {
    * Scripture itself is linked, never reproduced. {N} = the name typed for "Vefat edenler için dua". */
   devotions: {
     title: "Özel Dualar ve İbadetler",
-    sub: "Litani, mezmurlar, Haç Yolu, Angelus, tesbih ve daha fazlası",
+    sub: "Litani, Mezmurlar, Haç Yolu, Angelus, Tesbih ve daha fazlası",
     names: { litany: "Litani", psalter: "Mezmurlar Takvimi", departed: "Vefat Edenler İçin Dua", stations: "Haç Yolu",
       angelus: "Angelus (Rab'bin Meleği)", reginaCaeli: "Regina Caeli (Semanın Melikesi)", rosary: "Anglikan Tesbihi", family: "Aile ve Ferdî Dualar" },
     hints: { litany: "1662 Umumî Dua Kitabı", psalter: "Ayın gününe göre sabah ve akşam", departed: "Vefat edenleri anmak için", stations: "Mukaddes Yazılar'a göre 14 durak",
