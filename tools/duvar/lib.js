@@ -142,8 +142,9 @@ function veilFront(o) {
 function head(o) {
   const tx = (o.turn || 0) * 6, female = !!o.female, age = o.age || 0;
   let s = halo(o) + veilBack(o) + hairBack(o);
-  if (!['veil', 'hood'].includes(o.head) && o.hairStyle !== 'long') s += path('M-27,-8 C-33,-10 -34,8 -27,10 Z M27,-8 C33,-10 34,8 27,10 Z', C.skin, { w: 1.8 });
-  s += path(FACE, C.skin === '#ecd4b3' ? `url(#skin)` : `url(#skinDark)`) + line('M-25,-14 C-26,4 -20,22 -8,31 M25,-14 C26,4 20,22 8,31', C.skinS, 3, .35);
+  if (o.pointy) s += path('M-27,-6 C-40,-14 -48,-30 -50,-40 C-40,-30 -32,-24 -27,-20 Z M27,-6 C40,-14 48,-30 50,-40 C40,-30 32,-24 27,-20 Z', C.skin, { w: 1.8 });
+  else if (!['veil', 'hood'].includes(o.head) && o.hairStyle !== 'long') s += path('M-27,-8 C-33,-10 -34,8 -27,10 Z M27,-8 C33,-10 34,8 27,10 Z', C.skin, { w: 1.8 });
+  s += path(FACE, C.skin === '#ecd4b3' ? `url(#skin)` : C.skin === '#5d6b4f' ? `url(#skinDemon)` : `url(#skinDark)`) + line('M-25,-14 C-26,4 -20,22 -8,31 M25,-14 C26,4 20,22 8,31', C.skinS, 3, .35);
   if (o.blush !== false) s += `<circle cx="${-14 + tx}" cy="10" r="6" fill="#e09a85" opacity=".14"/><circle cx="${14 + tx}" cy="10" r="6" fill="#e09a85" opacity=".14"/>`;
   s += path('M18,-30 C26,-20 28,0 22,18 C16,28 8,33 2,35', 'none', { w: 0 });
   s += line(`M${16 + tx},-22 C26,-8 24,12 14,28`, C.skinS, 2.4, .35);   // soft shadow on one side
@@ -157,12 +158,16 @@ function head(o) {
   if (age >= 2) s += line('M-14,-25 Q0,-28 14,-25 M-11,-21 Q0,-23.5 11,-21', C.skinS, 1, .8);
   s += beard(o);
   const lipU = female ? '#b25a4c' : '#a6604e', lipL = female ? '#c46d5c' : '#b8735f';
-  if (!['long', 'full', 'pointed', 'forked', 'short'].includes(o.beard)) {
+  if (o.grin) { /* drawn after the head */ }
+  else if (!['long', 'full', 'pointed', 'forked', 'short'].includes(o.beard)) {
     s += path(`M${-6 + tx},20 Q${-2.5 + tx},17.8 ${tx},18.9 Q${2.5 + tx},17.8 ${6 + tx},20 Q${tx},21 ${-6 + tx},20 Z`, lipU, { w: .9 }) + path(`M${-5 + tx},20.3 Q${tx},25 ${5 + tx},20.3 Q${tx},21.6 ${-5 + tx},20.3 Z`, lipL, { w: .9 }) + line(`M${-6.5 + tx},20 L${6.5 + tx},20`, '#5a2c20', 1.1) + line(`M${-3 + tx},27 Q${tx},28.4 ${3 + tx},27`, C.skinS, 1.4, .6);
     if (o.smile) s += line(`M${-8 + tx},19 q1,1.5 2.4,1.6 M${8 + tx},19 q-1,1.5 -2.4,1.6`, C.skinD, 1);
     s += line(`M${-3 + tx},30.5 Q${tx},32 ${3 + tx},30.5`, C.skinS, 1, .7);
   } else s += path(`M${-5 + tx},20.6 Q${tx},25 ${5 + tx},20.6 Q${tx},22 ${-5 + tx},20.6 Z`, lipL, { w: .9 });
   s += hairTop(o) + veilFront(o) + headwear(o);
+  if (o.horns) s += path('M-18,-34 C-24,-48 -34,-58 -44,-60 C-36,-52 -32,-44 -30,-32 Z M18,-34 C24,-48 34,-58 44,-60 C36,-52 32,-44 30,-32 Z', '#d9cba8', { w: 2 }) +
+    line('M-24,-40 l-6,3 M-29,-48 l-6,2 M24,-40 l6,3 M29,-48 l6,2', '#8c7d5c', 1.2);
+  if (o.grin) s += path('M-11,20 Q0,27 11,20 Q0,23.5 -11,20 Z', '#3a0d0d', { w: 1.2 }) + path('M-6,21.6 L-4.6,25 L-3.2,22.3 Z M6,21.6 L4.6,25 L3.2,22.3 Z', '#f2ead6', { w: .6 }) + line('M-12.5,18.5 l2,2 M12.5,18.5 l-2,2', C.skinD, 1.2);
   return s;
 }
 
@@ -253,13 +258,21 @@ function wings(o) {
     return s; };
   return one(-1) + one(1);
 }
+function batWings() {
+  const one = (m) => { const c = '#3a2440', bone = '#1b1714';
+    let s = path(`M${m * 30},60 C${m * 60},-40 ${m * 120},-120 ${m * 170},-150 L${m * 160},-60 C${m * 150},-40 ${m * 140},-20 ${m * 150},10 C${m * 128},-4 ${m * 112},10 ${m * 116},40 C${m * 96},26 ${m * 80},40 ${m * 84},70 C${m * 70},60 ${m * 50},70 ${m * 46},100 Z`, c);
+    s += line(`M${m * 30},60 L${m * 170},-150 M${m * 60},20 L${m * 160},-60 M${m * 70},40 L${m * 150},10 M${m * 60},70 L${m * 116},40 M${m * 46},90 L${m * 84},70`, bone, 2.2) + path(`M${m * 166},-150 L${m * 182},-170 L${m * 174},-146 Z`, '#d9cba8', { w: 1.2 });
+    return s; };
+  // a pointed tail curling out from behind the robe
+  return one(-1) + one(1) + line('M30,440 C90,470 120,420 104,380 C96,356 70,360 78,384', '#1b1714', 7) + line('M30,440 C90,470 120,420 104,380 C96,356 70,360 78,384', '#5d6b4f', 4) + path('M78,384 L66,368 L86,372 Z', '#5d6b4f', { w: 1.6 });
+}
 /** figure(o): a standing (or kneeling) saint, head centre at 0,0, feet at y≈510. */
 function figure(o) {
-  if (o.skinTone === 'dark') { const keep = [C.skin, C.skinS, C.skinD]; C.skin = '#6e4329'; C.skinS = '#57331f'; C.skinD = '#3a2214'; try { return figure(Object.assign({}, o, { skinTone: null })); } finally { [C.skin, C.skinS, C.skinD] = keep; } }
+  if (o.skinTone === 'dark' || o.skinTone === 'demon') { const keep = [C.skin, C.skinS, C.skinD]; [C.skin, C.skinS, C.skinD] = o.skinTone === 'dark' ? ['#6e4329', '#57331f', '#3a2214'] : ['#5d6b4f', '#475339', '#2c3424']; try { return figure(Object.assign({}, o, { skinTone: null })); } finally { [C.skin, C.skinS, C.skinD] = keep; } }
   const tun = o.tunic || C.white, man = o.mantle || C.red, trim = o.trim || C.gold, k = o.kneel ? .62 : 1;
   const Y = (y) => y <= 60 ? y : 60 + (y - 60) * k;
   let s = '';
-  if (o.wings) s += g(wings(o), 'translate(0,0)');
+  if (o.wings === 'bat') s += batWings(); else if (o.wings) s += g(wings(o), 'translate(0,0)');
   // tunic
   const hemW = o.kneel ? 84 : 66;
   s += path(`M-44,${Y(56)} L44,${Y(56)} C52,${Y(200)} ${hemW - 6},${Y(380)} ${hemW},${Y(500)} L${-hemW},${Y(500)} C${-hemW + 6},${Y(380)} -52,${Y(200)} -44,${Y(56)} Z`, tun);
@@ -340,6 +353,7 @@ function beadedBorder(x, y, w, h, rise, bw) {   // red frame with gold squares, 
 function defs() {
   return `<defs>
   <radialGradient id="skin" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#f3e0c4"/><stop offset=".7" stop-color="#ecd4b3"/><stop offset="1" stop-color="#ddbf9b"/></radialGradient>
+  <radialGradient id="skinDemon" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#76845f"/><stop offset=".7" stop-color="#5d6b4f"/><stop offset="1" stop-color="#46523a"/></radialGradient>
   <radialGradient id="skinDark" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#8a5a3c"/><stop offset=".7" stop-color="#6e4329"/><stop offset="1" stop-color="#5a3420"/></radialGradient>
   <pattern id="quarryV" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="34" height="34" fill="#2f5532"/><path d="M0 0H34M0 0V34" stroke="#15291a" stroke-width="2.2" opacity=".75"/><circle cx="17" cy="17" r="3.4" fill="${C.goldL}" opacity=".85"/><circle cx="0" cy="0" r="2" fill="${C.red}" opacity=".8"/></pattern>
   <pattern id="quarry" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="34" height="34" fill="${C.blueM}"/><path d="M0 0H34M0 0V34" stroke="#1a2f40" stroke-width="2.2" opacity=".75"/><circle cx="17" cy="17" r="3.4" fill="${C.red}"/><circle cx="0" cy="0" r="2" fill="${C.goldL}" opacity=".7"/></pattern>

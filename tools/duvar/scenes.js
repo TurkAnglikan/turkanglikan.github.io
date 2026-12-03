@@ -46,6 +46,7 @@ function donkeySide(x, y, s) {
     path('M-56,8 L-62,70 L-52,70 L-44,10 M-30,10 L-28,70 L-18,70 L-18,10 M30,10 L28,70 L38,70 L42,10 M50,6 L60,70 L70,70 L62,4', C.stoneL, { w: 2 }) + path('M-70,-10 C-86,-4 -90,14 -86,30', 'none', { w: 3 }) +
     path('M-30,-40 L40,-40 L44,0 L-34,0 Z', C.red, { w: 2 }) + line('M-30,-34 L40,-34 M-32,-6 L42,-6', C.gold, 3), x, y, s);
 }
+function donkeySideBare() { return donkeySide(0, 0, 1).replace(/<path d="M-30,-40 L40,-40 L44,0 L-34,0 Z"[^>]*\/>/, '').replace(/<path d="M-30,-34 L40,-34 M-32,-6 L42,-6"[^>]*\/>/, ''); }
 function cloud(x, y, w, s) { let d = `M${-w / 2},10`; const n = 6; for (let i = 0; i < n; i++) d += ` a${w / n / 2},${w / n / 2.4} 0 0 1 ${w / n},0`; d += ` C${w / 2 + 10},20 ${w / 2},34 ${w / 2 - 20},34 L${-w / 2 + 20},34 C${-w / 2},34 ${-w / 2 - 10},20 ${-w / 2},10 Z`;
   return T(path(d, C.white, { w: 2.2 }) + line(`M${-w / 2 + 20},24 Q0,30 ${w / 2 - 20},24`, C.whiteS, 1.6), x, y, s || 1); }
 function tomb(x, y, s) {
@@ -79,13 +80,35 @@ function chiRho(x, y, s) { return T(line('M0,-40 L0,40 M-26,-22 L26,22 M26,-22 L
 /* shared light helpers: place a figure in a light so that its feet stand just above the label */
 const inLight = (inner, x, y, w, h, o = {}) => { const top = (o.top || .3) + .05, k = (o.k || 1) * 1.02; return T(inner, x + w / 2 + (o.dx || 0), y + h * top, o.s || Math.min((h * (1 - top) - 58) / 512, (h * .62 - 20) / 512 * k * 1.04), o.flip); };
 
+
+/* a kneeling figure placed with its knees on the floor line (the same size as standing figures in that light) */
+const kneelAt = (inner, x, y, w, h, o = {}) => { const s = (h * .65 - 58) / 512 * (o.k || 1); return T(inner, x + w / 2 + (o.dx || 0), y + h - 58 - 340 * s, s, o.flip); };
+function lectern(x, floorY, s) {   // a reading desk with an open book, standing on the floor
+  return T(path('M-30,0 L30,0 L22,-12 L-22,-12 Z', C.brown) + path('M-6,-12 L6,-12 L6,-120 L-6,-120 Z', C.brownL, { w: 1.8 }) + circ(0, -70, 9, C.brownL, { w: 1.6 }) +
+    path('M-44,-118 L44,-138 L48,-126 L-40,-106 Z', C.brown) + g(P.book(0, 0, { s: .95 }), 'translate(2,-140) rotate(-13)'), x, floorY, s);
+}
+function oxSide(x, y, s) {   // an ox standing, side view, facing left
+  return T(path('M-70,-14 C-72,-40 -40,-50 0,-50 C40,-52 70,-42 72,-14 C72,6 44,14 0,14 C-44,14 -70,8 -70,-14 Z', C.brownL) +
+    path('M-60,-30 C-80,-36 -100,-30 -108,-14 C-114,0 -110,16 -100,22 C-92,26 -82,22 -76,12 C-70,2 -64,-10 -58,-14 Z', C.brownL) + path('M-112,4 C-112,16 -98,24 -92,18 C-96,10 -104,4 -112,4 Z', C.skinS, { w: 1.4 }) +
+    path('M-90,-30 C-96,-48 -112,-56 -124,-54 C-114,-48 -106,-40 -102,-28 Z M-74,-34 C-72,-52 -60,-62 -48,-62 C-56,-54 -62,-44 -64,-32 Z', C.cream, { w: 1.6 }) + circ(-94, -10, 2.6, C.lead, { w: 0 }) +
+    line('M-40,-44 C-20,-36 20,-36 50,-42', shade(C.brownL, -.3), 1.6) + path('M-56,10 L-60,70 L-48,70 L-42,12 M-30,12 L-28,70 L-16,70 L-16,12 M30,12 L28,70 L40,70 L44,10 M54,8 L60,70 L72,70 L66,4', C.brownL, { w: 2 }) +
+    line('M72,-20 C86,-10 88,14 84,36', C.lead, 4) + line('M72,-20 C86,-10 88,14 84,36', C.brownL, 2), x, y, s);
+}
+function infant(x, y, s) {   // the Christ Child in swaddling bands, with a cross halo
+  return T(circ(0, -30, 22, C.gold, { w: 2 }) + path('M-3,-52 L3,-52 L3,-8 L-3,-8 Z M-24,-33 L24,-33 L24,-27 L-24,-27 Z', C.red, { w: 1 }) +
+    path('M-16,-14 C-22,10 -16,50 0,60 C16,50 22,10 16,-14 Z', C.white) + line('M-17,4 L17,10 M-16,24 L16,30 M-11,42 L11,47', C.whiteS, 2) +
+    circ(0, -26, 14, C.skin, { w: 1.8 }) + path('M-13,-30 C-12,-42 12,-42 13,-30 C8,-36 -8,-36 -13,-30 Z', L.HAIR.brown, { w: 1 }) +
+    line('M-7,-26 q2.5,-2 5,0 M2,-26 q2.5,-2 5,0', C.lead, 1.3) + line('M-3,-19 q3,2 6,0', C.skinD, 1.2) + `<circle cx="-8" cy="-21" r="3" fill="#e09a85" opacity=".3"/><circle cx="8" cy="-21" r="3" fill="#e09a85" opacity=".3"/>`, x, y, s);
+}
+const crook = (x, y1, y2) => P.staff(x, y1, y2, { c: C.brownL }) + line(`M${x},${y1 + 4} C${x - 2},${y1 - 30} ${x + 36},${y1 - 34} ${x + 34},${y1 - 6}`, C.lead, 8) + line(`M${x},${y1 + 4} C${x - 2},${y1 - 30} ${x + 36},${y1 - 34} ${x + 34},${y1 - 6}`, C.brownL, 4.6);
+
 const SEASONS = {
   ordinary: {
     name: 'Olağan dönem', ground: 'quarryV', medal: { draw: (x, y, r) => compassRose(x, y, r / 80), ground: C.blue },
     verse: ['“Gerçek sizi', 'özgür kılacak.”'], ref: 'YUHANNA 8:32',
     sceneL: { label: 'AUGUSTINUS KENT’TE · 597',
       left: (x, y, w, h) => water(x, y + h * .66, w, h * .12) + ground(x, y + h * .74, w, h * .3, C.greenL, C.green) + inLight(fig({ hair: 'grey', hairStyle: 'tonsure', beard: 'short', beardColor: 'grey', age: 1, halo: 'plain', head: 'mitre', dress: 'chasuble', pallium: true, tunic: C.white, mantle: C.red, pose: 'staff', staffBehind: P.crossStaff(54, -150, 500), leftItem: P.closedBook(-22, 206, { cover: C.blue }), gaze: .7 }), x, y, w, h, { top: .3 }),
-      right: (x, y, w, h) => water(x, y + h * .66, w, h * .12) + ground(x, y + h * .74, w, h * .3, C.greenL, C.green) + inLight(fig({ hair: 'auburn', hairStyle: 'short', beard: 'full', head: 'crown', tunic: C.blue, mantle: C.red, trim: C.gold, kneel: true, pose: 'pray', gaze: -.7, gazeY: -.6 }), x, y, w, h, { top: .42 }),
+      right: (x, y, w, h) => water(x, y + h * .66, w, h * .12) + ground(x, y + h * .74, w, h * .3, C.greenL, C.green) + kneelAt(fig({ hair: 'auburn', hairStyle: 'short', beard: 'full', head: 'crown', tunic: C.blue, mantle: C.red, trim: C.gold, kneel: true, pose: 'pray', gaze: -.7, gazeY: -.6 }), x, y, w, h),
       rose: (x, y, r) => water(x - r, y + r * .1, 2 * r, r) + ship(x, y + r * .1, r / 90) },
     sceneR: { label: 'ORTAK DUA KİTABI · 1549',
       left: (x, y, w, h) => inLight(fig({ hair: 'white', hairStyle: 'short', beard: 'long', beardColor: 'white', age: 2, head: 'skullcap', tunic: C.white, mantle: '#2a2724', trim: C.red, collarColor: C.white, pose: 'offer', item: P.closedBook(0, 206, { cover: C.red }), gaze: .6 }), x, y, w, h, { top: .3 }),
@@ -102,7 +125,7 @@ const SEASONS = {
     verse: ['“Rab’bin yolunu hazırlayın.”'], ref: 'YEŞAYA 40:3',
     sceneL: { label: 'MÜJDE · MESİH’İN HABERİ',
       left: (x, y, w, h) => inLight(fig({ hair: 'blond', hairStyle: 'curly', halo: 'plain', wings: true, tunic: C.white, mantle: C.teal, pose: 'point', leftItem: P.lily(-30, 110, 300), gaze: .7 }), x, y, w, h, { top: .3 }),
-      right: (x, y, w, h) => inLight(fig(MARY, { pose: 'pray', gaze: -.6 }), x, y, w, h, { top: .32 }) + P.book(x + w * .78, y + h * .62, { s: .6, r: -10 }),
+      right: (x, y, w, h) => lectern(x + w * .86, y + h - 58, .62) + inLight(fig(MARY, { pose: 'pray', gaze: -.6 }), x, y, w, h, { top: .32, dx: -12 }),
       rose: (x, y, r) => rays(x, y, 22, r, 18, C.goldL, 3) + dove(x, y, r / 110, { halo: true }) },
     sceneR: { label: 'ÇÖLDE YANKILANAN SES',
       left: (x, y, w, h) => inLight(fig({ hair: 'grey', hairStyle: 'bald', beard: 'long', beardColor: 'grey', age: 2, halo: 'plain', tunic: C.green, mantle: C.red, pose: 'hold', item: P.scroll(-17, 150, { h: 130 }) }), x, y, w, h, { top: .3 }),
@@ -119,16 +142,16 @@ const SEASONS = {
     name: 'Noel', ground: 'quarryG', medal: { draw: (x, y, r) => star(x, y, r * .7, 8, C.goldL) + star(x, y, r * .36, 8, C.white), ground: C.blue },
     verse: ['“Söz insan oldu', 've aramızda yaşadı.”'], ref: 'YUHANNA 1:14',
     sceneL: { label: 'MESİH’İN DOĞUŞU',
-      left: (x, y, w, h) => stable(x, y, w, h) + inLight(fig(MARY, { kneel: true, pose: 'pray', gaze: .7 }), x, y, w, h, { top: .5, dx: -30 }) + manger(x + w * .7, y + h * .83, .74),
-      right: (x, y, w, h) => stable(x, y, w, h) + oxDonkey(x + w * .32, y + h * .56, .6) + fence(x, y + h * .6, w * .62) + inLight(fig({ hair: 'grey', hairStyle: 'short', beard: 'full', beardColor: 'grey', age: 2, halo: 'plain', tunic: C.green, mantle: C.ochre, pose: 'staff', staffBehind: P.staff(54, -40, 500), gaze: -.6 }), x, y, w, h, { top: .3, dx: 34 }),
+      left: (x, y, w, h) => stable(x, y, w, h) + kneelAt(fig(MARY, { kneel: true, pose: 'pray', gaze: .7 }), x, y, w, h, { dx: -34 }) + manger(x + w * .7, y + h * .83, .74),
+      right: (x, y, w, h) => stable(x, y, w, h) + T(donkeySideBare(), x + w * .44, y + h * .64, .45, true) + oxSide(x + w * .5, y + h * .73, .52) + fence(x, y + h * .75, w * .6) + inLight(fig({ hair: 'grey', hairStyle: 'short', beard: 'full', beardColor: 'grey', age: 2, halo: 'plain', tunic: C.green, mantle: C.ochre, pose: 'staff', staffBehind: P.staff(54, -40, 500), gaze: -.6 }), x, y, w, h, { top: .3, dx: 66, k: .92 }),
       rose: (x, y, r) => rays(x, y, 16, r, 24, C.goldL, 3) + star(x, y, r * .45, 8, C.goldL) + star(x, y, r * .2, 8, C.white) },
     sceneR: { label: 'ÇOBANLARA MÜJDE',
       left: (x, y, w, h) => rays(x + w / 2, y + 40, 20, h, 14, C.goldL, 2.4, .6, 2.5) + inLight(fig({ hair: 'blond', hairStyle: 'curly', halo: 'plain', wings: true, tunic: C.white, mantle: C.red, pose: 'open', gaze: .5 }), x, y, w, h, { top: .3 }),
-      right: (x, y, w, h) => ground(x, y + h * .74, w, h * .3, C.greenL, C.green) + inLight(fig({ hair: 'brown', hairStyle: 'curly', beard: 'short', tunic: C.brownL, mantle: C.green, mantleStyle: 'drape', pose: 'staff', staffBehind: P.crosier(54, -80, 500), gazeY: -1.6, gaze: -.5 }), x, y, w, h, { top: .3, dx: 10 }) + sheep(x + w * .28, y + h * .84, .6),
+      right: (x, y, w, h) => ground(x, y + h * .74, w, h * .3, C.greenL, C.green) + inLight(fig({ hair: 'brown', hairStyle: 'curly', beard: 'short', tunic: C.brownL, mantle: C.green, mantleStyle: 'drape', pose: 'staff', staffBehind: crook(54, -80, 500), gazeY: -1.6, gaze: -.5 }), x, y, w, h, { top: .3, dx: 10 }) + sheep(x + w * .28, y + h * .84, .6),
       rose: (x, y, r) => [0, 1, 2, 3, 4, 5, 6].map((i) => star(x + Math.cos(i * .9) * r * .6, y + Math.sin(i * .9) * r * .6, 9, 5, C.goldL)).join('') + star(x, y, r * .3, 8, C.white) },
     saintsL: [{ label: 'AZİZ İSTEFANOS', o: { hair: 'dark', hairStyle: 'tonsure', halo: 'plain', dress: 'dalmatic', tunic: C.white, mantle: C.red, mantleStyle: 'none', pose: 'hold', item: P.closedBook(0, 214, { cover: C.green }) + P.stones(0, 186) + P.palm(46, 230, 14, .9) } },
       { label: 'ELÇİ YUHANNA', o: { hair: 'auburn', hairStyle: 'shoulder', halo: 'plain', tunic: C.green, mantle: C.red, pose: 'hold', item: P.chalice(0, 186, 1.2) } }],
-    saintsR: [{ label: 'SİMEON', o: { hair: 'white', hairStyle: 'bald', beard: 'long', beardColor: 'white', age: 2, halo: 'plain', tunic: C.blue, mantle: C.ochre, pose: 'offer', item: g(L.circ(0, 150, 24, C.gold, { w: 2 }) + path('M-20,150 C-20,200 20,200 20,150 Z', C.white) + circ(0, 140, 12, C.skin, { w: 1.6 }), '') } },
+    saintsR: [{ label: 'SİMEON', o: { hair: 'white', hairStyle: 'bald', beard: 'long', beardColor: 'white', age: 2, halo: 'plain', tunic: C.blue, mantle: C.ochre, pose: 'offer', item: infant(0, 178, 1.15) } },
       { label: 'ANNA PEYGAMBER', o: { female: true, head: 'veil', veilColor: C.purple, age: 2, halo: 'plain', tunic: C.ochre, mantle: C.purple, pose: 'hold', item: P.scroll(-17, 160, { h: 110 }) } }],
     phone: { label: 'MESİH’İN DOĞUŞU', draw: (x, y, w, h) => rays(x + w / 2, y + 40, 10, h * .6, 14, C.goldL, 2) + star(x + w / 2, y + 60, 24, 8, C.goldL) + inLight(fig(MARY, { kneel: true, pose: 'pray', gaze: .7 }), x, y, w, h, { top: .44, dx: -40, k: .8 }) + manger(x + w * .68, y + h * .82, .66) }
   },
@@ -136,8 +159,9 @@ const SEASONS = {
     name: 'Epifani', ground: 'quarry', medal: { draw: (x, y, r) => crowns3(x, y + 14, r / 70), ground: C.blue },
     verse: ['“Uluslar senin ışığına', 'gelecek.”'], ref: 'YEŞAYA 60:3',
     sceneL: { label: 'MÜNECCİMLER',
-      left: (x, y, w, h) => inLight(fig({ hair: 'black', hairStyle: 'short', beard: 'pointed', head: 'crown', tunic: C.teal, mantle: C.red, pose: 'offer', item: P.gift(0, 208, 'box', 1.1), gaze: .7 }), x, y, w, h, { top: .3, k: .94 }),
-      right: (x, y, w, h) => inLight(fig({ hair: 'auburn', hairStyle: 'short', beard: 'forked', head: 'turban', turbanColor: C.white, age: 1, tunic: C.purple, mantle: C.gold, pose: 'offer', item: P.gift(0, 208, 'urn', 1.1), gaze: -.7 }), x, y, w, h, { top: .3, k: .94 }),
+      left: (x, y, w, h) => inLight(fig({ hair: 'auburn', hairStyle: 'short', beard: 'forked', head: 'turban', turbanColor: C.white, age: 1, tunic: C.purple, mantle: C.gold, pose: 'offer', item: P.gift(0, 208, 'urn', 1.1), gaze: .7 }), x, y, w, h, { top: .3, dx: -26, k: .9 }) +
+        kneelAt(fig({ hair: 'grey', hairStyle: 'bald', beard: 'long', beardColor: 'grey', age: 2, head: 'crown', tunic: C.teal, mantle: C.red, kneel: true, pose: 'offer', item: P.gift(0, 208, 'box', 1.1), gaze: .7 }), x, y, w, h, { dx: 24 }),
+      right: (x, y, w, h) => inLight(fig(MARY, { pose: 'hold', item: infant(0, 178, 1.15), gaze: -.5 }), x, y, w, h, { top: .3 }),
       rose: (x, y, r) => rays(x, y, 16, r, 20, C.goldL, 3) + star(x, y, r * .5, 8, C.goldL) + star(x, y, r * .22, 8, C.white) },
     sceneR: { label: 'RAB’BİN VAFTİZİ',
       left: (x, y, w, h) => ground(x, y + h * .72, w, h * .3, C.ochre, C.brownL) + inLight(fig({ hair: 'dark', hairStyle: 'long', beard: 'full', halo: 'plain', dress: 'camel', tunic: C.brownL, mantle: C.red, mantleStyle: 'drape', pose: 'point', leftItem: P.crossStaff(-34, -150, 500), gaze: .7 }), x, y, w, h, { top: .3, dx: -8 }),
@@ -153,8 +177,8 @@ const SEASONS = {
     name: 'Büyük Perhiz', ground: 'quarryP', medal: { draw: (x, y, r) => thorns(x, y, r / 46), ground: C.purpleD },
     verse: ['“Tövbe edin ve', 'Müjde’ye inanın.”'], ref: 'MARKOS 1:15',
     sceneL: { label: 'ÇÖLDE KIRK GÜN',
-      left: (x, y, w, h) => rocks(x, y + h * .66, w) + inLight(fig(CHRIST, { pose: 'pray', gaze: .4, gazeY: -1 }), x, y, w, h, { top: .3 }),
-      right: (x, y, w, h) => rocks(x, y + h * .7, w) + inLight(fig({ hair: 'blond', hairStyle: 'curly', halo: 'plain', wings: true, tunic: C.white, mantle: C.teal, pose: 'offer', item: P.chalice(0, 196, 1.1) + P.host(0, 168, .9), gaze: -.7 }), x, y, w, h, { top: .3 }),
+      left: (x, y, w, h) => rocks(x, y + h * .66, w) + inLight(fig(CHRIST, { pose: 'bless', leftItem: '', gaze: .7, stern: true }), x, y, w, h, { top: .3 }),
+      right: (x, y, w, h) => rocks(x, y + h * .7, w) + inLight(fig({ skinTone: 'demon', hair: 'black', hairStyle: 'short', beard: 'none', horns: true, pointy: true, grin: true, stern: true, eyeColor: '#c41e1e', wings: 'bat', tunic: '#3a2440', mantle: '#1f1a22', trim: '#7a1c28', collarColor: '#3a2440', pose: 'offer', item: P.stones(0, 206), gaze: -.8 }), x, y, w, h, { top: .3 }),
       rose: (x, y, r) => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => star(x + Math.cos(i * .7) * r * .55, y - 10 + Math.sin(i * .7) * r * .45, 7, 5, C.goldL)).join('') + path(`M${x - r},${y + r * .5} L${x - r * .4},${y + r * .1} L${x},${y + r * .4} L${x + r * .5},${y} L${x + r},${y + r * .4} L${x + r},${y + r} L${x - r},${y + r} Z`, C.ochre) },
     sceneR: { label: 'YAŞAM SUYU',
       left: (x, y, w, h) => inLight(fig(CHRIST, { pose: 'bless', leftItem: '', gaze: .7 }), x, y, w, h, { top: .3 }) + well(x + w * .96, y + h * .82, .7),
@@ -170,8 +194,8 @@ const SEASONS = {
     name: 'Kutsal Hafta', ground: 'quarryR', medal: { draw: (x, y, r) => P.palm(x - 18, y + 52, -24, r / 80) + P.palm(x + 18, y + 52, 24, r / 80) + thorns(x, y + 30, r / 90), ground: C.redD },
     verse: ['“Rab’bin adıyla gelene', 'övgüler olsun!”'], ref: 'MATTA 21:9',
     sceneL: { label: 'KUDÜS’E GİRİŞ',
-      left: (x, y, w, h) => path(`M${x - 5},${y + h * .9} L${x + w + 5},${y + h * .88} L${x + w + 5},${y + h + 5} L${x - 5},${y + h + 5} Z`, C.ochre) + donkeySide(x + w * .46, y + h * .8, 1.05) + T(fig(CHRIST, { kneel: true, pose: 'bless', leftItem: '', gaze: .7 }), x + w * .42, y + h * .8 - 44 - 172, .52),
-      right: (x, y, w, h) => P.palm(x + w * .2, y + h * .5, -14, 1.2) + P.palm(x + w * .82, y + h * .46, 16, 1.2) + inLight(fig({ hair: 'brown', hairStyle: 'short', beard: 'short', tunic: C.green, mantle: C.red, pose: 'open', gaze: -.6, gazeY: -.8 }), x, y, w, h, { top: .32 }) +
+      left: (x, y, w, h) => path(`M${x - 5},${y + h * .9} L${x + w + 5},${y + h * .88} L${x + w + 5},${y + h + 5} L${x - 5},${y + h + 5} Z`, C.ochre) + donkeySide(x + w * .46, y + h * .8, 1.05) + T(fig(CHRIST, { kneel: true, pose: 'bless', leftItem: '', gaze: .7, hem: false, front: path('M-40,330 C-44,348 -30,356 -20,352 L-18,334 Z', C.brownD, { w: 1.6 }) }), x + w * .44, y + h * .8 + 28 - 333 * .52, .52),
+      right: (x, y, w, h) => inLight(fig({ hair: 'brown', hairStyle: 'short', beard: 'short', tunic: C.green, mantle: C.red, pose: 'staff', staffBehind: P.palm(56, 226, 8, 1.65), gaze: -.6, gazeY: -.8 }), x, y, w, h, { top: .32 }) +
         path(`M${x},${y + h * .9} L${x + w},${y + h * .86} L${x + w},${y + h} L${x},${y + h} Z`, C.blue),
       rose: (x, y, r) => P.palm(x - r * .3, y + r * .7, -30, r / 120) + P.palm(x + r * .3, y + r * .7, 30, r / 120) },
     sceneR: { label: 'SON AKŞAM YEMEĞİ',
@@ -180,7 +204,7 @@ const SEASONS = {
       rose: (x, y, r) => P.chalice(x, y + 8, r / 30) + P.host(x, y - r * .5, r / 34) + rays(x, y - r * .5, r * .34, r * .9, 12, C.goldL, 2.4) },
     saintsL: [{ label: 'MECDELLİ MERYEM', o: { female: true, hair: 'auburn', hairStyle: 'long', halo: 'plain', tunic: C.white, mantle: C.red, pose: 'hold', item: P.jar(0, 196, 1.2) } },
       { label: 'ELÇİ PETRUS', o: { hair: 'grey', hairStyle: 'curly', beard: 'short', beardColor: 'grey', age: 1, halo: 'plain', tunic: C.blue, mantle: C.ochre, pose: 'hold', item: P.keys(0, 196, -10) } }],
-    saintsR: [{ label: 'KİRENELİ SİMUN', o: { hair: 'black', hairStyle: 'curly', beard: 'full', tunic: C.brownL, mantle: C.green, mantleStyle: 'drape', pose: 'staff', staffBehind: path('M42,-200 L60,-200 L60,520 L42,520 Z M-30,-120 L120,-120 L120,-102 L-30,-102 Z', C.brownL, { w: 2.4 }) } },
+    saintsR: [{ label: 'KİRENELİ SİMUN', o: { hair: 'black', hairStyle: 'curly', beard: 'full', tunic: C.brownL, mantle: C.green, mantleStyle: 'drape', pose: 'staff', staffBehind: g(path('M-9,-330 L9,-330 L9,330 L-9,330 Z M-80,-210 L80,-210 L80,-192 L-80,-192 Z', C.brownL, { w: 2.4 }) + line('M0,-326 L0,326', C.brownD, 1.2, .6), 'translate(40,150) rotate(28)') } },
       { label: 'ARİMATYALI YUSUF', o: { hair: 'grey', hairStyle: 'short', beard: 'pointed', beardColor: 'grey', age: 2, halo: 'plain', tunic: C.purple, mantle: C.gold, pose: 'hold', item: P.jar(0, 196, 1.1) } }],
     phone: { label: 'KUDÜS’E GİRİŞ', draw: (x, y, w, h) => P.palm(x + w * .15, y + h * .5, -16, 1) + P.palm(x + w * .85, y + h * .5, 16, 1) + donkeySide(x + w * .46, y + h * .8, .8) + T(fig(CHRIST, { kneel: true, pose: 'bless', leftItem: '' }), x + w * .42, y + h * .8 - 34 - 146, .44) }
   },
@@ -206,7 +230,7 @@ const SEASONS = {
     verse: ['“Hepsi Kutsal Ruh’la', 'doldu.”'], ref: 'ELÇİLERİN İŞLERİ 2:4',
     sceneL: { label: 'GÖĞE YÜKSELİŞ',
       left: (x, y, w, h) => rays(x + w / 2, y + h * .3, 30, h, 14, C.goldL, 2.4) + inLight(fig(CHRIST, { tunic: C.white, mantle: C.red, pose: 'open', gazeY: -.6 }), x, y, w, h, { top: .26, k: .92 }) + cloud(x + w / 2, y + h * .8, w * 1.05, 1),
-      right: (x, y, w, h) => inLight(fig({ hair: 'grey', hairStyle: 'curly', beard: 'short', beardColor: 'grey', age: 1, halo: 'plain', tunic: C.blue, mantle: C.ochre, pose: 'open', gazeY: -2, gaze: -.6 }), x, y, w, h, { top: .34 }) + cloud(x + w * .1, y + h * .3, w * .6, .8),
+      right: (x, y, w, h) => inLight(fig({ hair: 'grey', hairStyle: 'curly', beard: 'short', beardColor: 'grey', age: 1, halo: 'plain', tunic: C.blue, mantle: C.ochre, pose: 'open', gazeY: -2, gaze: -.6 }), x, y, w, h, { top: .34 }),
       rose: (x, y, r) => rays(x, y, 20, r, 18, C.goldL, 3) + cloud(x, y + r * .2, r * 1.4, .8) },
     sceneR: { label: 'PENTEKOST',
       left: (x, y, w, h) => rays(x + w * .9, y + h * .2, 10, h * .4, 6, C.goldL, 2, 1.7, 2.6) + inLight(fig(MARY, { pose: 'pray', gaze: .3, gazeY: -1 }), x, y, w, h, { top: .32 }) + flame(x + w / 2, y + h * .37 - 62, 1.2),
