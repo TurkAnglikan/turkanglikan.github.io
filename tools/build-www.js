@@ -23,10 +23,11 @@ if (edition === "user") {
   let html = fs.readFileSync(path.join(out, "index.html"), "utf8").replace(/<!--EDIT-->[\s\S]*?<!--\/EDIT-->\n?/g, "");
   fs.writeFileSync(path.join(out, "index.html"), html);
   fs.rmSync(path.join(out, "js/apply-overrides.js"), { force: true });
+  fs.rmSync(path.join(out, "js/github-send.js"), { force: true });
   // and the editing code itself
   let app = fs.readFileSync(path.join(out, "js/app.js"), "utf8").replace(/[ \t]*\/\*EDIT\*\/[\s\S]*?\/\*\/EDIT\*\/\n?/g, "");
   fs.writeFileSync(path.join(out, "js/app.js"), app);
-  let sw = fs.readFileSync(path.join(out, "sw.js"), "utf8").replace(/^\s*"js\/apply-overrides\.js",\n/m, "").replace(/var VERSION = "([^"]*)";/, 'var VERSION = "$1-user";');
+  let sw = fs.readFileSync(path.join(out, "sw.js"), "utf8").replace(/^\s*"js\/apply-overrides\.js",\n/m, "").replace(/^\s*"js\/github-send\.js",\n/m, "").replace(/var VERSION = "([^"]*)";/, 'var VERSION = "$1-user";');
   fs.writeFileSync(path.join(out, "sw.js"), sw);
 } else {
   let html = fs.readFileSync(path.join(out, "index.html"), "utf8").replace(/<!--\/?EDIT-->\n?/g, "");
@@ -44,6 +45,6 @@ if (target === "electron") {
   pkg.description = pkg.description + (edition === "user" ? "" : " (geliştirici sürümü)");
   fs.writeFileSync(path.join(out, "package.json"), JSON.stringify(pkg, null, 2));
   // the user edition needs no edit-related helper in the desktop shell either
-  if (edition === "user") fs.rmSync(path.join(out, "js/apply-overrides.js"), { force: true });
+  if (edition === "user") { fs.rmSync(path.join(out, "js/apply-overrides.js"), { force: true }); fs.rmSync(path.join(out, "js/github-send.js"), { force: true }); }
 }
 console.log("Ready:", path.relative(root, out), "(" + edition + ")");

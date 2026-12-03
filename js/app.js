@@ -336,6 +336,7 @@
     if (!$("#findbar").hidden && $("#findInput").value) find($("#findInput").value, 0);
     keepAwake(state.view === "office");
     placeWall();
+    /*EDIT*/ if (EDIT && $("#editBadge")) { $("#editBadge").textContent = countOverrides(); $("#editbar").classList.toggle("has-edits", countOverrides() > 0); } /*/EDIT*/
   }
 
   /* ---------- sharing the day's collect as a card (js/share-card.js) ----------
@@ -408,9 +409,112 @@
     if (now === orig || now === "") delete o[orig]; else o[orig] = now;
     save("overrides", overrides);
     node.classList.toggle("edited", Object.prototype.hasOwnProperty.call(o, orig));
+    $("#editBadge").textContent = countOverrides(); $("#editbar").classList.toggle("has-edits", countOverrides() > 0);
   });
   $("#office").addEventListener("keydown", function (e) { if (state.editing && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.target.blur(); } });
-  $("#editToggle").addEventListener("click", function () { hide("#displaySheet"); setEditing(!state.editing); });
+  $("#editToggle").addEventListener("click", function () {
+    hide("#displaySheet");
+    if (!state.editing && state.view === "home") { state.editing = true; $("#editbar").hidden = false; showView("office", state.pick || autoOffice()); toast("Düzenleme modu açık: değiştirmek istediğiniz metne dokunun.", 4000); return; }
+    setEditing(!state.editing);
+  });
+  /* ---- review the changes waiting on this device ---- */
+  function reviewUI() {
+    var items = [];
+    ["modern", "traditional"].forEach(function (r) { Object.keys(overrides[r] || {}).forEach(function (k) { items.push({ r: r, k: k, v: overrides[r][k] }); }); });
+    var sent = load("sentEdits", []);
+    $("#reviewIntro").textContent = items.length ? items.length + " değişiklik bu cihazda bekliyor. İstemediğiniz birini “Geri al” ile kaldırabilirsiniz." : "Bu cihazda bekleyen değişiklik yok. Düzenleme modunda bir metni değiştirince burada görünür.";
+    $("#editList").innerHTML = items.map(function (it, i) {
+      var wasSent = sent.some(function (x) { return x.r === it.r && x.k === it.k; });
+      return '<li class="edit-item"><div class="edit-item__h"><span class="edit-item__f">' + (it.r === "modern" ? "Çağdaş" : "Geleneksel") + "</span>" + (wasSent ? '<span class="edit-item__s">gönderildi · güncelleme bekleniyor</span>' : "") +
+        '<button type="button" class="btn small ghost" data-undo="' + i + '">Geri al</button></div><p class="edit-item__o">' + esc(it.k) + '</p><p class="edit-item__n">' + esc(it.v) + "</p></li>";
+    }).join("");
+    $("#editList")._items = items;
+    $("#reviewSend").disabled = !items.length;
+  }
+  function openReview() { reviewUI(); show("#reviewSheet"); }
+  $("#editReview").addEventListener("click", openReview);
+  $("#editReviewSet").addEventListener("click", function () { hide("#displaySheet"); openReview(); });
+  $("#editList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-undo]"); if (!b) return;
+    var it = $("#editList")._items[+b.dataset.undo]; delete overrides[it.r][it.k]; save("overrides", overrides);
+    var sent = load("sentEdits", []).filter(function (x) { return !(x.r === it.r && x.k === it.k); }); save("sentEdits", sent);
+    render(); reviewUI();
+  });
+  /* ---- send to GitHub ---- */
+  var SEND_STEP = { read: "Güncel metin dosyaları alınıyor", apply: "Değişiklikler dosyalara uygulanıyor", send: "GitHub’a kaydediliyor" };
+  function openSend() {
+    if (document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
+    var n = { modern: Object.keys(overrides.modern || {}).length, traditional: Object.keys(overrides.traditional || {}).length }, all = n.modern + n.traditional;
+    $("#sendSum").innerHTML = all ? "<b>" + all + "</b> değişiklik gönderilecek" + (n.modern && n.traditional ? " (Çağdaş " + n.modern + ", Geleneksel " + n.traditional + ")" : n.modern ? " (Çağdaş)" : " (Geleneksel)") + "." : "Gönderilecek değişiklik yok.";
+    $("#sendSteps").hidden = true; $("#sendSteps").innerHTML = ""; $("#sendResult").hidden = true; $("#sendGo").disabled = !all; $("#sendGo").textContent = "Gönder";
+    $$('input[name="sendTo"]').forEach(function (x) { x.disabled = false; });
+    if (!GD_GITHUB.token()) { $("#sendResult").hidden = false; $("#sendResult").className = "send-result is-warn"; $("#sendResult").innerHTML = "Göndermek için önce Ayarlar → Metinleri düzenle → <b>GitHub anahtarı</b> bölümüne yazma izni olan bir anahtar girin."; $("#sendGo").disabled = true; }
+    show("#sendSheet");
+  }
+  $("#editSendBar").addEventListener("click", openSend);
+  $("#editSendSet").addEventListener("click", function () { hide("#displaySheet"); openSend(); });
+  $("#reviewSend").addEventListener("click", function () { hide("#reviewSheet"); openSend(); });
+  $("#sendGo").addEventListener("click", function () {
+    var to = ($('input[name="sendTo"]:checked') || {}).value || "dev", go = this, steps = $("#sendSteps"), res = $("#sendResult");
+    if (to === "pub" && go.dataset.confirm !== "1") { go.dataset.confirm = "1"; go.textContent = "Bütün kullanıcılara gönderilsin mi?"; setTimeout(function () { go.dataset.confirm = ""; if (!go.disabled) go.textContent = "Gönder"; }, 6000); return; }
+    go.dataset.confirm = ""; go.disabled = true; go.textContent = "Gönderiliyor…"; $$('input[name="sendTo"]').forEach(function (x) { x.disabled = true; });
+    steps.hidden = false; steps.innerHTML = ""; res.hidden = true;
+    var snapshot = JSON.parse(JSON.stringify(overrides));
+    GD_GITHUB.send(to, snapshot, $("#sendNote").value.trim(), function (step, T) {
+      $$(".send-steps li.is-now").forEach(function (li) { li.className = "is-done"; });
+      steps.insertAdjacentHTML("beforeend", '<li class="is-now">' + SEND_STEP[step] + " — " + T.label + "</li>");
+    }).then(function (reports) {
+      $$(".send-steps li.is-now").forEach(function (li) { li.className = "is-done"; });
+      var applied = 0, skipped = 0, sent = load("sentEdits", []);
+      reports.forEach(function (r, i) {
+        ["modern", "traditional"].forEach(function (reg) {
+          (r.applied[reg] || []).forEach(function (k) { if (i === 0) { applied++; sent = sent.filter(function (x) { return !(x.r === reg && x.k === k); }); sent.push({ r: reg, k: k, at: Date.now(), h: textsHash(reg) }); } });
+          if (i === 0) skipped += (r.skipped[reg] || []).length;
+        });
+      });
+      save("sentEdits", sent);
+      var dev = reports[0], pub = reports[1];
+      res.hidden = false;
+      if (!applied) {
+        res.className = "send-result is-warn";
+        res.innerHTML = "<b>Hiçbir şey gönderilmedi.</b> Değiştirdiğiniz metinler GitHub’daki dosyalarda bulunamadı; büyük olasılıkla bu metinler orada başka biri tarafından değiştirilmiş. Değişiklikleriniz bu cihazda duruyor: “Değişiklikler” listesinden bakabilir, gerekirse yeniden yazabilirsiniz.";
+        go.disabled = false; go.textContent = "Gönder"; $$('input[name="sendTo"]').forEach(function (x) { x.disabled = false; }); return;
+      }
+      res.className = "send-result is-ok";
+      res.innerHTML = "<b>Gönderildi.</b> " + applied + " değişiklik " + (pub ? "hem geliştirici deposuna hem herkese açık depoya" : "geliştirici deposuna") + " kaydedildi." +
+        (skipped ? " " + skipped + " değişiklik GitHub’daki dosyada bulunamadı (metin başka biri tarafından değiştirilmiş olabilir); bunlar bu cihazda bekliyor." : "") +
+        "<br>Metinler denetlenip " + (pub ? "birkaç dakika içinde bütün kullanıcılara ve geliştirici uygulamalarınıza" : "birkaç dakika içinde geliştirici uygulamalarınıza") + " gelecek. Yeni metinler gelince bu cihazdaki kopyalar kendiliğinden silinir." +
+        '<span class="send-links">' + (dev && dev.url ? '<a href="' + dev.url + '" target="_blank" rel="noopener">Geliştirici değişikliği</a>' : "") + (pub && pub.url ? '<a href="' + pub.url + '" target="_blank" rel="noopener">Herkese açık değişiklik</a>' : "") +
+        (dev && dev.actions ? '<a href="' + dev.actions + '" target="_blank" rel="noopener">Denetim durumu</a>' : "") + "</span>";
+      go.textContent = "Gönderildi ✓"; render();
+    }).catch(function (e) {
+      $$(".send-steps li.is-now").forEach(function (li) { li.className = "is-fail"; });
+      res.hidden = false; res.className = "send-result is-fail";
+      var fix = { notoken: "Ayarlar → Metinleri düzenle → GitHub anahtarı bölümüne bir anahtar girin.", badtoken: "Yeni bir anahtar oluşturup kaydedin.", noperm: "Anahtara bu depo için <b>Contents: Read and write</b> izni verin.", offline: "Bağlantı gelince yeniden deneyin; değişiklikleriniz bu cihazda duruyor.", conflict: "Bir dakika sonra yeniden deneyin." }[e.kind] || "Bir dakika sonra yeniden deneyin.";
+      res.innerHTML = "<b>Gönderilemedi.</b> " + esc(e.message) + " " + fix + " Hiçbir şey kaybolmadı: değişiklikler bu cihazda duruyor.";
+      go.disabled = false; go.textContent = "Yeniden dene"; $$('input[name="sendTo"]').forEach(function (x) { x.disabled = false; });
+    });
+  });
+  /* Sent changes clean themselves up: once the new texts have arrived, the old text is no longer in the files. */
+  /* Sent changes clean themselves up: when the text files have changed since sending (the update arrived) and the old text
+     no longer exists as a whole text, the copy on this device is no longer needed. */
+  function textsHash(reg) { var t = JSON.stringify(GD_TEXTS[reg] || {}), h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; }
+  function allTexts(reg) {
+    var set = {}, walk = function (v) { if (typeof v === "string") set[v.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()] = 1; else if (v && typeof v === "object") Object.keys(v).forEach(function (k) { walk(v[k]); }); };
+    walk(GD_TEXTS[reg]); return set;
+  }
+  (function cleanSent() {
+    var sent = load("sentEdits", []); if (!sent.length) return;
+    var H = { modern: textsHash("modern"), traditional: textsHash("traditional") }, S = {}, keep = [], gone = 0;
+    sent.forEach(function (x) {
+      if (!overrides[x.r] || !(x.k in overrides[x.r])) return;
+      if (x.h === H[x.r]) { keep.push(x); return; }                       // no new texts yet
+      S[x.r] = S[x.r] || allTexts(x.r);
+      if (S[x.r][x.k.replace(/\s+/g, " ").trim()]) { keep.push(x); return; }   // the old text is still used somewhere
+      delete overrides[x.r][x.k]; gone++;
+    });
+    save("sentEdits", keep); if (gone) { save("overrides", overrides); setTimeout(function () { toast(gone + " gönderilmiş değişiklik artık metinlerde; bu cihazdaki kopyaları silindi.", 5000); }, 1500); }
+  })();
   $("#editDone").addEventListener("click", function () { setEditing(false); });
   $("#editReset").addEventListener("click", function () {
     var n = Object.keys(overrides.modern || {}).length + Object.keys(overrides.traditional || {}).length;
@@ -705,6 +809,7 @@
     $("#editToggle").textContent = state.editing ? "Düzenleme modunu kapat" : "Düzenleme modunu aç";
     $("#editCount").textContent = countOverrides();
     $("#openContent").hidden = !window.gdDesktop;
+    $("#editPermanent").textContent = window.gdDesktop ? "Bu bilgisayardaki dosyalara yaz" : android ? "Bu telefondaki dosyalara yaz" : "Dosya olarak indir";
     $("#resetOriginal").hidden = !(android && android.hasChangedContent());
     $("#permanentHint").textContent = window.gdDesktop
       ? "Masaüstü uygulaması: dosyalar doğrudan değiştirilir; her kayıttan önce eski dosyalar content/yedek klasörüne kopyalanır."
@@ -746,7 +851,7 @@
       prayer: state.twoEvening ? "Akşamda iki okuma" : "Akşamda bir okuma",
       bible: n ? n + " çeviri yüklü" + (state.trans.modern.main && library[state.trans.modern.main] ? " · Çağdaş: " + library[state.trans.modern.main].name : "") : "Çeviri yüklenmedi",
       home: (load("homeStart", true) ? "Ana sayfayla açılır" : "Duayla açılır") + " · Cranmer " + (typeof GD_CRANMER !== "undefined" && GD_CRANMER.isEnabled() ? "açık" : "kapalı"),
-      upd: "Sürüm " + (typeof GD_RELEASE !== "undefined" ? GD_RELEASE.version : ""), edit: "Düzenleme modu " + (state.editing ? "açık" : "kapalı")
+      upd: "Sürüm " + (typeof GD_RELEASE !== "undefined" ? GD_RELEASE.version : ""), edit: countOverrides() ? countOverrides() + " değişiklik gönderilmeyi bekliyor" : "Bekleyen değişiklik yok"
     };
     $$("[data-sum]").forEach(function (el) { el.textContent = sum[el.dataset.sum] || ""; });
     // a live sample of the prayer text in the chosen look
@@ -784,6 +889,7 @@
     body.dataset.open = setPane;
     $$(".set-pane").forEach(function (p) { p.hidden = p.dataset.pane !== setPane; });
     $$(".set-nav__i").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.pane === setPane)); });
+    if (setPane === "edit" && window.gdTokenPerms && !$("#ghPerm").dataset.done) { $("#ghPerm").dataset.done = "1"; window.gdTokenPerms(); }
     $("#setBack").hidden = wide || !setPane;
     $("#dispTitle").textContent = !wide && setPane ? ($('.set-nav__i[data-pane="' + setPane + '"] b') || {}).textContent || "Ayarlar" : "Ayarlar";
     var sc = $("#setBody"); if (sc) sc.scrollTop = 0; var pn = $("#displaySheet .sheet__panel"); if (pn) pn.scrollTop = 0;
@@ -1220,12 +1326,22 @@
       $("#ghToken").value = ""; $("#ghTokenMsg").textContent = "Denetleniyor…";
       GD_UPDATES.checkDevTexts(updHooks, false);
       GD_UPDATES.checkDev(updHooks, true).then(function (d) {
-        $("#ghTokenMsg").textContent = d.dev === "badtoken" ? "Anahtar çalışmadı: izinleri denetleyin (gunluk-dua-gelistirici · Contents: Read-only)." : d.dev === "offline" ? "Anahtar kaydedildi; şu an depoya ulaşılamadı." :
+        $("#ghTokenMsg").textContent = d.dev === "badtoken" ? "Anahtar çalışmadı: izinleri denetleyin (gunluk-dua-gelistirici ve turkanglikan.github.io · Contents: Read and write)." : d.dev === "offline" ? "Anahtar kaydedildi; şu an depoya ulaşılamadı." :
           "Anahtar kaydedildi. Son geliştirici sürümü: " + d.latest + (d.dev === "newer" ? " — yeni!" : " (güncelsiniz).");
-        updInfo();
+        updInfo(); tokenPerms();
       });
     });
-    $("#ghTokenClear").addEventListener("click", function () { try { localStorage.removeItem("gd3.ghToken"); } catch (e) { } $("#ghTokenMsg").textContent = "Anahtar silindi."; updInfo(); });
+    function tokenPerms() {
+      var box = $("#ghPerm"); if (!box) return;
+      if (!GD_GITHUB.token()) { box.innerHTML = '<span class="gh-perm__i is-no">Anahtar yok</span>'; return; }
+      box.innerHTML = '<span class="gh-perm__i">Denetleniyor…</span>';
+      GD_GITHUB.check().then(function (p) {
+        box.innerHTML = '<span class="gh-perm__i ' + (p.dev ? "is-ok" : "is-no") + '">' + (p.dev ? "✓" : "✗") + " Geliştirici deposuna gönderebilir</span>" +
+          '<span class="gh-perm__i ' + (p.pub ? "is-ok" : "is-no") + '">' + (p.pub ? "✓" : "✗") + " Herkese yayımlayabilir</span>";
+      }).catch(function (e) { box.innerHTML = '<span class="gh-perm__i is-no">' + esc(e.message) + "</span>"; });
+    }
+    window.gdTokenPerms = tokenPerms;
+    $("#ghTokenClear").addEventListener("click", function () { try { localStorage.removeItem("gd3.ghToken"); } catch (e) { } $("#ghTokenMsg").textContent = "Anahtar silindi."; updInfo(); tokenPerms(); });
   }
   /*/EDIT*/
 

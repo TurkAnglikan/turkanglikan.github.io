@@ -991,3 +991,90 @@ body::before { display: none !important; }
 @media (max-width: 759px) { .settings .settings__body { padding-bottom: 1rem; } }
 .tr-note--link { font-size: .8em; padding: .5em .8em; border-left: 3px solid var(--glass-gold); background: color-mix(in srgb, var(--glass-gold) 7%, transparent); font-style: normal; }
 .tr-note--link a { color: var(--glass-red); }
+
+/* ═════ editing (developer build): edit bar, review list, sending to GitHub ═════ */
+.editbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; padding: .55rem 1rem; background: var(--glass-red); color: #fbf3e0;
+  box-shadow: inset 0 -2px 0 var(--glass-gold), inset 0 -3px 0 var(--glass-lead); font-size: var(--text-sm); }
+.editbar__info { display: flex; flex-direction: column; min-width: 0; }
+.editbar__info b { font-family: var(--font-book); font-size: 1.05em; letter-spacing: .03em; }
+.editbar__info span { font-family: var(--font-book); font-style: italic; opacity: .9; }
+.editbar__btns { display: flex; gap: .4rem; flex-wrap: wrap; }
+.editbar .btn { min-height: 36px; font-family: var(--font-book); }
+.editbar .btn.ghost { color: #fbf3e0; border-color: rgb(251 243 224 / .55); background: rgb(0 0 0 / .12); }
+.editbar .btn:not(.ghost) { background: #fbf3e0; color: var(--glass-red); box-shadow: inset 0 0 0 2px var(--glass-gold); font-weight: 600; }
+.editbar__n { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; margin-left: .35em; padding: 0 .3em; border-radius: 1em; background: rgb(0 0 0 / .25); font-size: .85em; }
+.editbar.has-edits .editbar__n { background: var(--glass-gold); color: var(--glass-lead); }
+.editbar:not(.has-edits) #editSendBar { opacity: .55; }
+[contenteditable="true"] { outline: 1px dashed color-mix(in srgb, var(--glass-gold) 70%, transparent); outline-offset: 3px; border-radius: 2px; cursor: text; transition: background .15s; }
+[contenteditable="true"]:hover { background: color-mix(in srgb, var(--glass-gold) 10%, transparent); }
+[contenteditable="true"]:focus { outline: 2px solid var(--glass-red); background: color-mix(in srgb, var(--glass-gold) 14%, var(--paper)); }
+.edited { box-shadow: inset 3px 0 0 var(--glass-gold); background: color-mix(in srgb, var(--glass-gold) 9%, transparent); }
+.dev-hint { margin: .45rem 0 .1rem; font-family: var(--font-book); font-style: italic; font-size: .88em; color: var(--ink-soft); }
+.dev-sub { margin: .9rem 0 .2rem; font-family: var(--font-book); font-size: .95em; }
+.gh-perm { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 .1rem; }
+.gh-perm__i { font-family: var(--font-book); font-size: .82em; padding: .2em .7em; border-radius: 1em; border: 1px solid var(--rule); color: var(--ink-soft); }
+.gh-perm__i.is-ok { border-color: color-mix(in srgb, var(--season-green) 60%, var(--rule)); color: color-mix(in srgb, var(--season-green) 85%, var(--ink)); background: color-mix(in srgb, var(--season-green) 8%, var(--paper)); }
+.gh-perm__i.is-no { border-color: color-mix(in srgb, var(--glass-red) 45%, var(--rule)); color: var(--glass-red); }
+/* review and send dialogs: the settings frame, narrower */
+.dev-sheet.sheet__panel.settings { max-width: 40rem; width: min(40rem, 94vw); height: auto; max-height: 88vh; }
+@media (min-width: 760px) { .dev-sheet .settings__body { display: block; } }
+.dev-sheet__foot { justify-content: flex-end; margin: 1rem 0 .4rem; }
+.edit-list { list-style: none; margin: .6rem 0; padding: 0; display: grid; gap: .55rem; }
+.edit-item { padding: .6rem .8rem; border: 1px solid color-mix(in srgb, var(--glass-gold) 45%, var(--rule)); border-left: 4px solid var(--glass-red); border-radius: 2px 4px 4px 2px; background: var(--paper); }
+.edit-item__h { display: flex; align-items: center; gap: .5rem; margin-bottom: .3rem; }
+.edit-item__f { font-family: var(--font-ui); font-size: .68em; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+.edit-item__s { font-family: var(--font-book); font-style: italic; font-size: .78em; color: color-mix(in srgb, var(--season-green) 85%, var(--ink)); }
+.edit-item__h .btn { margin-left: auto; min-height: 30px; }
+.edit-item__o { margin: 0; font-family: var(--font-book); font-size: .9em; color: var(--ink-faint); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--glass-red) 60%, transparent); }
+.edit-item__n { margin: .2em 0 0; font-family: var(--font-book); font-size: .98em; color: var(--ink); }
+.send-sum { font-family: var(--font-book); font-size: 1.05em; margin: .2rem 0 .8rem; }
+.send-to { border: 0; padding: 0; margin: 0 0 .8rem; display: grid; gap: .5rem; }
+.send-to legend { font-family: var(--font-book); font-weight: 600; margin-bottom: .4rem; }
+.send-opt { display: flex; gap: .7rem; align-items: flex-start; padding: .65rem .8rem; border: 1px solid color-mix(in srgb, var(--glass-gold) 45%, var(--rule)); border-radius: 4px; cursor: pointer; background: var(--paper); }
+.send-opt:has(input:checked) { border-color: var(--glass-red); box-shadow: inset 3px 0 0 var(--glass-red); background: color-mix(in srgb, var(--glass-red) 5%, var(--paper)); }
+.send-opt input { accent-color: var(--glass-red); margin-top: .25em; }
+.send-opt b { display: block; font-family: var(--font-book); }
+.send-opt small { display: block; font-family: var(--font-book); font-style: italic; color: var(--ink-soft); font-size: .86em; line-height: 1.4; }
+.send-note { display: flex; flex-direction: column; gap: .3rem; font-family: var(--font-book); font-size: .95em; }
+.send-note small { color: var(--ink-faint); font-style: italic; }
+.send-note input { font: inherit; font-size: 16px; padding: .45rem .6rem; border: 1px solid color-mix(in srgb, var(--glass-gold) 55%, var(--rule)); border-radius: 4px; background: var(--paper-raised); color: var(--ink); }
+.send-steps { margin: .9rem 0 .2rem; padding-left: 1.4rem; font-family: var(--font-book); font-size: .92em; color: var(--ink-soft); }
+.send-steps li { margin: .2em 0; }
+.send-steps li.is-now::marker { color: var(--glass-gold); } .send-steps li.is-now { color: var(--ink); }
+.send-steps li.is-done::marker { content: "✓  "; color: color-mix(in srgb, var(--season-green) 85%, var(--ink)); }
+.send-steps li.is-fail::marker { content: "✗  "; color: var(--glass-red); } .send-steps li.is-fail { color: var(--glass-red); }
+.send-result { margin: .8rem 0 .2rem; padding: .7rem .9rem; border-radius: 4px; font-family: var(--font-book); font-size: .92em; line-height: 1.5; }
+.send-result.is-ok { background: color-mix(in srgb, var(--season-green) 9%, var(--paper)); border-left: 4px solid var(--season-green); }
+.send-result.is-fail { background: color-mix(in srgb, var(--glass-red) 7%, var(--paper)); border-left: 4px solid var(--glass-red); }
+.send-result.is-warn { background: color-mix(in srgb, var(--glass-gold) 10%, var(--paper)); border-left: 4px solid var(--glass-gold); }
+.send-links { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .4rem; }
+.send-links a { color: var(--glass-red); }
+
+/* ═════ header in the book's dress: parchment with the page frame's red-and-gold band along its foot ═════ */
+.app-header { background: color-mix(in srgb, var(--paper) 94%, transparent); border-bottom: 0; box-shadow: 0 6px 16px rgb(0 0 0 / .22); }
+.app-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 7px; pointer-events: none;
+  background: linear-gradient(var(--glass-lead) 0 1px, var(--glass-red) 1px 6px, var(--glass-lead) 6px 7px); }
+.app-header::before { content: ""; position: absolute; left: 0; right: 0; bottom: -4.6px; height: 0; border-top: 2.2px dashed var(--glass-gold); z-index: 1; pointer-events: none; }
+.wordmark__logo { width: 48px; height: 48px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .3)); }
+.wordmark__title { font-family: "Grenze Gotisch", var(--font-book); font-weight: 600; font-variant-caps: normal; letter-spacing: .01em; font-size: 1.75rem; color: var(--glass-red); line-height: .9; }
+.wordmark__subtitle { font-family: var(--font-book); font-size: .78rem; color: var(--ink-soft); margin-top: .18rem; }
+.reg { border: 1px solid color-mix(in srgb, var(--glass-gold) 60%, var(--rule)); border-radius: 6px; padding: 2px; background: var(--paper); box-shadow: inset 0 1px 2px rgb(0 0 0 / .06); }
+.reg button { border-radius: 4px; font-family: var(--font-book); font-size: .95rem; color: var(--ink-soft); min-height: 34px; padding: .3rem .9rem; letter-spacing: .02em; }
+.reg button[aria-pressed="true"] { background: var(--glass-red); color: #fff; box-shadow: inset 0 0 0 2px var(--glass-gold), inset 0 0 0 3px var(--glass-lead); }
+.header-action { color: var(--ink); border-radius: 6px; }
+.header-action svg { color: var(--glass-red); }
+.header-action .glyph { color: var(--glass-red); font-weight: 600; }
+.header-action__label { font-family: var(--font-book); font-size: .95rem; letter-spacing: .02em; }
+.header-action:hover { background: color-mix(in srgb, var(--glass-gold) 12%, transparent); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glass-gold) 50%, transparent); }
+.bar { gap: var(--space-2); }
+@media (max-width: 520px) {
+  .wordmark__logo { width: 40px; height: 40px; }
+  .wordmark__title { font-size: 1.55rem; }
+  .reg button { font-size: .95rem; }
+}
+:root[data-theme="dark"] .app-header { background: color-mix(in srgb, var(--paper) 96%, transparent); }
+/* office tabs to match: book type, the chosen one underlined in red glass with a gold thread */
+.office-tabs { border-bottom: 1px solid color-mix(in srgb, var(--glass-gold) 45%, var(--rule)); }
+.office-tab { font-family: var(--font-book); font-size: .98rem; letter-spacing: .02em; }
+.office-tab[aria-current="true"] { color: var(--glass-red); font-weight: 600; }
+.office-tab[aria-current="true"]::after { left: 14%; right: 14%; height: 4px; bottom: -2px; border-radius: 1px; background: var(--glass-red); box-shadow: inset 0 1.5px 0 var(--glass-gold), 0 0 0 1px var(--glass-lead); }

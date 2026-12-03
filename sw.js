@@ -31,6 +31,7 @@ var FILES = [
   "js/bible-import.js",
   "js/import-pdf.js",
   "js/apply-overrides.js",
+  "js/github-send.js",
   "js/release.js",
   "js/updates.js",
   "js/ornaments.js",

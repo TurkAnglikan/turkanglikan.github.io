@@ -53,8 +53,12 @@
   </div>
 <!--EDIT-->
   <div class="editbar" id="editbar" hidden>
-    <span>Düzenleme açık: metne tıklayıp değiştirin. Değişiklikler önce bu cihazda saklanır.</span>
-    <span class="editbar__btns"><button type="button" class="btn small ghost" data-permanent>Kalıcı yap</button> <button type="button" class="btn small" id="editDone">Bitti</button></span>
+    <span class="editbar__info"><b>Düzenleme modu</b><span>Bir metne dokunun, değiştirin; bitirmek için Enter’a basın ya da başka yere dokunun.</span></span>
+    <span class="editbar__btns">
+      <button type="button" class="btn small ghost" id="editReview">Değişiklikler <b class="editbar__n" id="editBadge">0</b></button>
+      <button type="button" class="btn small" id="editSendBar">GitHub’a gönder</button>
+      <button type="button" class="btn small ghost" id="editDone">Bitti</button>
+    </span>
   </div>
 <!--/EDIT-->
 </header>
@@ -259,39 +263,48 @@
       <h3 class="set-pane__t" id="paneEdit">Metinleri düzenle</h3>
 
       <div class="dev-block">
-        <h4 class="dev-block__t"><span class="dev-block__n">1</span>Bu cihazda düzenle <small>Değişiklik: <b id="editCountShort">0</b></small></h4>
-    <div class="row-btns">
-      <button type="button" class="btn" id="editToggle">Düzenleme modunu aç</button>
-      <button type="button" class="btn" data-permanent id="editPermanent">Kalıcı yap</button>
-      <button type="button" class="btn ghost" id="openContent" hidden>Metin dosyalarını aç</button>
-      <button type="button" class="btn ghost" id="resetOriginal" hidden>Orijinal metinlere dön</button>
-      <button type="button" class="btn ghost" id="editExport">Dışa aktar</button>
-      <label class="btn ghost">İçe aktar<input type="file" id="editImport" accept=".json,application/json" hidden></label>
-      <button type="button" class="btn ghost" id="editReset">Tümünü sıfırla</button>
-    </div>
-    <p class="sheet__intro" id="editMsg" role="status"></p>
-        <details class="dev-more"><summary>Nasıl çalışır?</summary><p>Düzenleme modunda duanın herhangi bir metnine tıklayıp değiştirebilirsiniz. Değişiklikler önce bu cihazda, ayrı olarak saklanır (<b id="editCount">0</b> değişiklik). <b>Kalıcı yap</b> onları uygulamanın metin dosyalarına (<code>content/modern.js</code>, <code>content/traditional.js</code>) yazar; böylece uygulamanın kopyasını alan herkes yeni metni görür.</p>    <p id="permanentHint"></p></details>
+        <h4 class="dev-block__t"><span class="dev-block__n">1</span>Düzenle <small>Bu cihazda bekleyen: <b id="editCountShort">0</b></small></h4>
+        <div class="row-btns"><button type="button" class="btn" id="editToggle">Düzenleme modunu aç</button><button type="button" class="btn ghost" id="editReviewSet">Değişiklikleri gör</button></div>
+        <p class="dev-hint">Düzenleme modunda dua sayfasındaki her metin değiştirilebilir. Değişiklikler gönderilene kadar yalnız bu cihazda durur.</p>
       </div>
       <div class="dev-block">
-        <h4 class="dev-block__t"><span class="dev-block__n">2</span>GitHub'a gönder</h4>
-    <div class="publish-card">
+        <h4 class="dev-block__t"><span class="dev-block__n">2</span>Gönder</h4>
+        <div class="row-btns"><button type="button" class="btn" id="editSendSet">GitHub’a gönder…</button></div>
+        <p class="dev-hint">Değişiklikler GitHub’daki metin dosyalarına doğrudan yazılır; dosya indirip yüklemeniz gerekmez. Önce geliştirici sürümüne gönderip deneyin, sonra herkese yayımlayın.</p>
+        <p class="sheet__intro" id="editMsg" role="status"></p>
+        <details class="dev-more"><summary>Başka yollar: dosyaya kaydet, dışa aktar, sıfırla</summary>
+          <div class="row-btns">
+            <button type="button" class="btn ghost" data-permanent id="editPermanent">Kalıcı yap</button>
+            <button type="button" class="btn ghost" id="openContent" hidden>Metin dosyalarını aç</button>
+            <button type="button" class="btn ghost" id="resetOriginal" hidden>Orijinal metinlere dön</button>
+            <button type="button" class="btn ghost" id="editExport">Dışa aktar</button>
+            <label class="btn ghost">İçe aktar<input type="file" id="editImport" accept=".json,application/json" hidden></label>
+            <button type="button" class="btn ghost" id="editReset">Tümünü sıfırla</button>
+          </div>
+          <p id="permanentHint"></p>
+          <p>Düzenleme modunda duanın herhangi bir metnine tıklayıp değiştirebilirsiniz. Değişiklikler önce bu cihazda, ayrı olarak saklanır (<b id="editCount">0</b> değişiklik). <b>Kalıcı yap</b> onları uygulamanın metin dosyalarına (<code>content/modern.js</code>, <code>content/traditional.js</code>) yazar; böylece uygulamanın kopyasını alan herkes yeni metni görür.</p>    <p id="permanentHint"></p>
+          <h5 class="dev-sub">El ile yükleme (GitHub sayfasından)</h5>
+          <div class="publish-card">
       <a class="btn" href="https://github.com/TurkAnglikan/gunluk-dua-gelistirici/upload/kaynak/content" target="_blank" rel="noopener">Geliştirici deposuna gönder</a>
       <p><b>Yalnız sizin için.</b> Dosyalar gizli <code>gunluk-dua-gelistirici</code> deposuna gider.</p>
-    </div>
-    <div class="publish-card">
+    </div><div class="publish-card">
       <a class="btn" href="https://github.com/TurkAnglikan/turkanglikan.github.io/upload/main/content" target="_blank" rel="noopener">Herkese yayımla</a>
       <p><b>Bütün kullanıcılar için.</b> Dosyalar herkese açık <code>turkanglikan.github.io</code> deposuna gider.</p>
     </div>
-    <div class="row-btns"><a class="btn ghost" href="https://github.com/TurkAnglikan/gunluk-dua-gelistirici/actions" target="_blank" rel="noopener">Geliştirici yapım durumu</a><a class="btn ghost" href="https://github.com/TurkAnglikan/turkanglikan.github.io/actions" target="_blank" rel="noopener">Yayın durumu</a></div>
-        <details class="dev-more"><summary>Nasıl çalışır?</summary><p><b>Yalnız sizin için.</b> GitHub birkaç dakika içinde metinleri denetler, geliştirici metin güncellemesini hazırlar ve Windows geliştirici kurulumunu yeniden oluşturur. Bilgisayarınızdaki ve telefonunuzdaki geliştirici uygulamaları yeni metinleri bir sonraki açılışta (ya da <i>Güncellemeleri denetle</i> deyince) kendiliğinden alır ve kendi metin dosyalarına kaydeder. Kullanıcılar hiçbir şey görmez; denemek için güvenli yer burasıdır.</p><p><b>Bütün kullanıcılar için.</b> Birkaç dakika içinde web sitesi yenilenir ve kullanıcıların web, Windows, Linux ve Android uygulamaları yeni metinleri bir sonraki açılışta kendiliğinden alır; kimsenin yeniden kurması gerekmez. Metin denetimden geçmezse site eski hâliyle kalır ve kullanıcılara bir şey gitmez. Önce geliştirici deposunda deneyip beğendiğiniz metinleri buradan yayımlamanız önerilir.</p><p>Önce <b>Kalıcı yap</b> deyin, sonra <i>Metin dosyalarını aç</i> ile <code>modern.js</code> ve <code>traditional.js</code> dosyalarını bulun. İki düğmeden hangisine bastığınıza göre metinler ya yalnız size ya da herkese gider. Her iki düğme de GitHub'ın yükleme sayfasını açar: iki dosyayı sayfaya sürükleyin ve <i>Commit changes</i> deyin. (Bunu bilgisayardan yapın; telefondaki geliştirici uygulaması yeni metinleri kendisi alır.)</p></details>
+          <p><b>Yalnız sizin için.</b> GitHub birkaç dakika içinde metinleri denetler, geliştirici metin güncellemesini hazırlar ve Windows geliştirici kurulumunu yeniden oluşturur. Bilgisayarınızdaki ve telefonunuzdaki geliştirici uygulamaları yeni metinleri bir sonraki açılışta (ya da <i>Güncellemeleri denetle</i> deyince) kendiliğinden alır ve kendi metin dosyalarına kaydeder. Kullanıcılar hiçbir şey görmez; denemek için güvenli yer burasıdır.</p><p><b>Bütün kullanıcılar için.</b> Birkaç dakika içinde web sitesi yenilenir ve kullanıcıların web, Windows, Linux ve Android uygulamaları yeni metinleri bir sonraki açılışta kendiliğinden alır; kimsenin yeniden kurması gerekmez. Metin denetimden geçmezse site eski hâliyle kalır ve kullanıcılara bir şey gitmez. Önce geliştirici deposunda deneyip beğendiğiniz metinleri buradan yayımlamanız önerilir.</p><p>Önce <b>Kalıcı yap</b> deyin, sonra <i>Metin dosyalarını aç</i> ile <code>modern.js</code> ve <code>traditional.js</code> dosyalarını bulun. İki düğmeden hangisine bastığınıza göre metinler ya yalnız size ya da herkese gider. Her iki düğme de GitHub'ın yükleme sayfasını açar: iki dosyayı sayfaya sürükleyin ve <i>Commit changes</i> deyin. (Bunu bilgisayardan yapın; telefondaki geliştirici uygulaması yeni metinleri kendisi alır.)</p>
+        </details>
+        <div class="row-btns"><a class="btn ghost" href="https://github.com/TurkAnglikan/gunluk-dua-gelistirici/actions" target="_blank" rel="noopener">Geliştirici yapım durumu</a><a class="btn ghost" href="https://github.com/TurkAnglikan/turkanglikan.github.io/actions" target="_blank" rel="noopener">Yayın durumu</a></div>
       </div>
       <div class="dev-block">
-        <h4 class="dev-block__t"><span class="dev-block__n">3</span>Geliştirici güncellemeleri</h4>
-    <div class="row-btns"><input type="password" id="ghToken" class="dev-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="ghTokenSave">Kaydet</button><button type="button" class="btn ghost" id="ghTokenClear">Sil</button></div>
-    <p class="sheet__intro" id="ghTokenMsg" role="status"></p>
-        <details class="dev-more"><summary>GitHub anahtarı nasıl alınır?</summary><p>Bu sürüm bütün güncellemelerini — hem yeni metinleri hem yeni program sürümlerini — yalnız sizin görebildiğiniz gizli <b>gunluk-dua-gelistirici</b> deposundan alır; herkese açık depodaki kullanıcı güncellemeleri ona gelmez. Bunun için her cihazda bir kez, yalnız okuma izni olan bir GitHub anahtarı girin: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a> → <i>Repository access: Only select repositories → gunluk-dua-gelistirici</i> → <i>Permissions: Contents → Read-only</i>. Anahtar yalnız bu cihazda saklanır.</p></details>
+        <h4 class="dev-block__t"><span class="dev-block__n">3</span>GitHub anahtarı</h4>
+        <div class="row-btns"><input type="password" id="ghToken" class="dev-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="ghTokenSave">Kaydet</button><button type="button" class="btn ghost" id="ghTokenClear">Sil</button></div>
+        <div class="gh-perm" id="ghPerm"></div>
+        <p class="sheet__intro" id="ghTokenMsg" role="status"></p>
+        <details class="dev-more"><summary>Anahtar nasıl alınır?</summary>
+          <p>GitHub’da <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings → Developer settings → Fine-grained tokens → Generate new token</a>. <b>Repository access</b>: <i>Only select repositories</i> → <code>gunluk-dua-gelistirici</code> ve <code>turkanglikan.github.io</code>. <b>Permissions → Contents: Read and write</b>. Bu tek anahtar hem geliştirici güncellemelerini almaya hem metinleri göndermeye yeter. Anahtar yalnız bu cihazda saklanır.</p>
+          <p>Bu sürüm bütün güncellemelerini — hem yeni metinleri hem yeni program sürümlerini — yalnız sizin görebildiğiniz gizli <b>gunluk-dua-gelistirici</b> deposundan alır; herkese açık depodaki kullanıcı güncellemeleri ona gelmez. Bunun için her cihazda bir kez, yalnız okuma izni olan bir GitHub anahtarı girin: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a> → <i>Repository access: Only select repositories → gunluk-dua-gelistirici</i> → <i>Permissions: Contents → Read-only</i>. Anahtar yalnız bu cihazda saklanır.</p>
+        </details>
       </div>
-
     </section>
 <!--/EDIT-->
 
@@ -300,6 +313,34 @@
   </div>
 </div>
 
+<!--EDIT-->
+<div class="sheet" id="reviewSheet" hidden>
+  <div class="sheet__panel settings dev-sheet" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+    <div class="sheet__head"><h2 id="reviewTitle">Değişiklikler</h2><button type="button" class="day-line__step" data-close aria-label="Kapat">×</button></div>
+    <div class="settings__body">
+      <p class="sheet__intro" id="reviewIntro"></p>
+      <ol class="edit-list" id="editList"></ol>
+      <div class="row-btns dev-sheet__foot"><button type="button" class="btn" id="reviewSend">GitHub’a gönder…</button><button type="button" class="btn ghost" data-close>Kapat</button></div>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="sendSheet" hidden>
+  <div class="sheet__panel settings dev-sheet" role="dialog" aria-modal="true" aria-labelledby="sendTitle">
+    <div class="sheet__head"><h2 id="sendTitle">GitHub’a gönder</h2><button type="button" class="day-line__step" data-close aria-label="Kapat">×</button></div>
+    <div class="settings__body">
+      <p class="send-sum" id="sendSum"></p>
+      <fieldset class="send-to"><legend>Nereye?</legend>
+        <label class="send-opt"><input type="radio" name="sendTo" value="dev" checked><span><b>Geliştirici sürümü</b><small>Yalnız sizin geliştirici uygulamalarınız. Metinler denetlenir ve birkaç dakika içinde gelir. Önce burada deneyin.</small></span></label>
+        <label class="send-opt"><input type="radio" name="sendTo" value="pub"><span><b>Herkese yayımla</b><small>Bütün kullanıcılar. Geliştirici sürümüne de aynı anda gider, böylece geliştirici sürümü hiçbir zaman geride kalmaz.</small></span></label>
+      </fieldset>
+      <label class="send-note">Kısa açıklama <small>(isteğe bağlı, GitHub’da görünür)</small><input type="text" id="sendNote" maxlength="120" placeholder="ör. Gece Duası’ndaki yazım düzeltmeleri"></label>
+      <ol class="send-steps" id="sendSteps" hidden></ol>
+      <div class="send-result" id="sendResult" hidden></div>
+      <div class="row-btns dev-sheet__foot"><button type="button" class="btn" id="sendGo">Gönder</button><button type="button" class="btn ghost" data-close>Vazgeç</button></div>
+    </div>
+  </div>
+</div>
+<!--/EDIT-->
 <!-- Upload a translation -->
 <!-- The day's collect as a card to share -->
 <div class="sheet" id="shareSheet" hidden>
@@ -366,7 +407,7 @@
 <script src="js/import-modules.js"></script>
 <script src="js/share-card.js"></script>
 <script src="js/chant.js"></script>
-<!--EDIT--><script src="js/apply-overrides.js"></script><!--/EDIT-->
+<!--EDIT--><script src="js/apply-overrides.js"></script><script src="js/github-send.js"></script><!--/EDIT-->
 <script src="js/office-modern.js"></script>
 <script src="js/office-traditional.js"></script>
 <script src="js/ornaments.js"></script>
