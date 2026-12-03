@@ -8,6 +8,57 @@ What changed in each version. Developer versions (`-gelistirme.N`) reach the dev
 version together when the owner says so. The newest section goes at the top; the GitHub release notes are taken from this
 file automatically.
 
+## 3.5.7
+
+- **Yeni Ayarlar sayfası:** ayarlar bölümlere ayrıldı (Görünüm, Dualar, Kutsal Kitap, Ana sayfa ve rehber,
+  Güncellemeler); her bölümün yanında o anki ayarların kısa özeti. Bilgisayarda liste solda, açık bölüm sağda;
+  telefonda önce liste, sonra geri okuyla tam ekran bölüm. Uygulamanın vitray üslubunda: kırmızı-altın çerçeve, cam
+  madalyonlar, kırmızı-altın düğmeler. Görünüm bölümünde ayarlar değiştikçe güncellenen örnek metin ve "varsayılana
+  döndür" düğmesi.
+- **Bölümlere göre Kutsal Kitap çevirileri:** Çağdaş ve Geleneksel için ana çevirinin yanında Mezmurlar, Kantikalar,
+  Eski Antlaşma, Deuterokanonik kitaplar, İnciller ve Yeni Antlaşma'nın geri kalanı için ayrı çeviri seçilebilir; her
+  seçimin altında çevirinin o bölümün ne kadarını içerdiği yazar. Önceki seçimleriniz kendiliğinden aktarıldı.
+- **Seçilen çeviride kitap yoksa:** "Başka çeviriden tamamla" (varsayılan; okumanın altında hangi çeviriden geldiğini
+  söyleyen kısa bir not çıkar) ya da "Bağlantı göster".
+- **Çeviri kartları:** her yüklü çeviri için Eski/Yeni Antlaşma ve Deuterokanonik kitaplar çubukları, nerede
+  kullanıldığı, telif satırı ve "Örnek göster" (Mezmur 23 ve Yuhanna 3:16).
+- **Yeni başlık:** üst çubuk dua sayfasının kırmızı-altın vitray şeridiyle bitiyor; "Günlük Dua" uygulamanın başlık
+  yazısıyla, seçili dil biçimi kırmızı camda. Sabah/Öğle/Akşam/Gece sekmeleri de aynı üslupta.
+
+Yalnız geliştirici sürümünde:
+- **Metin düzenleme yenilendi:** düzenleme çubuğunda bekleyen değişiklik sayısı; "Değişiklikler" listesinde her
+  değişiklik eski ve yeni hâliyle, tek tek geri alınabilir; ana sayfadan düzenleme açılınca dualar açılır.
+- **Metinler GitHub'a doğrudan gönderilir:** dosya indirip elle yüklemek gerekmez. "Geliştirici sürümü" ya da "Herkese
+  yayımla" (önce geliştirici deposuna, sonra herkese açık depoya). Değişiklikler GitHub'daki en güncel dosyalara
+  uygulanır, iki dosya tek bir değişiklikte gider; adım adım ilerleme, sonuç bağlantıları ve anlaşılır hata iletileri.
+  Gönderilen değişiklikler, yeni metinler gelince cihazdan kendiliğinden silinir. Bunun için okuma ve yazma izni olan
+  bir GitHub anahtarı gerekir (Ayarlar → Metinleri düzenle → GitHub anahtarı).
+
+- **New Settings page:** settings are split into sections (Appearance, Prayers, Bible, Home page and guide, Updates),
+  each with a short summary of its current settings. On computers the list is on the left and the open section on the
+  right; on phones the list comes first, then a full-screen section with a back arrow. In the app's stained-glass style:
+  red-and-gold frame, glass roundels, red-and-gold controls. The Appearance section has a live sample text and a
+  "reset to default" button.
+- **Bible translations per section:** besides the main translation, Çağdaş and Geleneksel can each use a separate
+  translation for the Psalms, Canticles, Old Testament, Deuterocanonical books, Gospels and the rest of the New
+  Testament; under each choice the app shows how much of that section the translation contains. Earlier choices carry
+  over automatically.
+- **When the chosen translation lacks a book:** "Fill from another translation" (default; a short note under the
+  reading says which translation it came from) or "Show a link".
+- **Translation cards:** for each installed translation, bars for the Old and New Testament and the Deuterocanonical
+  books, where it is used, its copyright line and "Show a sample" (Psalm 23 and John 3:16).
+- **New header:** the top bar ends in the prayer page's red-and-gold stained-glass band; "Günlük Dua" in the app's title
+  lettering, the chosen form in red glass. The Sabah/Öğle/Akşam/Gece tabs match.
+
+Developer build only:
+- **Text editing renewed:** the edit bar shows how many changes are waiting; the "Changes" list shows each change old
+  and new, with undo for each; turning on editing from the home page opens the prayers.
+- **Texts are sent straight to GitHub:** no more downloading and uploading files by hand. "Developer build" or "Publish
+  to everyone" (developer repository first, then the public one). Changes are applied to the latest files on GitHub and
+  both files go in one change; step-by-step progress, result links and clear error messages. Sent changes clear
+  themselves from the device once the new texts arrive. Needs a GitHub key with read and write access (Settings →
+  Metinleri düzenle → GitHub anahtarı).
+
 ## 3.5.6
 
 - **Duvar kâğıdı sahneleri düzeltildi:** Mesih'in Doğuşu'nda öküz ve eşek artık bütün (önceden yalnız başları vardı) ve
