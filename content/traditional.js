@@ -81,7 +81,7 @@ GD_TEXTS.traditional = {
     "Ey Allah, kusurlarını itiraf edenleri esirge.",
     "Tövbe edenleri, Rabbimiz Mesih İsa'da insanlara bildirdiğin vaitlerine göre eski hallerine iade eyle.",
     "Ve ey pek merhametli Baba, O'nun hatırı için ihsan eyle ki,",
-    "bundan sonra takva ile, doğruluk ile ve ağır başlılıkla yaşıyalım;",
+    "bundan sonra takva ile, doğruluk ile ve ağır başlılık ile yaşıyalım;",
     "Senin mukaddes isminin izzeti için. Âmin."
   ],
 
