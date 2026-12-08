@@ -1,0 +1,47 @@
+# Keeps the download links that older apps know (github.com/TurkAnglikan/turkanglikan.github.io/releases/latest/download/…)
+# working: copies the newest files from https://indir.turkanglikan.org/latest/ into a release of this repository.
+name: İndirmeleri yansıt
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # older apps ask this address for new prayer texts: keep guncelleme/ the same as on turkanglikan.org
+      - name: Metin güncellemeleri
+        run: |
+          UA="Mozilla/5.0 (compatible; TurkAnglikanMirror/1.0)"
+          curl -sf -A "$UA" "https://turkanglikan.org/guncelleme/latest.json?t=$(date +%s)" -o /tmp/latest.json
+          T=$(jq -r .texts /tmp/latest.json); echo "$T" | grep -Eq '^[A-Za-z0-9._-]+\.json$'
+          [ -f "guncelleme/$T" ] || curl -sf -A "$UA" "https://turkanglikan.org/guncelleme/$T" -o "guncelleme/$T"
+          cp /tmp/latest.json guncelleme/latest.json
+          ls guncelleme/texts-*.json | grep -v "$T" | xargs -r git rm -q
+          git add guncelleme
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Metinler: turkanglikan.org ile aynı"
+            git push -q
+          fi
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          UA="Mozilla/5.0 (compatible; TurkAnglikanMirror/1.0)"
+          V=$(curl -sf -A "$UA" "https://turkanglikan.org/guncelleme/latest.json?t=$(date +%s)" | jq -r .app)
+          [ -n "$V" ] && [ "$V" != null ] || { echo "version not found"; exit 1; }
+          if gh release view "v$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "v$V already mirrored"; exit 0; fi
+          mkdir /tmp/dl && cd /tmp/dl
+          for f in GunlukDua-Windows-Kurulum.exe GunlukDua-Windows-tasinabilir.zip GunlukDua-Android.apk GunlukDua-Linux.tar.gz GunlukDua.html; do
+            curl -sfL -A "$UA" -o "$f" "https://indir.turkanglikan.org/v$V/$f" || echo "missing $f"; done
+          ls -la
+          [ -f GunlukDua-Android.apk ] || { echo "files not there yet"; exit 0; }
+          printf 'Ortak Dua Kitabı %s — yeni adres: https://turkanglikan.org/ortak-dua-kitabi/#indir\n\nBu sürüm, eski uygulamaların bildiği indirme bağlantıları çalışsın diye buraya kopyalanmıştır.\n' "$V" > /tmp/notes.md
+          gh release create "v$V" ./* -R "$GITHUB_REPOSITORY" --title "Ortak Dua Kitabı $V" --notes-file /tmp/notes.md --latest
