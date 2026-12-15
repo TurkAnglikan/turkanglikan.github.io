@@ -1,22 +1,22 @@
 {
-  "app": "3.8.5",
+  "app": "3.8.13",
   "schema": 1,
-  "id": "1477f969a9e6",
-  "time": "2026-12-08T13:43:16.000Z",
-  "texts": "texts-1477f969a9e6.json",
+  "id": "6cb27181adaf",
+  "time": "2026-12-14T19:59:59.000Z",
+  "texts": "texts-6cb27181adaf.json",
   "download": "https://turkanglikan.org/ortak-dua-kitabi/indir/",
   "release": "https://github.com/TurkAnglikan/turkanglikan.org/releases/latest",
   "update": {
     "android": {
-      "version": "3.8.5",
-      "pack": "https://indir.turkanglikan.org/v3.8.5/paket-android.gdpk",
-      "sig": "https://indir.turkanglikan.org/v3.8.5/paket-android.gdpk.sig",
+      "version": "3.8.13",
+      "pack": "https://indir.turkanglikan.org/v3.8.13/paket-android.gdpk",
+      "sig": "https://indir.turkanglikan.org/v3.8.13/paket-android.gdpk.sig",
       "native": 1
     },
     "windows": {
-      "version": "3.8.5",
-      "exe": "https://indir.turkanglikan.org/v3.8.5/GunlukDua-Windows-Kurulum.exe",
-      "sig": "https://indir.turkanglikan.org/v3.8.5/GunlukDua-Windows-Kurulum.exe.sig"
+      "version": "3.8.13",
+      "exe": "https://indir.turkanglikan.org/v3.8.13/GunlukDua-Windows-Kurulum.exe",
+      "sig": "https://indir.turkanglikan.org/v3.8.13/GunlukDua-Windows-Kurulum.exe.sig"
     }
   }
 }
