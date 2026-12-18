@@ -1,5 +1,5 @@
 {
-  "app": "3.8.20",
+  "app": "3.8.22",
   "schema": 1,
   "id": "927b7e8d9e4f",
   "time": "2026-12-16T23:35:48.000Z",
@@ -8,22 +8,22 @@
   "release": "https://github.com/TurkAnglikan/turkanglikan.org/releases/latest",
   "update": {
     "android": {
-      "version": "3.8.20",
-      "pack": "https://indir.turkanglikan.org/v3.8.20/paket-android.gdpk",
-      "sig": "https://indir.turkanglikan.org/v3.8.20/paket-android.gdpk.sig",
+      "version": "3.8.22",
+      "pack": "https://indir.turkanglikan.org/v3.8.22/paket-android.gdpk",
+      "sig": "https://indir.turkanglikan.org/v3.8.22/paket-android.gdpk.sig",
       "native": 1,
-      "files": "https://indir.turkanglikan.org/v3.8.20/paket-android.json",
-      "filesSig": "https://indir.turkanglikan.org/v3.8.20/paket-android.json.sig",
-      "apk": "https://indir.turkanglikan.org/v3.8.20/GunlukDua-Android.apk",
-      "apkSig": "https://indir.turkanglikan.org/v3.8.20/GunlukDua-Android.apk.sig"
+      "files": "https://indir.turkanglikan.org/v3.8.22/paket-android.json",
+      "filesSig": "https://indir.turkanglikan.org/v3.8.22/paket-android.json.sig",
+      "apk": "https://indir.turkanglikan.org/v3.8.22/GunlukDua-Android.apk",
+      "apkSig": "https://indir.turkanglikan.org/v3.8.22/GunlukDua-Android.apk.sig"
     },
     "windows": {
-      "version": "3.8.20",
-      "exe": "https://indir.turkanglikan.org/v3.8.20/GunlukDua-Windows-Kurulum.exe",
-      "sig": "https://indir.turkanglikan.org/v3.8.20/GunlukDua-Windows-Kurulum.exe.sig",
-      "pack": "https://indir.turkanglikan.org/v3.8.20/paket-windows.gdpk",
-      "files": "https://indir.turkanglikan.org/v3.8.20/paket-windows.json",
-      "filesSig": "https://indir.turkanglikan.org/v3.8.20/paket-windows.json.sig"
+      "version": "3.8.22",
+      "exe": "https://indir.turkanglikan.org/v3.8.22/GunlukDua-Windows-Kurulum.exe",
+      "sig": "https://indir.turkanglikan.org/v3.8.22/GunlukDua-Windows-Kurulum.exe.sig",
+      "pack": "https://indir.turkanglikan.org/v3.8.22/paket-windows.gdpk",
+      "files": "https://indir.turkanglikan.org/v3.8.22/paket-windows.json",
+      "filesSig": "https://indir.turkanglikan.org/v3.8.22/paket-windows.json.sig"
     }
   }
 }
