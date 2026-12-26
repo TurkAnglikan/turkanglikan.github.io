@@ -1,29 +1,29 @@
 {
-  "app": "3.8.26",
+  "app": "3.8.30",
   "schema": 1,
-  "id": "61cafa3b347d",
-  "time": "2026-12-23T16:13:03.000Z",
-  "texts": "texts-61cafa3b347d.json",
+  "id": "1dbb7af604f5",
+  "time": "2026-12-25T15:48:42.000Z",
+  "texts": "texts-1dbb7af604f5.json",
   "download": "https://turkanglikan.org/ortak-dua-kitabi/indir/",
   "release": "https://github.com/TurkAnglikan/turkanglikan.org/releases/latest",
   "update": {
     "android": {
-      "version": "3.8.26",
-      "pack": "https://indir.turkanglikan.org/v3.8.26/paket-android.gdpk",
-      "sig": "https://indir.turkanglikan.org/v3.8.26/paket-android.gdpk.sig",
+      "version": "3.8.30",
+      "pack": "https://indir.turkanglikan.org/v3.8.30/paket-android.gdpk",
+      "sig": "https://indir.turkanglikan.org/v3.8.30/paket-android.gdpk.sig",
       "native": 1,
-      "files": "https://indir.turkanglikan.org/v3.8.26/paket-android.json",
-      "filesSig": "https://indir.turkanglikan.org/v3.8.26/paket-android.json.sig",
-      "apk": "https://indir.turkanglikan.org/v3.8.26/GunlukDua-Android.apk",
-      "apkSig": "https://indir.turkanglikan.org/v3.8.26/GunlukDua-Android.apk.sig"
+      "files": "https://indir.turkanglikan.org/v3.8.30/paket-android.json",
+      "filesSig": "https://indir.turkanglikan.org/v3.8.30/paket-android.json.sig",
+      "apk": "https://indir.turkanglikan.org/v3.8.30/GunlukDua-Android.apk",
+      "apkSig": "https://indir.turkanglikan.org/v3.8.30/GunlukDua-Android.apk.sig"
     },
     "windows": {
-      "version": "3.8.26",
-      "exe": "https://indir.turkanglikan.org/v3.8.26/GunlukDua-Windows-Kurulum.exe",
-      "sig": "https://indir.turkanglikan.org/v3.8.26/GunlukDua-Windows-Kurulum.exe.sig",
-      "pack": "https://indir.turkanglikan.org/v3.8.26/paket-windows.gdpk",
-      "files": "https://indir.turkanglikan.org/v3.8.26/paket-windows.json",
-      "filesSig": "https://indir.turkanglikan.org/v3.8.26/paket-windows.json.sig"
+      "version": "3.8.30",
+      "exe": "https://indir.turkanglikan.org/v3.8.30/GunlukDua-Windows-Kurulum.exe",
+      "sig": "https://indir.turkanglikan.org/v3.8.30/GunlukDua-Windows-Kurulum.exe.sig",
+      "pack": "https://indir.turkanglikan.org/v3.8.30/paket-windows.gdpk",
+      "files": "https://indir.turkanglikan.org/v3.8.30/paket-windows.json",
+      "filesSig": "https://indir.turkanglikan.org/v3.8.30/paket-windows.json.sig"
     }
   }
 }
